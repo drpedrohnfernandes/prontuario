@@ -154,6 +154,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #9fb08d;outline-offset
 .reg.doctoralia{border-left-color:#6b5aa8}
 .reg.documento{border-left-color:var(--azul)}
 .reg.escala{border-left-color:var(--dourado,#b08d3c)}
+.reg.preconsulta{border-left-color:var(--musgo)}
 .reg.litemia{border-left-color:var(--marrom,#7a5a43)}
 .esc-item{padding:.7rem .9rem}
 .esc-q{font-weight:600;margin-bottom:.45rem}
@@ -211,6 +212,12 @@ input:focus,select:focus,textarea:focus{outline:2px solid #9fb08d;outline-offset
 
 .form-sec{background:var(--branco);border-radius:var(--raio);box-shadow:var(--sombra);padding:1rem 1.2rem .3rem;margin-bottom:1rem}
 .form-sec h3{font-size:1.05rem;color:var(--marrom);margin-bottom:.8rem}
+details.recolhe>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding-bottom:.7rem;min-height:44px}
+details.recolhe>summary::-webkit-details-marker{display:none}
+details.recolhe>summary h3{margin:0}
+details.recolhe>summary::after{content:'Abrir ▾';color:var(--suave);font-size:.88rem;white-space:nowrap}
+details.recolhe[open]>summary::after{content:'Fechar ▴'}
+details.recolhe[open]>summary{margin-bottom:.3rem}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 1rem}
 .chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.5rem}
@@ -474,7 +481,7 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
    Dados guardados só neste aparelho, criptografados (AES-256-GCM)
    com chave derivada da senha (PBKDF2-SHA256, 310 mil iterações).
    ============================================================ */
-const APP_VERSAO = '1.23.0';
+const APP_VERSAO = '1.24.0';
 const GOOGLE_CLIENT_ID_PADRAO = '49683390904-f22stdkgad331f0cmudrsj7k5lljum6d.apps.googleusercontent.com';
 const ITERACOES = 310000;
 const NOME_PASTA_DRIVE = 'Prontuário – Backups';
@@ -607,20 +614,13 @@ const CIDS = [
 const FICHAS = {
   primeira: { titulo:'Primeira consulta', cor:'', secoes:[
     {t:'Motivo da consulta', campos:[['encaminhamento','Encaminhado por / como chegou','linha'],['queixa','Queixa principal','texto'],['hda','História da doença atual','longo']]},
-    {t:'Antecedentes', campos:[['ant_psiq','Antecedentes psiquiátricos (diagnósticos e tratamentos)','longo'],['tentativas','Tentativas de suicídio ou autolesão (histórico)','texto'],['internacoes','Internações (psiquiátricas e clínicas: quando, onde, motivo e duração)','texto'],['med_previas','Medicações psiquiátricas prévias (resposta e efeitos)','texto'],['ant_clinicos','Antecedentes clínicos e cirúrgicos','texto'],['alergias','Alergias','linha']]},
+    {t:'Antecedentes', campos:[['ant_psiq','Antecedentes psiquiátricos (diagnósticos e tratamentos)','longo'],['internacoes','Internações (psiquiátricas e clínicas: quando, onde, motivo e duração)','texto'],['med_previas','Medicações psiquiátricas prévias (resposta e efeitos)','texto'],['ant_clinicos','Antecedentes clínicos e cirúrgicos','texto'],['alergias','Alergias','linha']]},
     {t:'Hábitos e comportamentos', campos:[['substancias','Uso de substâncias (álcool, tabaco, cannabis, cocaína, outras: padrão, início, último uso)','longo'],['apostas','Apostas / bets','texto'],['eletronicos','Uso de eletrônicos e telas','texto'],['sono','Sono','linha'],['apetite','Alimentação e apetite','linha'],['atividade','Atividade física','linha']]},
-    {t:'História familiar e pessoal', campos:[['familiar','História familiar psiquiátrica','texto'],['dnpm','História do desenvolvimento neuropsicomotor (DNPM): gestação, parto, marcos do desenvolvimento, fala, escolaridade','texto'],['pessoal','História pessoal e social (estudo, trabalho, relacionamentos, moradia)','longo']]},
-    {t:'Exame do estado mental', eem:true, campos:[
-      ['em_aparencia','Aparência e atitude','linha',['Vestes adequadas, higiene preservada','Higiene descuidada','Colaborativo','Pouco colaborativo','Hostil','Contato visual adequado','Evita contato visual']],
-      ['em_consciencia','Consciência e orientação','linha',['Vígil','Orientado auto e alopsiquicamente','Desorientado no tempo','Desorientado no espaço','Sonolento']],
-      ['em_atencao','Atenção e memória','linha',['Normovigil e normotenaz','Hipotenaz','Hipervigil','Memória preservada','Prejuízo de memória recente']],
-      ['em_humor','Humor e afeto','linha',['Eutímico','Deprimido','Ansioso','Irritável','Expansivo','Eufórico','Afeto congruente','Afeto hipomodulado','Afeto embotado','Afeto lábil']],
-      ['em_pensamento','Pensamento (curso, forma e conteúdo)','texto',['Curso normal','Lentificado','Acelerado','Forma lógica e coerente','Desagregado','Tangencial','Sem ideias delirantes','Ideias de ruína/culpa','Ideias persecutórias','Ideias de grandeza','Preocupações excessivas','Ideias obsessivas']],
-      ['em_senso','Sensopercepção','linha',['Sem alterações','Alucinações auditivas','Alucinações visuais','Nega alucinações']],
-      ['em_psicomotor','Psicomotricidade','linha',['Normal','Lentificada','Agitação psicomotora','Inquietação']],
-      ['em_juizo','Juízo crítico e insight','linha',['Juízo preservado','Juízo prejudicado','Insight presente','Insight parcial','Insight ausente']],
-      ['em_risco','Observações sobre risco','texto']]},
-    {t:'Avaliação de risco suicida', campos:[
+    {t:'História pessoal e familiar', campos:[['dnpm','História do desenvolvimento neuropsicomotor (DNPM): gestação, parto, marcos do desenvolvimento, fala, escolaridade','texto'],['pessoal','História pessoal e social (estudo, trabalho, relacionamentos, moradia)','longo'],['familiar','História familiar (transtornos mentais, suicídio, uso de substâncias e doenças na família)','longo']]},
+    {t:'Exame do estado mental', eem:true, campos:[['exame','Exame do estado mental','longo'],
+      ['em_aparencia','Aparência e atitude','linha',null,'antigo'],['em_consciencia','Consciência e orientação','linha',null,'antigo'],['em_atencao','Atenção e memória','linha',null,'antigo'],['em_humor','Humor e afeto','linha',null,'antigo'],['em_pensamento','Pensamento (curso, forma e conteúdo)','texto',null,'antigo'],['em_senso','Sensopercepção','linha',null,'antigo'],['em_psicomotor','Psicomotricidade','linha',null,'antigo'],['em_juizo','Juízo crítico e insight','linha',null,'antigo'],['em_risco','Observações sobre risco','texto',null,'antigo']]},
+    {t:'Avaliação de risco suicida', recolhe:true, campos:[
+      ['tentativas','Tentativas de suicídio ou autolesão (histórico)','texto'],
       ['ris_ideacao','Ideação suicida','sel',['','Ausente','Passiva (desejo de morrer, sem plano)','Ativa, sem plano','Ativa, com plano','Ativa, com plano e intenção']],
       ['ris_detalhe','Detalhes da ideação (frequência, intensidade, plano, preparativos)','texto'],
       ['ris_meios','Acesso a meios (medicações em casa, armas, outros)','linha',['Medicações sob guarda de familiar','Grande quantidade de medicações em casa','Arma de fogo no domicílio','Sem acesso relatado a meios']],
@@ -637,6 +637,15 @@ const FICHAS = {
   adendo: { titulo:'Adendo', secoes:[{t:'Adendo', campos:[['texto','Texto do adendo (correção ou complemento)','longo']]}]},
   receita: { titulo:'Receita', secoes:[{t:'Receita', campos:[['tipoReceita','Tipo','linha'],['itens','Prescrição','longo'],['orientacoes','Orientações','texto']]}]},
   documento: { titulo:'Documento', secoes:[{t:'Documento', campos:[['tipoDoc','Modelo','linha'],['titulo','Título','linha'],['cid','CID','cid'],['texto','Conteúdo','longo']]}]},
+  preconsulta: { titulo:'Pré-consulta (respondida pelo paciente)', secoes:[
+    {t:'Dados informados pelo paciente', campos:[['i_nome','Nome','linha'],['i_nascimento','Nascimento','linha'],['i_contato','Contato','linha'],['i_outros','Outros dados','texto'],['comoChegou','Como chegou','linha']]},
+    {t:'Motivo da consulta', campos:[['queixa','O que fez procurar a consulta','longo'],['tempo','Há quanto tempo','linha'],['expectativa','O que espera da consulta','texto']]},
+    {t:'Tratamentos e saúde', campos:[['tratPrevio','Tratamento anterior com psiquiatra ou psicólogo','texto'],['medsAtuais','Remédios em uso','texto'],['medsPrevias','Remédios psiquiátricos já usados','texto'],['internacoes','Internações','texto'],['clinicos','Outros problemas de saúde ou cirurgias','texto'],['alergias','Alergia a remédios','linha']]},
+    {t:'Rotina', campos:[['sono','Sono','texto'],['apetite','Alimentação e apetite','texto'],['atividade','Atividade física','linha'],['alcool','Bebida alcoólica','linha'],['tabaco','Cigarro, vape ou outras substâncias','texto'],['apostas','Apostas','linha'],['telas','Celular, redes sociais e jogos','linha'],['atencao','Queixa de atenção, organização ou inquietação','linha']]},
+    {t:'Família e dia a dia', campos:[['familia','Transtorno mental na família','texto'],['mora','Com quem mora','linha'],['trabalho','Trabalho ou estudos','texto'],['mais','Algo mais que quis contar','longo']]},
+    {t:'Questionários', campos:[['escalas','Resultados','texto'],['alertas','Alertas','texto']]},
+    {t:'Envio', campos:[['envio','Origem e consentimento','texto']]}
+  ]},
   escala: { titulo:'Escala', secoes:[{t:'Escala', campos:[['nome','Escala','linha'],['resultado','Resultado','linha'],['detalhe','Subescalas e alertas','texto'],['respostas','Respostas','longo'],['obs','Observações','texto']]}]},
   litemia: { titulo:'Litemia', secoes:[{t:'Litemia', campos:[['valor','Litemia (mEq/L)','linha'],['interp','Interpretação','texto'],['horas','Horas após a última dose','linha'],['dose','Dose diária de lítio (mg)','linha'],['creatinina','Creatinina / TFG','linha'],['tsh','TSH','linha'],['calcio','Cálcio','linha'],['obs','Observações','texto']]}]},
   lme: { titulo:'LME – Componente Especializado', secoes:[{t:'LME', campos:[['estabelecimento','Estabelecimento solicitante','linha'],['medicamentos','Medicamentos e quantidades por mês','longo'],['cid','CID-10','cid'],['diagnostico','Diagnóstico','linha'],['anamnese','Anamnese','longo'],['tratamento','Tratamento prévio ou atual','texto'],['capacidade','Atestado de capacidade','linha'],['validade','Validade','linha']]}]},
@@ -746,9 +755,10 @@ function aposEntrar() {
   render();
   if (Store.volatil) aviso('Atenção: este navegador não permite guardar dados. Nada será salvo ao fechar.', 7000);
   if (temPasta()) setTimeout(() => varrerPasta(true).catch(() => {}), 1500);
+  if (preLigada()) setTimeout(() => preBuscar(true), 1200);
 }
 function bloquear(motivo) {
-  S.chave = null; S.senha = null; S.dados = null; S.rascunho = null; S.abertos.clear();
+  S.chave = null; S.senha = null; S.dados = null; S.rascunho = null; S.abertos.clear(); S.preCaixa = null; S.preEm = 0; S.preErro = null;
   $('#modal-root').innerHTML = '';
   telaBloqueio();
   if (motivo) setTimeout(() => aviso(motivo), 100);
@@ -862,6 +872,7 @@ function telaPrincipal() {
     case 'busca-geral': return telaBuscaGeral();
     case 'guia': return telaGuia();
     case 'unir': return telaUnir();
+    case 'pre-caixa': return telaPreCaixa();
     default: return telaInicio();
   }
 }
@@ -871,11 +882,12 @@ const btnVoltar = (rot = '‹ Pacientes', act = 'ir', extra = 'data-v="inicio"')
 function telaInicio() {
   const d = S.dados, hoje = hojeStr();
   const hojeN = d.records.filter(r => r.data === hoje && !TIPOS_AUX.includes(r.tipo)).length;
-  const pend = d.records.filter(r => !['cfm','receita','doctoralia','documento','anulacao','lme'].includes(r.tipo) && !(r.assinatura && r.assinatura.status === 'assinado')).length;
+  const pend = d.records.filter(r => !['cfm','receita','doctoralia','documento','anulacao','lme','preconsulta'].includes(r.tipo) && !(r.assinatura && r.assinatura.status === 'assinado')).length;
   const u = d.settings.ultimoBackup;
   return `
     ${precisaBackup() ? `<div class="banner alerta"><span class="grow">Há registros novos desde o último backup${u ? ' (' + fmtDataHora(u.em) + ')' : ''}.</span><button class="btn sm" data-act="ir" data-v="backup">Fazer backup</button></div>` : ''}
     ${Store.volatil ? `<div class="banner alerta">Este navegador não está guardando os dados. Use a versão instalada do app.</div>` : ''}
+    ${bannerPre()}
     <h1 style="font-size:1.6rem;margin-bottom:1rem">Olá, ${esc((d.settings.medico || '').replace(/^Dra?\.\s*/,'').split(' ')[0] || 'doutor')}</h1>
     <div class="kpis">
       <div class="kpi"><div class="n">${d.patients.filter(ativo).length}</div><div class="l">pacientes</div></div>
@@ -1308,7 +1320,7 @@ function cartaoRegistro(r, todos) {
   const tagUni = pOrig ? `<span class="tag azul" title="Registrado no cadastro “${esc(pOrig.nome)}”, unido a este prontuário">do cadastro unido</span>` : '';
   const nv = (r.versoes || []).length;
   const tagEdit = nv && !anul ? '<span class="tag marrom">Editado</span>' : '';
-  const assin = r.tipo === 'guia' ? '<span class="tag azul">Entregue ao paciente</span>' : r.tipo === 'documento' ? (r.assinatura && r.assinatura.status === 'cfm' ? '<span class="tag azul">Levado ao CFM</span>' : '<span class="tag marrom">Impresso · assinatura à mão</span>') : r.tipo === 'receita' && r.assinatura && r.assinatura.status === 'cfm' ? '<span class="tag azul">Levada ao CFM</span>' : r.tipo === 'doctoralia' ? '<span class="tag azul">Importado da Doctoralia</span>' : r.tipo === 'receita' ? '<span class="tag marrom">Impressa · assinatura à mão</span>' : r.tipo === 'cfm' ? (r.assinatura && r.assinatura.status === 'assinado' ? '<span class="tag ok">Assinado no CFM</span>' : '<span class="tag marrom">CFM</span>') : r.assinatura && r.assinatura.status === 'assinado' ? '<span class="tag ok">Assinado</span>' : '<span class="tag pend">Assinatura pendente</span>';
+  const assin = r.tipo === 'preconsulta' ? '<span class="tag azul">Respondida pelo paciente</span>' : r.tipo === 'guia' ? '<span class="tag azul">Entregue ao paciente</span>' : r.tipo === 'documento' ? (r.assinatura && r.assinatura.status === 'cfm' ? '<span class="tag azul">Levado ao CFM</span>' : '<span class="tag marrom">Impresso · assinatura à mão</span>') : r.tipo === 'receita' && r.assinatura && r.assinatura.status === 'cfm' ? '<span class="tag azul">Levada ao CFM</span>' : r.tipo === 'doctoralia' ? '<span class="tag azul">Importado da Doctoralia</span>' : r.tipo === 'receita' ? '<span class="tag marrom">Impressa · assinatura à mão</span>' : r.tipo === 'cfm' ? (r.assinatura && r.assinatura.status === 'assinado' ? '<span class="tag ok">Assinado no CFM</span>' : '<span class="tag marrom">CFM</span>') : r.assinatura && r.assinatura.status === 'assinado' ? '<span class="tag ok">Assinado</span>' : '<span class="tag pend">Assinatura pendente</span>';
   return `<div class="card${anul ? ' anulado' : ''}" id="reg-${r.id}"><div class="reg ${r.tipo}">
     <div class="rtop" data-act="alternar" data-id="${r.id}">
       <div><div class="rtit">${esc(r.tipo === 'escala' ? 'Escala ' + String(r.campos.nome || '').split(' – ')[0] : nomeTipo(r.tipo))} · ${fmtData(r.data)}</div>
@@ -1457,10 +1469,14 @@ function telaFormRegistro() {
   <h1 style="font-size:1.5rem;margin:.3rem 0 .2rem">${r.editId ? 'Editar · ' : ''}${esc(ficha.titulo)}</h1>
   ${bannerEdicao(r)}
   <div class="meta" style="margin-bottom:1rem"><span><b>${esc(p.nome)}</b></span>${p.nascimento ? `<span>${esc(idade(p.nascimento))}</span>` : ''}${orig ? `<span>referente a: ${esc(nomeTipo(orig.tipo))} de ${fmtData(orig.data)}</span>` : ''}</div>
+  ${r.dePre ? `<div class="banner info">Campos preenchidos com a <b>pré-consulta respondida pelo paciente em ${fmtData(r.dePre)}</b>. Confira com o paciente e ajuste antes de salvar.${r.riscoPre ? ' <b>O item 9 do PHQ-9 veio positivo: a avaliação de risco suicida já está aberta abaixo.</b>' : ''}</div>` : ''}
   ${painelApoio(r)}
   <form id="f-registro" autocomplete="off">
     ${r.tipo !== 'adendo' ? `<div class="form-sec"><label class="f" style="max-width:240px"><span>Data do atendimento</span><input type="date" id="r-data" value="${esc(r.data)}"></label></div>` : ''}
-    ${ficha.secoes.map(s => `<div class="form-sec"><div class="row" style="justify-content:space-between;margin-bottom:.6rem"><h3 style="margin:0">${esc(s.t)}</h3>${s.eem ? '<button type="button" class="btn sm" data-act="eem-normal">Preencher sem alterações</button>' : ''}</div>${s.campos.map(campo).join('')}</div>`).join('')}
+    ${ficha.secoes.map(s => {
+      const cs = s.campos.filter(c => c[4] !== 'antigo' || String(r.campos[c[0]] || '').trim());
+      if (s.recolhe) { const aberta = S.secAberta && S.secAberta.chave === r.chave ? S.secAberta.aberta : (!!r.riscoPre || cs.some(c => String(r.campos[c[0]] || '').trim())); return `<details class="form-sec recolhe" data-sec="1"${aberta ? ' open' : ''}><summary><h3>${esc(s.t)}</h3></summary>${cs.map(campo).join('')}</details>`; }
+      return `<div class="form-sec"><div class="row" style="justify-content:space-between;margin-bottom:.6rem"><h3 style="margin:0">${esc(s.t)}</h3>${s.eem ? `<span class="row"><button type="button" class="btn sm${p.sexo === 'Feminino' ? '' : ' pri'}" data-act="eem-normal" data-sexo="m">Normal · masculino</button><button type="button" class="btn sm${p.sexo === 'Feminino' ? ' pri' : ''}" data-act="eem-normal" data-sexo="f">Normal · feminino</button></span>` : ''}</div>${cs.map(campo).join('')}</div>`; }).join('')}
     <div class="barra-acoes"><span class="salvo" id="salvo">Rascunho salvo automaticamente</span>
       <button type="button" class="btn perigo" data-act="descartar-rascunho">Descartar</button>
       ${r.tipo !== 'adendo' && temPasta() ? `<button type="button" class="btn azul" data-act="salvar-assinar">${r.editId ? 'Salvar e assinar' : 'Salvar e assinar'}</button>` : ''}
@@ -1497,13 +1513,17 @@ function ligarFormRegistro() {
     ci.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
   }
   f.addEventListener('submit', e => { e.preventDefault(); finalizarRegistro(); });
+  f.addEventListener('toggle', e => { if (e.target.dataset && e.target.dataset.sec) S.secAberta = {chave: S.rascunho.chave, aberta: e.target.open}; }, true);
 }
 function abrirRegistro(tipo, pid, ref) {
   const chave = chaveRascunho(tipo, pid, ref);
-  S.rascunho = S.dados.drafts[chave] || {chave, tipo, patientId: pid, refId: ref || null, data: hojeStr(), campos: {}, cid: []};
+  let daPre = null;
+  if (tipo === 'primeira' && !ref && !S.dados.drafts[chave] && !registrosDe(pid).some(r => r.tipo === 'primeira' && !anulado(r))) { const pre = preDoPaciente(pid), c = pre && camposPrimeiraDaPre(pre); if (c) daPre = {chave, tipo, patientId: pid, refId: null, data: hojeStr(), campos: c, cid: [], dePre: pre.data, riscoPre: !!pre.campos.alertas}; }
+  S.rascunho = daPre || S.dados.drafts[chave] || {chave, tipo, patientId: pid, refId: ref || null, data: hojeStr(), campos: {}, cid: []};
   S.view = {nome:'registro', pid};
   render();
-  if (S.dados.drafts[chave]) aviso('Rascunho anterior recuperado.');
+  if (daPre) aviso('Preenchi com a pré-consulta do paciente. Revise antes de salvar.', 6000);
+  else if (S.dados.drafts[chave]) aviso('Rascunho anterior recuperado.');
 }
 async function finalizarRegistro(assinarDepois) {
   const r = S.rascunho;
@@ -2369,8 +2389,11 @@ function docImpressao(r, paraAssinar) {
     <h2 style="font-size:13pt;margin:0 0 4px">${esc(ficha.titulo)} – ${fmtData(r.data)}</h2>
     <div style="margin-bottom:10px">Paciente: <b>${esc(p.nome)}</b>${p.nascimento ? ' · Nasc. ' + fmtData(p.nascimento) + ' (' + esc(idade(p.nascimento)) + ')' : ''}${p.cpf ? ' · CPF ' + esc(p.cpf) : ''}</div>
     ${corpo}
-    <div class="p-rod">Registrado por ${esc(r.autor)} em ${fmtDataHora(r.criadoEm)}.${r.editadoEm ? ' Última edição em ' + fmtDataHora(r.editadoEm) + ' (versões anteriores guardadas no prontuário).' : ''}<br>Código de integridade (SHA-256): ${esc(r.hash)}<br>${paraAssinar ? `Documento assinado digitalmente por ${esc(r.autor)} com certificado ICP-Brasil (VIDaaS). Verifique em validar.iti.gov.br.` : `Assinatura digital ICP-Brasil: ${r.assinatura && r.assinatura.status === 'assinado' ? 'assinado' + (r.assinatura.via ? ' (' + esc(r.assinatura.via) + ')' : '') : 'pendente'}.`}</div>
+    ${r.tipo === 'preconsulta' ? `<div class="p-rod">Respondido por ${esc(r.autor)}. Guardado no prontuário em ${fmtDataHora(r.criadoEm)}.<br>Código de integridade (SHA-256): ${esc(r.hash)}</div>` : rodapeRegistro(r, paraAssinar)}
   </div>`;
+}
+function rodapeRegistro(r, paraAssinar) {
+  return `<div class="p-rod">Registrado por ${esc(r.autor)} em ${fmtDataHora(r.criadoEm)}.${r.editadoEm ? ' Última edição em ' + fmtDataHora(r.editadoEm) + ' (versões anteriores guardadas no prontuário).' : ''}<br>Código de integridade (SHA-256): ${esc(r.hash)}<br>${paraAssinar ? `Documento assinado digitalmente por ${esc(r.autor)} com certificado ICP-Brasil (VIDaaS). Verifique em validar.iti.gov.br.` : `Assinatura digital ICP-Brasil: ${r.assinatura && r.assinatura.status === 'assinado' ? 'assinado' + (r.assinatura.via ? ' (' + esc(r.assinatura.via) + ')' : '') : 'pendente'}.`}</div>`;
 }
 function imprimir(html, desc, pid) {
   $('#print-root').innerHTML = html;
@@ -2433,6 +2456,10 @@ function mesclar(inc) {
   d.audit.sort((a, b) => a.em.localeCompare(b.em));
   const s = d.settings, si = inc.settings || {};
   for (const k of ['medico','crm','rqe','endereco','telefone','googleClientId']) if (!s[k] && si[k]) s[k] = si[k];
+  if (si.pre && si.pre.priv && si.pre.kid && (!s.pre || (si.pre.em || '') > (s.pre.em || ''))) {
+    const ant = s.pre; s.pre = si.pre;
+    if (ant && ant.priv && ant.kid !== si.pre.kid && !(s.pre.antigas || []).some(x => x.kid === ant.kid)) (s.pre.antigas = s.pre.antigas || []).push({kid: ant.kid, priv: ant.priv});
+  }
   ajustarQtdMeds();
   return cont;
 }
@@ -2616,6 +2643,7 @@ function telaConfig() {
     <label class="f"><span>Bloquear após (minutos sem uso)</span><input type="number" name="bloqueioMin" min="1" max="120" value="${esc(s.bloqueioMin)}"></label></div>
     <div class="row" style="justify-content:flex-end;padding-bottom:1rem"><button class="btn pri">Salvar ajustes</button></div>
   </form>
+  ${cartaoPreConfig()}
   ${temPasta() ? `<div class="card"><h2>Assinatura no computador</h2><p style="margin-top:0">Pasta de assinaturas: <b id="cfg-pasta">${S._pasta ? esc(S._pasta.name) : 'não definida'}</b>. Os PDFs assinados salvos nela são anexados sozinhos ao registro certo.</p>
     <div class="row"><button class="btn" data-act="cfg-pasta">${S._pasta ? 'Rever configuração' : 'Configurar'}</button>${S._pasta ? '<button class="btn" data-act="ass-verificar-todos">Procurar PDFs assinados agora</button>' : ''}</div></div>` : ''}
   <div class="card"><h2>Segurança</h2><div class="row"><button class="btn" data-act="trocar-senha">Trocar senha</button></div></div>
@@ -2969,7 +2997,7 @@ function resumoUniao(p) {
   const regs = registrosDe(p.id).filter(r => !TIPOS_AUX.includes(r.tipo) && !anulado(r));
   const cont = {}; for (const r of regs) cont[r.tipo] = (cont[r.tipo] || 0) + 1;
   const datas = regs.map(r => r.data).filter(Boolean).sort();
-  const nomes = {primeira: 'primeira consulta', evolucao: 'evolução', receita: 'receita', documento: 'documento', cfm: 'documento do CFM', doctoralia: 'atendimento Doctoralia', escala: 'escala', lme: 'LME', guia: 'guia visual', litemia: 'litemia', monitor: 'sinais e exames'};
+  const nomes = {primeira: 'primeira consulta', evolucao: 'evolução', receita: 'receita', documento: 'documento', cfm: 'documento do CFM', doctoralia: 'atendimento Doctoralia', escala: 'escala', preconsulta: 'pré-consulta', lme: 'LME', guia: 'guia visual', litemia: 'litemia', monitor: 'sinais e exames'};
   const partes = Object.entries(cont).sort((a, b) => b[1] - a[1]).map(([t, n]) => `${n} ${nomes[t] || nomeTipo(t).toLowerCase()}`);
   return {n: regs.length, partes, de: datas[0], ate: datas[datas.length - 1], assinados: regs.filter(r => r.pdfAssinado).length, meds: (p.medicacoes || []).filter(m => !m.fim), pags: pagsDe(p.id).length};
 }
@@ -3321,17 +3349,22 @@ async function salvarEscala() {
   const res = calcularEscala(r.chave, r.resp);
   const ok = await confirmar({titulo: 'Salvar resultado?', texto: `<b>${esc(e.sigla)}: ${res.total}/${res.maximo}</b> – ${esc(res.interp)}${res.alerta ? `<br><br><b>⚠ ${esc(res.alerta)}</b>` : ''}<br><br>O resultado fica registrado no prontuário e não pode ser alterado depois.`, ok: 'Salvar'});
   if (!ok) return;
-  const respostas = e.itens.map((_, i) => { const it = itemEsc(e, i); const op = it.op.find(o => o[1] === r.resp[i]); return `${typeof e.itens[i] === 'string' ? (i + 1) + '. ' : ''}${it.t}: ${op ? op[0] : ''} (${r.resp[i]})`; }).join('\n');
-  const reg = {id: uid(), patientId: p.id, tipo: 'escala', data: r.data || hojeStr(), criadoEm: agoraISO(),
-    campos: {nome: e.nome, resultado: `${res.total}/${res.maximo} – ${res.interp}`, detalhe: [res.sub, res.alerta && '⚠ ' + res.alerta].filter(Boolean).join('\n'), respostas, obs: (r.obs || '').trim(), dadosEscala: JSON.stringify({chave: r.chave, resp: r.resp, total: res.total})},
-    cid: [], refId: null, autor: `${s.medico} – ${s.crm}`, assinatura: {status: 'pendente'}};
-  reg.hash = await hashRegistro(reg);
+  const {reg} = await montarRegEscala(p.id, r.chave, r.resp, r.data, r.obs);
   S.dados.records.push(reg);
   auditar('Escala registrada', `${e.sigla} ${res.total} – ${p.nome}`, p.id);
   await salvar();
   S.escRasc = null; S.abertos.add(reg.id);
   abrirPaciente(p.id);
   aviso(`${e.sigla}: ${res.total} – ${res.interp}`, 5000);
+}
+async function montarRegEscala(pid, chave, resp, data, obs, id) {
+  const e = ESCALAS[chave], s = S.dados.settings, res = calcularEscala(chave, resp);
+  const respostas = e.itens.map((_, i) => { const it = itemEsc(e, i); const op = it.op.find(o => o[1] === resp[i]); return `${typeof e.itens[i] === 'string' ? (i + 1) + '. ' : ''}${it.t}: ${op ? op[0] : ''} (${resp[i]})`; }).join('\n');
+  const reg = {id: id || uid(), patientId: pid, tipo: 'escala', data: data || hojeStr(), criadoEm: agoraISO(),
+    campos: {nome: e.nome, resultado: `${res.total}/${res.maximo} – ${res.interp}`, detalhe: [res.sub, res.alerta && '⚠ ' + res.alerta].filter(Boolean).join('\n'), respostas, obs: (obs || '').trim(), dadosEscala: JSON.stringify({chave, resp, total: res.total})},
+    cid: [], refId: null, autor: `${s.medico} – ${s.crm}`, assinatura: {status: 'pendente'}};
+  reg.hash = await hashRegistro(reg);
+  return {reg, res};
 }
 function htmlEscalaBranco(chave, p) {
   const e = ESCALAS[chave], s = S.dados.settings;
@@ -3367,6 +3400,298 @@ function cartaoEscalas(p) {
       ${minigrafico(lst, {min: 0})}</div>`; }).join('') : '<div class="vazio" style="padding:1rem 0">Nenhuma escala aplicada ainda.</div>'}
   </div>`;
 }
+
+/* ---------- pré-consulta online (formulário do paciente + caixa de entrada criptografada) ---------- */
+// O paciente responde em pre.html; as respostas são cifradas no aparelho dele com a chave pública
+// guardada aqui e ficam na caixa de entrada (Cloudflare) até o Principal buscar e decifrar.
+const ESCALAS_PRE = ['phq9', 'gad7', 'asrs', 'audit', 'pgsi'];
+const preCfg = () => S.dados.settings.pre || null;
+const preLigada = () => { const c = preCfg(); return !!(c && c.url && c.priv && c.conectadaEm); };
+const preLink = () => preCfg().url + '/';
+const preConvite = () => `Olá! Para aproveitarmos melhor o tempo da sua consulta, peço que responda a este formulário de pré-consulta. Leva de 10 a 15 minutos e as respostas são criptografadas: só eu tenho acesso.\n\n${preLink()}`;
+async function preGerar() {
+  const par = await crypto.subtle.generateKey({name: 'ECDH', namedCurve: 'P-256'}, true, ['deriveBits']);
+  const priv = await crypto.subtle.exportKey('jwk', par.privateKey), pj = await crypto.subtle.exportKey('jwk', par.publicKey);
+  const pub = {kty: 'EC', crv: 'P-256', x: pj.x, y: pj.y};
+  const token = [...crypto.getRandomValues(new Uint8Array(24))].map(x => x.toString(16).padStart(2, '0')).join('');
+  return {v: 1, priv, pub, kid: (await sha256(pub.x + '.' + pub.y)).slice(0, 16), token, url: '', em: agoraISO(), antigas: []};
+}
+function preNormUrl(v) {
+  v = String(v || '').trim().replace(/\/+$/, '');
+  if (/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(v) && ['localhost', '127.0.0.1'].includes(location.hostname)) return v;
+  v = v.replace(/^https:\/\//i, '').toLowerCase();
+  return /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(v) ? 'https://' + v : '';
+}
+async function preApi(caminho, {metodo = 'GET', corpo, url} = {}) {
+  const c = preCfg(), ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 20000);
+  try {
+    const r = await fetch((url || c.url) + caminho, {method: metodo, headers: {Authorization: 'Bearer ' + c.token, ...(corpo ? {'Content-Type': 'application/json'} : {})}, body: corpo ? JSON.stringify(corpo) : undefined, signal: ctl.signal, cache: 'no-store', referrerPolicy: 'no-referrer'});
+    let j = null; try { j = await r.json(); } catch (e) {}
+    if (!r.ok) throw new Error(r.status === 401 ? 'A caixa recusou o segredo. Confira se o segredo SEGREDO da Cloudflare é o mesmo mostrado aqui.' : (j && j.erro) || 'A caixa de entrada respondeu com erro ' + r.status + '.');
+    return j || {};
+  } catch (e) {
+    if (e.name === 'AbortError' || e instanceof TypeError) throw new Error('Não consegui falar com a caixa de entrada. Confira a internet e o endereço.');
+    throw e;
+  } finally { clearTimeout(t); }
+}
+async function preAbrir(pacote) {
+  const c = preCfg(), k = [c, ...(c.antigas || [])].find(x => x.kid === pacote.kid);
+  if (!k) throw new Error('chave desconhecida');
+  const priv = await crypto.subtle.importKey('jwk', k.priv, {name: 'ECDH', namedCurve: 'P-256'}, false, ['deriveBits']);
+  const epk = await crypto.subtle.importKey('raw', unb64(pacote.epk), {name: 'ECDH', namedCurve: 'P-256'}, false, []);
+  const seg = await crypto.subtle.deriveBits({name: 'ECDH', public: epk}, priv, 256);
+  const base = await crypto.subtle.importKey('raw', seg, 'HKDF', false, ['deriveKey']);
+  const chave = await crypto.subtle.deriveKey({name: 'HKDF', hash: 'SHA-256', salt: unb64(pacote.salt), info: enc.encode('principal-pre-consulta-v1')}, base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64(pacote.iv), additionalData: enc.encode('pre1|' + pacote.kid)}, chave, unb64(pacote.ct));
+  return JSON.parse(dec.decode(pt));
+}
+// O conteúdo vem da internet: só entram os campos esperados, como texto simples e com tamanho limitado
+function preLimpar(o) {
+  const t = (v, max) => typeof v === 'string' ? v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, max) : '';
+  const i = (o && o.ident) || {}, a = (o && o.anam) || {}, e = (o && o.esc) || {};
+  const ident = {nome: t(i.nome, 120).replace(/\s+/g, ' '), nascimento: /^\d{4}-\d{2}-\d{2}$/.test(i.nascimento || '') ? i.nascimento : '', sexo: ['Feminino', 'Masculino', 'Outro'].includes(i.sexo) ? i.sexo : '',
+    cpf: t(i.cpf, 14).replace(/[^\d.\-]/g, ''), telefone: t(i.telefone, 25).replace(/[^\d()+\-\s]/g, ''), email: t(i.email, 120).replace(/\s/g, ''), profissao: t(i.profissao, 120), emergencia: t(i.emergencia, 160), comoChegou: t(i.comoChegou, 200)};
+  if (!ident.nome) throw new Error('sem nome');
+  const anam = {};
+  for (const k of ['queixa', 'mais']) anam[k] = t(a[k], 4000);
+  for (const k of ['tratDetalhe', 'medsAtuais', 'medsPrevias']) anam[k] = t(a[k], 2500);
+  for (const k of ['expectativa', 'internacoes', 'clinicos', 'familia', 'trabalho']) anam[k] = t(a[k], 1500);
+  for (const k of ['sono', 'apetite', 'tabaco']) anam[k] = t(a[k], 800);
+  for (const k of ['tempo', 'alergias', 'atividade', 'telas', 'mora']) anam[k] = t(a[k], 300);
+  for (const k of ['tratPrevio', 'alcool', 'apostas', 'atencao']) anam[k] = ['sim', 'nao'].includes(a[k]) ? a[k] : '';
+  const escs = {};
+  for (const k of ESCALAS_PRE) {
+    const r = e[k], E = ESCALAS[k];
+    if (Array.isArray(r) && r.length === E.itens.length && r.every((v, n) => itemEsc(E, n).op.some(op => op[1] === v))) escs[k] = r.slice();
+  }
+  const em = typeof o.enviadoEm === 'string' && !isNaN(Date.parse(o.enviadoEm)) ? new Date(o.enviadoEm).toISOString() : '';
+  return {ident, anam, esc: escs, enviadoEm: em, consent: !!(o.consent && o.consent.aceito), consentTexto: t(o.consent && o.consent.texto, 300)};
+}
+const preItem9 = d => d.esc.phq9 ? d.esc.phq9[8] || 0 : 0;
+async function preBuscar(silencioso) {
+  if (!S.chave || !preLigada() || S._preBuscando) return;
+  S._preBuscando = true;
+  try {
+    const j = await preApi('/caixa'), itens = [];
+    for (const it of j.itens || []) {
+      if (!/^[a-z0-9-]{6,40}$/.test(it.id || '')) continue;
+      if (S.dados.records.some(r => r.id === 'pre-' + it.id)) { preApi('/caixa/' + it.id, {metodo: 'DELETE'}).catch(() => {}); continue; }   // já guardada (por este ou por outro aparelho)
+      const em = typeof it.em === 'string' && !isNaN(Date.parse(it.em)) ? new Date(it.em).toISOString() : agoraISO();
+      try { itens.push({id: it.id, em, d: preLimpar(await preAbrir(it.pacote))}); } catch (e) { itens.push({id: it.id, em, erro: true}); }
+    }
+    if (!S.chave) return;
+    itens.sort((a, b) => a.em.localeCompare(b.em));
+    const mudou = itens.length !== (S.preCaixa || []).length || !!S.preErro;
+    S.preCaixa = itens; S.preEm = Date.now(); S.preErro = null;
+    if ((mudou || !silencioso) && ['inicio', 'pre-caixa'].includes(S.view.nome) && $('#main')) $('#main').innerHTML = telaPrincipal();
+    const nb = itens.filter(x => !x.erro).length;
+    if (!silencioso) aviso(nb ? `${nb} pré-consulta${nb > 1 ? 's' : ''} aguardando.` : 'Nenhuma pré-consulta nova.');
+  } catch (e) {
+    S.preErro = e.message;
+    if (!silencioso) { aviso(e.message, 6000); if (S.view.nome === 'pre-caixa' && $('#main')) $('#main').innerHTML = telaPrincipal(); }
+  } finally { S._preBuscando = false; }
+}
+setInterval(() => { if (S.chave && preLigada() && document.visibilityState === 'visible') preBuscar(true); }, 10 * 60000);
+
+function preCandidatos(d) {
+  const alvo = {nome: d.ident.nome, nascimento: d.ident.nascimento, cpf: d.ident.cpf}, tel = soDigU(d.ident.telefone).slice(-9);
+  return S.dados.patients.filter(ativo).map(q => {
+    let s = semelhanca(alvo, q);
+    if (tel.length >= 8 && soDigU(q.telefone).slice(-9) === tel) s = {nota: Math.min(100, (s ? s.nota : 58) + 8), motivos: [...(s ? s.motivos : []), 'mesmo telefone'], alertas: s ? s.alertas : []};
+    return s ? {q, s} : null;
+  }).filter(Boolean).sort((a, b) => b.s.nota - a.s.nota).slice(0, 3);
+}
+const preResultados = d => ESCALAS_PRE.filter(k => d.esc[k]).map(k => { const r = calcularEscala(k, d.esc[k]); return {k, sigla: ESCALAS[k].sigla, ...r}; });
+function preCampos(d, it) {
+  const i = d.ident, a = d.anam, sn = v => v === 'sim' ? 'Sim' : v === 'nao' ? 'Não' : '';
+  const res = preResultados(d), n9 = preItem9(d);
+  const c = {
+    i_nome: i.nome, i_nascimento: i.nascimento ? `${fmtData(i.nascimento)} (${idade(i.nascimento)})` : '', i_contato: [i.telefone, i.email].filter(Boolean).join(' · '),
+    i_outros: [i.sexo && 'Sexo: ' + i.sexo, i.cpf && 'CPF: ' + i.cpf, i.profissao && 'Profissão: ' + i.profissao, i.emergencia && 'Contato de emergência: ' + i.emergencia].filter(Boolean).join('\n'), comoChegou: i.comoChegou,
+    queixa: a.queixa, tempo: a.tempo, expectativa: a.expectativa,
+    tratPrevio: a.tratPrevio === 'sim' ? ['Sim.', a.tratDetalhe].filter(Boolean).join(' ') : sn(a.tratPrevio), medsAtuais: a.medsAtuais, medsPrevias: a.medsPrevias, internacoes: a.internacoes, clinicos: a.clinicos, alergias: a.alergias,
+    sono: a.sono, apetite: a.apetite, atividade: a.atividade, alcool: sn(a.alcool), tabaco: a.tabaco, apostas: sn(a.apostas), telas: a.telas, atencao: sn(a.atencao),
+    familia: a.familia, mora: a.mora, trabalho: a.trabalho, mais: a.mais,
+    escalas: res.map(r => `${r.sigla}: ${r.total}/${r.maximo} – ${r.interp}`).join('\n'),
+    alertas: n9 > 0 ? `PHQ-9, item 9 (pensar em se ferir ou que seria melhor estar morto): ${(OP_FREQ4.find(o => o[1] === n9) || [''])[0]} (${n9}). Avaliar ideação suicida e risco.` : '',
+    envio: `Respondida pelo próprio paciente no formulário online e recebida em ${fmtDataHora(it.em)}.${d.consent ? ` Consentimento marcado pelo paciente: “${d.consentTexto || 'uso das informações para o atendimento'}”` : ''}`,
+    dadosPre: JSON.stringify(d)
+  };
+  for (const k in c) if (!c[k]) delete c[k];
+  return c;
+}
+function bannerPre() {
+  if (!preLigada()) return '';
+  const n = (S.preCaixa || []).filter(x => !x.erro).length;
+  if (!n) return '';
+  const risco = S.preCaixa.some(x => !x.erro && preItem9(x.d) > 0);
+  return `<div class="banner ${risco ? 'alerta' : 'info'}"><span class="grow"><b>${n} pré-consulta${n > 1 ? 's' : ''}</b> respondida${n > 1 ? 's' : ''} por paciente${n > 1 ? 's' : ''}, aguardando você conferir.${risco ? ' <b>Há resposta positiva no item 9 do PHQ-9.</b>' : ''}</span><button class="btn sm" data-act="ir" data-v="pre-caixa">Ver</button></div>`;
+}
+function telaPreCaixa() {
+  const cab = `${btnVoltar()}<h1 style="font-size:1.5rem;margin-bottom:.3rem">Pré-consultas recebidas</h1>`;
+  if (!preLigada()) return `${cab}<div class="card"><p style="margin-top:0">A pré-consulta online ainda não foi configurada.</p><button class="btn pri" data-act="pre-config">Configurar</button></div>`;
+  const itens = S.preCaixa || [], bons = itens.filter(x => !x.erro), ruins = itens.filter(x => x.erro);
+  return `${cab}
+  <p style="color:var(--suave);margin-top:0">Respondidas pelos pacientes no formulário online. Confira de quem é cada uma antes de guardar no prontuário. Este formulário não é acompanhado em tempo real: o paciente foi orientado a ligar 188 ou 192, ou a procurar uma emergência, em caso de crise.</p>
+  <div class="row" style="margin-bottom:1rem"><button class="btn" data-act="pre-buscar">Verificar agora</button><button class="btn" data-act="pre-copiar-link">Copiar link do paciente</button><button class="btn" data-act="pre-copiar-convite">Copiar mensagem de convite</button></div>
+  ${S.preErro ? `<div class="banner alerta">${esc(S.preErro)}</div>` : ''}
+  ${bons.map(cartaoPre).join('')}
+  ${ruins.length ? `<div class="card"><h3>${ruins.length} envio(s) que não consegui abrir</h3><p style="margin:.3rem 0 .8rem;color:var(--suave)">Não foram feitos pelo formulário ou usam uma chave que este aparelho não tem. Se a pré-consulta foi configurada em outro aparelho, atualize pelo Backup antes de apagar.</p><button class="btn sm perigo" data-act="pre-apagar-ruins">Apagar da caixa</button></div>` : ''}
+  ${itens.length ? '' : `<div class="card vazio">Nenhuma pré-consulta aguardando.${S.preEm ? ' Verificado às ' + new Date(S.preEm).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}) + '.' : ''}</div>`}`;
+}
+function cartaoPre(it) {
+  const d = it.d, i = d.ident, cand = preCandidatos(d), res = preResultados(d), n9 = preItem9(d);
+  return `<div class="card" id="pre-${it.id}">
+    <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0">${esc(i.nome)}</h2><small style="color:var(--suave)">recebida ${fmtDataHora(it.em)}</small></div>
+    <div class="meta">${i.nascimento ? `<span>${fmtData(i.nascimento)} (${esc(idade(i.nascimento))})</span>` : ''}${i.telefone ? `<span>${esc(i.telefone)}</span>` : ''}${i.cpf ? `<span>CPF ${esc(i.cpf)}</span>` : ''}</div>
+    ${n9 > 0 ? `<div class="banner alerta" style="margin:.8rem 0 0"><span><b>⚠ PHQ-9, item 9 positivo</b> (${esc((OP_FREQ4.find(o => o[1] === n9) || [''])[0])}). Avalie o risco e considere contato com o paciente antes da consulta.</span></div>` : ''}
+    ${d.anam.queixa ? `<div class="campo"><div class="k">O que fez procurar a consulta</div><div class="v">${esc(d.anam.queixa.length > 400 ? d.anam.queixa.slice(0, 400) + '…' : d.anam.queixa)}</div></div>` : ''}
+    ${res.length ? `<div class="row" style="margin:.5rem 0">${res.map(r => `<span class="tag ${r.alerta ? 'ruim' : 'azul'}">${esc(r.sigla)} ${r.total}/${r.maximo} · ${esc(r.interp.split(':')[0].split('(')[0].trim())}</span>`).join('')}</div>` : ''}
+    <details style="margin:.6rem 0"><summary style="cursor:pointer;color:var(--musgo)">Ver todas as respostas</summary><div style="margin-top:.4rem">${camposHTML({campos: preCampos(d, it), cid: []}, FICHAS.preconsulta)}</div></details>
+    <div style="border-top:1px solid var(--linha);padding-top:.8rem;margin-top:.6rem"><b>De quem é esta pré-consulta?</b>
+      <div class="row" style="margin-top:.6rem">
+        ${cand.map((c, n) => `<button class="btn ${n === 0 && c.s.nota >= 80 ? 'pri' : ''}" style="white-space:normal;text-align:left" data-act="pre-guardar" data-id="${it.id}" data-pid="${c.q.id}">Guardar em ${esc(c.q.nome)}${c.q.nascimento ? ' · ' + fmtData(c.q.nascimento) : ''}&nbsp;<small style="opacity:.8">(${esc(c.s.motivos.concat(c.s.alertas).join(', '))})</small></button>`).join('')}
+        <button class="btn ${cand.length && cand[0].s.nota >= 80 ? '' : 'pri'}" data-act="pre-guardar" data-id="${it.id}" data-pid="novo">Cadastrar como novo paciente</button>
+        <button class="btn sm link" data-act="pre-escolher" data-id="${it.id}">Escolher outro paciente…</button>
+        <button class="btn sm link perigo-txt" data-act="pre-descartar" data-id="${it.id}">Descartar</button>
+      </div></div>
+  </div>`;
+}
+const preDataLocal = iso => { const x = new Date(iso); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+async function preGuardar(id, alvo) {
+  const it = (S.preCaixa || []).find(x => x.id === id); if (!it || it.erro) return;
+  const d = it.d, i = d.ident;
+  let p = alvo === 'novo' ? null : paciente(alvo);
+  if (alvo !== 'novo' && !p) return aviso('Paciente não encontrado.');
+  const ok = await confirmar(p ? {titulo: 'Guardar neste prontuário?', texto: `A pré-consulta respondida por <b>${esc(i.nome)}</b> entra no prontuário de <b>${esc(p.nome)}</b>, junto com as escalas. Dados de cadastro em branco são completados; os que já existem não mudam.`, ok: 'Guardar'}
+    : {titulo: 'Cadastrar novo paciente?', texto: `Vou criar o cadastro de <b>${esc(i.nome)}</b> e guardar nele a pré-consulta e as escalas respondidas.`, ok: 'Cadastrar e guardar'});
+  if (!ok) return;
+  if (S.dados.records.some(r => r.id === 'pre-' + id)) { S.preCaixa = S.preCaixa.filter(x => x.id !== id); render(); return aviso('Esta pré-consulta já estava guardada.'); }
+  const agora = agoraISO();
+  if (!p) { p = {id: uid(), criadoEm: agora, atualizadoEm: agora, medicacoes: [], nome: i.nome, tipoAtend: 'Particular'}; S.dados.patients.push(p); auditar('Paciente cadastrado', p.nome + ' (pela pré-consulta online)', p.id); }
+  const semNada = v => !v || /^(n[aã]o|nenhum[a]?|nega|nada|sem|desconhe[cç]o|-+)\b/i.test(v.trim());
+  const cad = {nascimento: i.nascimento, sexo: i.sexo, cpf: i.cpf, telefone: i.telefone, email: i.email, profissao: i.profissao, responsavel: i.emergencia, alergias: semNada(d.anam.alergias) ? '' : d.anam.alergias};
+  let mudou = false; for (const k in cad) if (cad[k] && !p[k]) { p[k] = cad[k]; mudou = true; }
+  if (mudou) p.atualizadoEm = agora;
+  const data = preDataLocal(it.em);
+  for (const k of ESCALAS_PRE) {
+    if (!d.esc[k] || S.dados.records.some(r => r.id === `pre-${id}-${k}`)) continue;
+    const {reg} = await montarRegEscala(p.id, k, d.esc[k], data, 'Respondida pelo paciente na pré-consulta online.', `pre-${id}-${k}`);
+    S.dados.records.push(reg);
+  }
+  const reg = {id: 'pre-' + id, patientId: p.id, tipo: 'preconsulta', data, criadoEm: agora, campos: preCampos(d, it), cid: [], refId: null, autor: `${i.nome} (paciente, pelo formulário de pré-consulta online)`, assinatura: {status: 'paciente'}};
+  reg.hash = await hashRegistro(reg);
+  S.dados.records.push(reg);
+  auditar('Pré-consulta guardada no prontuário', `${p.nome}: recebida em ${fmtDataHora(it.em)}${Object.keys(d.esc).length ? ', com ' + Object.keys(d.esc).map(k => ESCALAS[k].sigla).join(', ') : ''}`, p.id);
+  await salvar();
+  S.preCaixa = S.preCaixa.filter(x => x.id !== id);
+  preApi('/caixa/' + id, {metodo: 'DELETE'}).catch(() => {});   // se falhar agora, a próxima verificação apaga
+  S.abertos.add(reg.id); abrirPaciente(p.id);
+  aviso('Pré-consulta guardada. Ao abrir “+ Primeira consulta”, os campos já vêm preenchidos para você revisar.', 7000);
+}
+function preEscolher(id) {
+  const it = (S.preCaixa || []).find(x => x.id === id); if (!it) return;
+  modal(`<h2>Escolher paciente</h2><p>Pré-consulta respondida por <b>${esc(it.d.ident.nome)}</b>.</p>
+    <label class="f"><span>Buscar pelo nome</span><input type="text" id="m-q" autocomplete="off"></label><div id="m-lst" style="max-height:45vh;overflow:auto"></div>
+    <div class="acoes"><button class="btn" data-m="nao">Cancelar</button></div>`, (m, fechar) => {
+    const lst = m.querySelector('#m-lst'), q = m.querySelector('#m-q');
+    const desenhar = () => { const t = semAcento(q.value.trim()); const ps = S.dados.patients.filter(ativo).filter(p => !t || semAcento(p.nome).includes(t)).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).slice(0, 40);
+      lst.innerHTML = ps.length ? ps.map(p => `<button class="pitem" data-pid="${p.id}"><b>${esc(p.nome)}</b><small>${p.nascimento ? fmtData(p.nascimento) : 'sem data de nascimento'}</small></button>`).join('') : '<div class="vazio">Nenhum paciente encontrado.</div>'; };
+    q.addEventListener('input', desenhar); desenhar();
+    lst.addEventListener('click', e => { const b = e.target.closest('[data-pid]'); if (!b) return; fechar(); preGuardar(id, b.dataset.pid); });
+    m.querySelector('[data-m=nao]').onclick = fechar;
+  });
+}
+async function preDescartar(id) {
+  const it = (S.preCaixa || []).find(x => x.id === id); if (!it) return;
+  const ok = await confirmar({titulo: 'Descartar esta pré-consulta?', texto: `As respostas de <b>${esc(it.d.ident.nome)}</b> são apagadas da caixa de entrada <b>sem entrar em nenhum prontuário</b>. Isso não pode ser desfeito.`, ok: 'Descartar', perigo: true});
+  if (!ok) return;
+  try { await preApi('/caixa/' + id, {metodo: 'DELETE'}); } catch (e) { return aviso(e.message, 6000); }
+  S.preCaixa = S.preCaixa.filter(x => x.id !== id);
+  auditar('Pré-consulta descartada', `${it.d.ident.nome}, recebida em ${fmtDataHora(it.em)}`); await salvar(); render(); aviso('Pré-consulta descartada.');
+}
+async function preApagarRuins() {
+  const ruins = (S.preCaixa || []).filter(x => x.erro); if (!ruins.length) return;
+  if (!await confirmar({titulo: 'Apagar envios ilegíveis?', texto: `${ruins.length} envio(s) que este aparelho não consegue abrir serão apagados da caixa de entrada. Isso não pode ser desfeito.`, ok: 'Apagar', perigo: true})) return;
+  for (const x of ruins) { try { await preApi('/caixa/' + x.id, {metodo: 'DELETE'}); S.preCaixa = S.preCaixa.filter(y => y.id !== x.id); } catch (e) { aviso(e.message, 6000); break; } }
+  auditar('Envios ilegíveis da pré-consulta apagados', String(ruins.length)); await salvar(); render();
+}
+async function preCopiar(texto, msg) {
+  try { await navigator.clipboard.writeText(texto); aviso(msg); }
+  catch (e) { modal(`<h2>Copie o texto</h2><textarea rows="6" readonly style="width:100%">${esc(texto)}</textarea><div class="acoes"><button class="btn pri" data-m="nao">Fechar</button></div>`, (m, fechar) => { m.querySelector('[data-m=nao]').onclick = fechar; const t = m.querySelector('textarea'); t.focus(); t.select(); }); }
+}
+function cartaoPreConfig() {
+  const c = preCfg();
+  if (!preLigada()) return `<div class="card"><h2>Pré-consulta online</h2><p style="margin-top:0">O paciente responde a anamnese e as escalas no celular antes da consulta, e as respostas chegam aqui criptografadas. Precisa de uma configuração única na Cloudflare (gratuita).</p><button class="btn pri" data-act="pre-config">Configurar</button></div>`;
+  return `<div class="card"><h2>Pré-consulta online</h2><p style="margin-top:0">Conectada a <b>${esc(c.url.replace(/^https?:\/\//, ''))}</b> desde ${fmtData(c.conectadaEm.slice(0, 10))}. Link para enviar ao paciente:</p>
+    <div class="hash" style="font-size:.9rem;margin-bottom:.8rem">${esc(preLink())}</div>
+    <div class="row"><button class="btn pri" data-act="pre-copiar-link">Copiar link</button><button class="btn" data-act="pre-copiar-convite">Copiar mensagem de convite</button><button class="btn" data-act="ir" data-v="pre-caixa">Ver recebidas</button><button class="btn sm link" data-act="pre-config">Rever configuração</button></div></div>`;
+}
+async function preConfigurar() {
+  if (!preCfg()) { S.dados.settings.pre = await preGerar(); await salvar(); }
+  const c = preCfg();
+  let codigo = ''; fetch('pre-caixa-worker.js', {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(t => { codigo = t; }).catch(() => {});
+  modal(`<h2>Pré-consulta online</h2>
+    <p style="margin-top:0">Configuração única. A caixa de entrada só guarda conteúdo criptografado; a chave que abre fica neste app, protegida pela sua senha.</p>
+    <ol style="padding-left:1.2rem;margin:.4rem 0">
+      <li style="margin-bottom:.7rem"><b>Na Cloudflare, crie um Worker</b> e cole nele o código da caixa.<br><button class="btn sm" data-m="codigo" style="margin-top:.3rem">Copiar código da caixa</button></li>
+      <li style="margin-bottom:.7rem"><b>Ligue um espaço KV</b> ao Worker com o nome de variável <code>CAIXA</code>.</li>
+      <li style="margin-bottom:.7rem"><b>Crie um segredo</b> chamado <code>SEGREDO</code> com o valor abaixo.<br><button class="btn sm" data-m="segredo" style="margin-top:.3rem">Copiar segredo</button> <span class="hash">${esc(c.token.slice(0, 6))}…${esc(c.token.slice(-4))}</span></li>
+      <li><b>Cole aqui o endereço do Worker</b> (termina em <i>workers.dev</i>).</li>
+    </ol>
+    <label class="f"><span>Endereço da caixa de entrada</span><input type="text" id="m-url" value="${esc(c.url)}" placeholder="pre-consulta.seu-nome.workers.dev" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <div class="erro" id="m-erro"></div>
+    <div class="acoes"><button class="btn" data-m="nao">Fechar</button><button class="btn pri" data-m="sim">${c.conectadaEm ? 'Conectar de novo' : 'Conectar'}</button></div>`, (m, fechar) => {
+    const er = m.querySelector('#m-erro');
+    m.querySelector('[data-m=nao]').onclick = fechar;
+    m.querySelector('[data-m=codigo]').onclick = () => codigo ? navigator.clipboard.writeText(codigo).then(() => aviso('Código copiado. Cole no editor do Worker, na Cloudflare.', 5000), () => { er.textContent = 'O navegador não deixou copiar. Abra o arquivo pre-caixa-worker.js no endereço do app e copie de lá.'; }) : (er.textContent = 'Ainda carregando o código. Confira a internet e toque de novo.');
+    m.querySelector('[data-m=segredo]').onclick = () => navigator.clipboard.writeText(c.token).then(() => aviso('Segredo copiado. Cole na Cloudflare, no segredo SEGREDO.', 5000), () => { er.textContent = 'O navegador não deixou copiar o segredo.'; });
+    m.querySelector('[data-m=sim]').onclick = async () => {
+      const url = preNormUrl(m.querySelector('#m-url').value);
+      if (!url) return er.textContent = 'Esse endereço não parece válido. Exemplo: pre-consulta.seu-nome.workers.dev';
+      er.textContent = 'Conectando…';
+      try {
+        const s = S.dados.settings;
+        await preApi('/chave', {metodo: 'PUT', url, corpo: {kid: c.kid, pub: c.pub, medico: s.medico, crm: s.crm, telefone: s.telefone, formulario: new URL('pre.html', location.href).href.split(/[?#]/)[0]}});
+        const e = await preApi('/estado', {url});
+        if (e.kid !== c.kid) throw new Error('A caixa não guardou a chave. Confira se o espaço KV está ligado com o nome CAIXA.');
+        c.url = url; c.conectadaEm = c.conectadaEm || agoraISO(); c.em = agoraISO();
+        auditar('Pré-consulta online conectada', url.replace(/^https?:\/\//, '')); await salvar();
+        fechar(); render(); aviso('Pré-consulta online conectada.', 5000); preBuscar(true);
+      } catch (e2) { er.textContent = e2.message; }
+    };
+  });
+}
+// Rascunho da primeira consulta a partir do que o paciente respondeu (para o médico revisar)
+function preDoPaciente(pid) { return registrosDe(pid).filter(r => r.tipo === 'preconsulta' && !anulado(r)).sort(ordDesc)[0] || null; }
+function camposPrimeiraDaPre(reg) {
+  let d; try { d = JSON.parse(reg.campos.dadosPre); } catch (e) { return null; }
+  const a = d.anam || {}, i = d.ident || {}, junta = (...xs) => xs.filter(Boolean).join('\n'), linha = v => String(v || '').replace(/\s*\n+\s*/g, '; ');
+  const res = k => { if (!d.esc || !d.esc[k]) return ''; const r = calcularEscala(k, d.esc[k]); return ` ${ESCALAS[k].sigla}: ${r.total}/${r.maximo} (${r.interp}).`; };
+  const c = {
+    encaminhamento: linha(i.comoChegou), queixa: a.queixa,
+    hda: junta(a.tempo && 'Tempo de evolução (relato do paciente): ' + a.tempo, a.expectativa && 'Expectativa com a consulta: ' + a.expectativa, a.mais && 'Outras informações do paciente: ' + a.mais, reg.campos.escalas && `Escalas respondidas na pré-consulta de ${fmtData(reg.data)}:\n${reg.campos.escalas}`),
+    ant_psiq: a.tratPrevio === 'sim' ? junta('Refere tratamento anterior com psiquiatra ou psicólogo.', a.tratDetalhe) : a.tratPrevio === 'nao' ? 'Nega tratamento psiquiátrico ou psicológico anterior.' : '',
+    internacoes: a.internacoes, med_previas: a.medsPrevias,
+    ant_clinicos: junta(a.clinicos, a.medsAtuais && 'Medicações em uso (relato do paciente): ' + a.medsAtuais), alergias: linha(a.alergias),
+    substancias: junta(a.alcool === 'sim' ? 'Álcool: faz uso.' + res('audit') : a.alcool === 'nao' ? 'Álcool: nega.' : '', a.tabaco && 'Tabaco e outras substâncias: ' + a.tabaco),
+    apostas: a.apostas === 'sim' ? 'Refere apostas.' + res('pgsi') : a.apostas === 'nao' ? 'Nega apostas.' : '',
+    eletronicos: a.telas, sono: linha(a.sono), apetite: linha(a.apetite), atividade: linha(a.atividade), familiar: a.familia,
+    pessoal: junta(a.mora && 'Mora com: ' + a.mora, i.profissao && 'Ocupação: ' + i.profissao, a.trabalho && 'Trabalho e estudos: ' + a.trabalho)
+  };
+  for (const k in c) if (!c[k]) delete c[k];
+  return Object.keys(c).length ? c : null;
+}
+const ACOES_PRE = {
+  'pre-config': () => preConfigurar(),
+  'pre-buscar': () => preBuscar(false),
+  'pre-guardar': d => preGuardar(d.id, d.pid),
+  'pre-escolher': d => preEscolher(d.id),
+  'pre-descartar': d => preDescartar(d.id),
+  'pre-apagar-ruins': () => preApagarRuins(),
+  'pre-copiar-link': () => preCopiar(preLink(), 'Link copiado.'),
+  'pre-copiar-convite': () => preCopiar(preConvite(), 'Mensagem copiada. Cole no WhatsApp do paciente.')
+};
 
 /* ---------- monitoramento do lítio ---------- */
 const usaLitio = p => (p.medicacoes || []).some(m => !m.fim && /l[ií]tio|carbolit|lithium/i.test(m.nome || ''));
@@ -4666,7 +4991,7 @@ const ACOES = {
   'apoio-aba': d => { S.apoioAba = d.aba; S.apoioFechado = false; const a = $('#apoio'); if (!a) return; a.classList.remove('fechado'); a.querySelectorAll('.aba').forEach(b => b.classList.toggle('on', b.dataset.aba === d.aba)); a.querySelectorAll('.apoio-p').forEach(x => x.classList.toggle('on', x.dataset.p === d.aba)); const o = a.querySelector('.ocultar'); if (o) o.textContent = 'Ocultar'; },
   'apoio-ocultar': () => { S.apoioFechado = !S.apoioFechado; const a = $('#apoio'); if (!a) return; a.classList.toggle('fechado', S.apoioFechado); a.querySelector('.ocultar').textContent = S.apoioFechado ? 'Mostrar' : 'Ocultar'; },
   'apoio-copiar': d => { const x = S.dados.records.find(y => y.id === d.id); const f = document.querySelector('#f-registro [data-c="conduta"]'); if (!x || !f) return; const t = String(x.campos.conduta || '').trim(); f.value = f.value.trim() ? f.value.trim() + '\n' + t : t; S.rascunho.campos.conduta = f.value; guardarRascunho(); f.focus(); aviso('Conduta anterior copiada. Ajuste o que mudou hoje.'); },
-  'eem-normal': () => { for (const [k, v] of Object.entries(eemNormal(paciente(S.rascunho.patientId)))) { const f = document.querySelector(`#f-registro [data-c="${k}"]`); if (f && !f.value.trim()) { f.value = v; S.rascunho.campos[k] = v; } } guardarRascunho(); aviso('Campos vazios do exame preenchidos com achados sem alterações. Ajuste o que for diferente.'); },
+  'eem-normal': d => { const f = document.querySelector('#f-registro [data-c="exame"]'); if (!f) return; const txt = x => ATALHOS_TXT.eem({sexo: x === 'f' ? 'Feminino' : 'Masculino'}); const novo = txt(d.sexo), outro = txt(d.sexo === 'f' ? 'm' : 'f'), atual = f.value.trim(); f.value = !atual || atual === outro || atual === novo ? novo : atual + '\n' + novo; S.rascunho.campos.exame = f.value; guardarRascunho(); },
   'cfm-copiar': d => { const r = S.dados.records.find(x => x.id === d.id); let dados; try { dados = JSON.parse(r.campos.dadosReceita); } catch (e) { return aviso('Não foi possível ler esta receita.'); } const ok = copiarEAbrirCFM(textoParaCFM(dados, paciente(r.patientId))); auditar('Receita levada ao CFM (de novo)', paciente(r.patientId).nome, r.patientId); salvar(); aviso(ok ? 'Prescrição copiada. No CFM, escolha o paciente e cole a posologia de cada item.' : 'Abri o CFM.', 7000); },
   'reimprimir-receita': d => { const r = S.dados.records.find(x => x.id === d.id); let dados; try { dados = JSON.parse(r.campos.dadosReceita); } catch (e) { return aviso('Não foi possível ler esta receita.'); } dados.carimbo = d.carimbo === '1'; imprimirReceita(dados, paciente(r.patientId), 'Reimpressão – ' + r.campos.tipoReceita + ' – ' + paciente(r.patientId).nome); },
   'sair-form': () => abrirPaciente(S.rascunho.patientId),
@@ -4721,6 +5046,7 @@ const ACOES = {
 };
 Object.assign(ACOES, ACOES_GV);
 Object.assign(ACOES, ACOES_UNIR);
+Object.assign(ACOES, ACOES_PRE);
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el || !S.chave) return;
   const f = ACOES[el.dataset.act]; if (!f) return;

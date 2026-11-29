@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#4a5a3c">
+<title>Pré-consulta</title>
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,400;1,500;1,600&family=Poppins:wght@400;500;600&display=swap">
+<style>
+:root{
+  --musgo:#4a5a3c; --musgo-esc:#3a4730; --musgo-claro:#e7ecdf;
+  --bege:#f5f0e7; --bege-esc:#e9e1d2; --marrom:#7a5a43; --azul:#2f4a63; --azul-claro:#e3ebf3;
+  --terracota:#b4583a; --texto:#27302a; --suave:#5f665c; --linha:#d8cfbe; --branco:#fffdf9; --creme:#f3ead7;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Poppins,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--texto);background:var(--bege);font-size:17px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2{font-family:Lora,Georgia,"Times New Roman",serif;margin:0;text-wrap:balance}
+h1{font-style:italic;font-weight:500;color:var(--musgo);font-size:1.75rem;line-height:1.2}
+h2{font-weight:600;font-size:1.15rem}
+p{margin:.6rem 0}
+.topo{background:var(--musgo);color:var(--creme);padding:1rem 1.1rem .9rem}
+.topo .in{max-width:640px;margin:0 auto;display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap}
+.topo .marca{font-family:Lora,Georgia,serif;font-style:italic;font-size:1.25rem}
+.topo .med{font-size:.8rem;opacity:.9;text-align:right}
+.prog{height:5px;background:var(--bege-esc)}
+.prog div{height:100%;width:0;background:var(--marrom);transition:width .3s}
+@media (prefers-reduced-motion:reduce){.prog div{transition:none}}
+main{max-width:640px;margin:0 auto;padding:1.4rem 1.1rem 2rem}
+.etapa{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--marrom);font-weight:600;margin-bottom:.3rem}
+.sub{color:var(--suave);margin:.5rem 0 1.2rem}
+.cartao{background:var(--branco);border:1px solid var(--linha);border-radius:14px;padding:1.1rem;margin:0 0 1rem}
+.cx{border-radius:12px;padding:.9rem 1rem;margin:1rem 0;font-size:.95rem}
+.cx.info{background:var(--azul-claro);color:var(--azul);border:1px solid #c9d7e6}
+.cx.apoio{background:var(--musgo-claro);color:var(--musgo-esc);border:1px solid #cdd6c0}
+.cx.erro{background:#f8e4dc;color:#7c2f17;border:1px solid #ebc4b5}
+.cx b{font-weight:600}
+label.f,fieldset.f{display:block;margin:0 0 1.15rem;padding:0;border:0;min-width:0}
+label.f>span,fieldset.f>legend{display:block;font-weight:500;margin-bottom:.35rem;padding:0}
+.dica{display:block;font-weight:400;color:var(--suave);font-size:.88rem;margin-top:.1rem}
+.opc{font-weight:400;color:var(--suave);font-size:.85rem}
+input[type=text],input[type=tel],input[type=email],input[type=date],textarea{width:100%;min-height:50px;padding:.7rem .8rem;border:1.5px solid var(--linha);border-radius:10px;background:#fff}
+textarea{min-height:108px;resize:vertical;line-height:1.45}
+input:focus-visible,textarea:focus-visible,button:focus-visible,.op:focus-within{outline:3px solid var(--azul);outline-offset:2px}
+.ops{display:grid;gap:.5rem}
+.ops.lado{grid-template-columns:1fr 1fr}
+.op{display:flex;align-items:center;gap:.7rem;min-height:50px;padding:.6rem .85rem;border:1.5px solid var(--linha);border-radius:10px;background:#fff;cursor:pointer}
+.op input{position:absolute;opacity:0;width:1px;height:1px}
+.op .bol{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #a89e8a;background:#fff}
+.op.on{border-color:var(--musgo);background:var(--musgo-claro)}
+.op.on .bol{border-color:var(--musgo);background:radial-gradient(circle,var(--musgo) 0 45%,#fff 50%)}
+.item{padding:1rem 0;border-top:1px solid var(--linha)}
+.item:first-of-type{border-top:0;padding-top:.2rem}
+.item legend{font-weight:500;margin-bottom:.6rem;padding:0}
+.item legend .n{color:var(--marrom);font-weight:600}
+.falta>span,.falta>legend{color:var(--terracota)}
+.falta input[type=text],.falta input[type=tel],.falta input[type=date],.falta textarea,.falta .op{border-color:var(--terracota)}
+.barra{display:flex;gap:.7rem;margin-top:1.4rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:.7rem 1.2rem;border-radius:12px;border:1.5px solid var(--linha);background:var(--branco);cursor:pointer;font-weight:500}
+.btn.pri{background:var(--musgo);border-color:var(--musgo);color:#fff;flex:1}
+.btn.pri:hover{background:var(--musgo-esc)}
+.btn:disabled{opacity:.55;cursor:default}
+.lnk{background:none;border:0;padding:.4rem 0;color:var(--azul);text-decoration:underline;cursor:pointer;font-size:.92rem}
+.marcar{display:flex;gap:.7rem;align-items:flex-start;padding:.9rem;border:1.5px solid var(--linha);border-radius:12px;background:#fff;cursor:pointer}
+.marcar input{flex:none;width:24px;height:24px;margin:.1rem 0 0;accent-color:var(--musgo)}
+.rev{display:flex;justify-content:space-between;align-items:center;gap:.8rem;padding:.75rem 0;border-top:1px solid var(--linha)}
+.rev:first-child{border-top:0}
+.rev small{display:block;color:var(--suave)}
+.ok{color:var(--musgo);font-weight:600}
+footer{max-width:640px;margin:0 auto;padding:0 1.1rem 2.5rem;color:var(--suave);font-size:.82rem;text-align:center}
+.centro{text-align:center;padding:1.5rem 0}
+.selo{width:64px;height:64px;border-radius:50%;background:var(--musgo);color:var(--creme);display:inline-flex;align-items:center;justify-content:center;font-size:2rem;margin-bottom:1rem}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="topo"><div class="in"><div class="marca">Pré-consulta</div><div class="med" id="med"></div></div></header>
+<div class="prog" aria-hidden="true"><div id="barra"></div></div>
+<main id="app"><p class="sub">Abrindo o formulário…</p></main>
+<footer id="rodape" hidden>Suas respostas são criptografadas neste aparelho antes do envio e só o médico consegue abri-las.</footer>
+<noscript><p style="padding:1rem">Este formulário precisa de JavaScript ativado no navegador.</p></noscript>
+
+<script>
+"use strict";
+/* ============================================================
+   PRÉ-CONSULTA: formulário do paciente
+   As respostas são criptografadas aqui, no aparelho do paciente, com a
+   chave pública do médico. A caixa de entrada só guarda o pacote cifrado.
+   ============================================================ */
+const CAIXA_FIXA = '';   // endereço da caixa de entrada (preenchido depois da configuração)
+const ESC = {"phq9":{"sigla":"PHQ-9","instrucao":"Nas últimas 2 semanas, com que frequência você foi incomodado(a) por algum dos problemas abaixo?","itens":[{"t":"Pouco interesse ou pouco prazer em fazer as coisas","op":[["Nenhuma vez",0],["Vários dias",1],["Mais da metade dos dias",2],["Quase todos os dias",3]]},{"t":"Sentir-se para baixo, deprimido(a) ou sem perspectiva","op":[["Nenhuma vez",0],["Vários dias",1],["Mais da metade dos dias",2],["Quase todos os dias",3]]},{"t":"Dificuldade para pegar no sono ou permanecer dormindo, ou dormir mais do que de costume","op":[["Nenhuma vez",0],["Vários dias",1],["Mais da metade dos dias",2],["Quase todos os dias",3]]},{"t":"Sentir-se cansado(a) ou com pouca energia","op":[["Nenhuma vez",0],["Vários dias",1],["Mais da metade dos dias",2],["Quase todos os dias",3]]},{"t":"Falta de apetite ou comer demais","op":[["Nenhuma vez",0],["Vários dias",1],["Mais da metade dos dias",2],["Quase todos os dias",3]]},{"t":"Sentir-se mal consigo mesmo(a), achar que é um fracasso ou que decepcionou a si ou à família","op":[["Nenhuma vez",0],["Vários dias",1],["Mais da metade dos dias",2],["Quase todos os dias",3]]},{"t":"Dificuldade para se concentrar nas coisas, como ler ou ver televisão","op":[["Nenhuma vez",0],["Vários dias",1],["Mais da metade dos dias",2],["Quase todos os dias",3]]},{"t":"Lentidão para se movimentar ou falar, a ponto de os outros perceberem; ou o contrário, agitação muito maior que o habitual","op":[["Nenhuma vez",0],["Vários dias",1],["Mais da metade dos dias",2],["Quase todos os dias",3]]},{"t":"Pensar em se ferir de alguma forma ou que seria melhor estar morto(a)","op":[["Nenhuma vez",0],["Vários dias",1],["Mais da metade dos dias",2],["Quase todos os dias",3]]}]},"gad7":{"sigla":"GAD-7","instrucao":"Nas últimas 2 semanas, com que frequência você foi incomodado(a) pelos problemas abaixo?","itens":[{"t":"Sentir-se nervoso(a), ansioso(a) ou muito tenso(a)","op":[["Nenhuma vez",0],["Vários dias",1],["Mais da metade dos dias",2],["Quase todos os dias",3]]},{"t":"Não conseguir impedir ou controlar as preocupações","op":[["Nenhuma vez",0],["Vários dias",1],["Mais da metade dos dias",2],["Quase todos os dias",3]]},{"t":"Preocupar-se muito com diversas coisas","op":[["Nenhuma vez",0],["Vários dias",1],["Mais da metade dos dias",2],["Quase todos os dias",3]]},{"t":"Dificuldade para relaxar","op":[["Nenhuma vez",0],["Vários dias",1],["Mais da metade dos dias",2],["Quase todos os dias",3]]},{"t":"Ficar tão agitado(a) que se torna difícil ficar sentado(a)","op":[["Nenhuma vez",0],["Vários dias",1],["Mais da metade dos dias",2],["Quase todos os dias",3]]},{"t":"Ficar facilmente aborrecido(a) ou irritado(a)","op":[["Nenhuma vez",0],["Vários dias",1],["Mais da metade dos dias",2],["Quase todos os dias",3]]},{"t":"Sentir medo, como se algo horrível fosse acontecer","op":[["Nenhuma vez",0],["Vários dias",1],["Mais da metade dos dias",2],["Quase todos os dias",3]]}]},"asrs":{"sigla":"ASRS-18","instrucao":"Considere como você se sentiu e se comportou nos últimos 6 meses.","itens":[{"t":"Com que frequência você tem dificuldade para finalizar os detalhes de um projeto depois que as partes difíceis já foram feitas?","op":[["Nunca",0],["Raramente",1],["Algumas vezes",2],["Frequentemente",3],["Muito frequentemente",4]]},{"t":"Com que frequência tem dificuldade para pôr as coisas em ordem numa tarefa que exige organização?","op":[["Nunca",0],["Raramente",1],["Algumas vezes",2],["Frequentemente",3],["Muito frequentemente",4]]},{"t":"Com que frequência tem dificuldade para lembrar de compromissos ou obrigações?","op":[["Nunca",0],["Raramente",1],["Algumas vezes",2],["Frequentemente",3],["Muito frequentemente",4]]},{"t":"Quando tem uma tarefa que exige muito raciocínio, com que frequência evita ou adia o início?","op":[["Nunca",0],["Raramente",1],["Algumas vezes",2],["Frequentemente",3],["Muito frequentemente",4]]},{"t":"Com que frequência fica mexendo ou torcendo as mãos ou os pés quando precisa ficar sentado por muito tempo?","op":[["Nunca",0],["Raramente",1],["Algumas vezes",2],["Frequentemente",3],["Muito frequentemente",4]]},{"t":"Com que frequência se sente ativo demais e compelido a fazer coisas, como se estivesse “com um motor ligado”?","op":[["Nunca",0],["Raramente",1],["Algumas vezes",2],["Frequentemente",3],["Muito frequentemente",4]]},{"t":"Com que frequência comete erros por descuido em trabalhos chatos ou difíceis?","op":[["Nunca",0],["Raramente",1],["Algumas vezes",2],["Frequentemente",3],["Muito frequentemente",4]]},{"t":"Com que frequência tem dificuldade para manter a atenção em trabalhos chatos ou repetitivos?","op":[["Nunca",0],["Raramente",1],["Algumas vezes",2],["Frequentemente",3],["Muito frequentemente",4]]},{"t":"Com que frequência tem dificuldade para se concentrar no que as pessoas dizem, mesmo quando falam diretamente com você?","op":[["Nunca",0],["Raramente",1],["Algumas vezes",2],["Frequentemente",3],["Muito frequentemente",4]]},{"t":"Com que frequência perde ou tem dificuldade para encontrar coisas em casa ou no trabalho?","op":[["Nunca",0],["Raramente",1],["Algumas vezes",2],["Frequentemente",3],["Muito frequentemente",4]]},{"t":"Com que frequência se distrai com atividades ou barulhos ao redor?","op":[["Nunca",0],["Raramente",1],["Algumas vezes",2],["Frequentemente",3],["Muito frequentemente",4]]},{"t":"Com que frequência se levanta em reuniões ou outras situações em que deveria ficar sentado?","op":[["Nunca",0],["Raramente",1],["Algumas vezes",2],["Frequentemente",3],["Muito frequentemente",4]]},{"t":"Com que frequência se sente inquieto ou agitado?","op":[["Nunca",0],["Raramente",1],["Algumas vezes",2],["Frequentemente",3],["Muito frequentemente",4]]},{"t":"Com que frequência tem dificuldade para sossegar e relaxar quando tem tempo livre?","op":[["Nunca",0],["Raramente",1],["Algumas vezes",2],["Frequentemente",3],["Muito frequentemente",4]]},{"t":"Com que frequência se pega falando demais em situações sociais?","op":[["Nunca",0],["Raramente",1],["Algumas vezes",2],["Frequentemente",3],["Muito frequentemente",4]]},{"t":"Numa conversa, com que frequência termina as frases das pessoas antes que elas terminem?","op":[["Nunca",0],["Raramente",1],["Algumas vezes",2],["Frequentemente",3],["Muito frequentemente",4]]},{"t":"Com que frequência tem dificuldade para esperar a sua vez?","op":[["Nunca",0],["Raramente",1],["Algumas vezes",2],["Frequentemente",3],["Muito frequentemente",4]]},{"t":"Com que frequência interrompe os outros quando estão ocupados?","op":[["Nunca",0],["Raramente",1],["Algumas vezes",2],["Frequentemente",3],["Muito frequentemente",4]]}]},"audit":{"sigla":"AUDIT","instrucao":"Uma dose equivale a uma lata de cerveja, uma taça de vinho ou uma dose de destilado. Considere os últimos 12 meses.","itens":[{"t":"Com que frequência você consome bebidas alcoólicas?","op":[["Nunca",0],["Mensalmente ou menos",1],["2 a 4 vezes por mês",2],["2 a 3 vezes por semana",3],["4 ou mais vezes por semana",4]]},{"t":"Quantas doses você toma num dia típico em que bebe?","op":[["1 ou 2",0],["3 ou 4",1],["5 ou 6",2],["7 a 9",3],["10 ou mais",4]]},{"t":"Com que frequência toma 6 ou mais doses numa mesma ocasião?","op":[["Nunca",0],["Menos que mensalmente",1],["Mensalmente",2],["Semanalmente",3],["Diariamente ou quase",4]]},{"t":"Com que frequência percebeu que não conseguia parar de beber depois de começar?","op":[["Nunca",0],["Menos que mensalmente",1],["Mensalmente",2],["Semanalmente",3],["Diariamente ou quase",4]]},{"t":"Com que frequência deixou de fazer o que se esperava de você por causa da bebida?","op":[["Nunca",0],["Menos que mensalmente",1],["Mensalmente",2],["Semanalmente",3],["Diariamente ou quase",4]]},{"t":"Com que frequência precisou beber pela manhã para se sentir bem depois de ter bebido muito?","op":[["Nunca",0],["Menos que mensalmente",1],["Mensalmente",2],["Semanalmente",3],["Diariamente ou quase",4]]},{"t":"Com que frequência sentiu culpa ou remorso depois de beber?","op":[["Nunca",0],["Menos que mensalmente",1],["Mensalmente",2],["Semanalmente",3],["Diariamente ou quase",4]]},{"t":"Com que frequência não conseguiu lembrar o que aconteceu na noite anterior por causa da bebida?","op":[["Nunca",0],["Menos que mensalmente",1],["Mensalmente",2],["Semanalmente",3],["Diariamente ou quase",4]]},{"t":"Você ou outra pessoa já se machucou por causa da sua bebida?","op":[["Não",0],["Sim, mas não no último ano",2],["Sim, no último ano",4]]},{"t":"Algum parente, amigo, médico ou profissional de saúde já se preocupou com sua bebida ou sugeriu que parasse?","op":[["Não",0],["Sim, mas não no último ano",2],["Sim, no último ano",4]]}]},"pgsi":{"sigla":"PGSI","instrucao":"Nos últimos 12 meses, com que frequência…","itens":[{"t":"Apostou mais do que podia perder?","op":[["Nunca",0],["Às vezes",1],["Na maioria das vezes",2],["Quase sempre",3]]},{"t":"Precisou apostar valores maiores para ter a mesma emoção?","op":[["Nunca",0],["Às vezes",1],["Na maioria das vezes",2],["Quase sempre",3]]},{"t":"Voltou outro dia para tentar recuperar o dinheiro perdido?","op":[["Nunca",0],["Às vezes",1],["Na maioria das vezes",2],["Quase sempre",3]]},{"t":"Pegou dinheiro emprestado ou vendeu algo para conseguir dinheiro para apostar?","op":[["Nunca",0],["Às vezes",1],["Na maioria das vezes",2],["Quase sempre",3]]},{"t":"Sentiu que pode ter um problema com apostas?","op":[["Nunca",0],["Às vezes",1],["Na maioria das vezes",2],["Quase sempre",3]]},{"t":"As apostas causaram problemas de saúde, incluindo estresse ou ansiedade?","op":[["Nunca",0],["Às vezes",1],["Na maioria das vezes",2],["Quase sempre",3]]},{"t":"Outras pessoas criticaram suas apostas ou disseram que você tem um problema, mesmo que você ache que não?","op":[["Nunca",0],["Às vezes",1],["Na maioria das vezes",2],["Quase sempre",3]]},{"t":"As apostas causaram problemas financeiros para você ou sua família?","op":[["Nunca",0],["Às vezes",1],["Na maioria das vezes",2],["Quase sempre",3]]},{"t":"Sentiu culpa pela forma como aposta ou pelo que acontece quando aposta?","op":[["Nunca",0],["Às vezes",1],["Na maioria das vezes",2],["Quase sempre",3]]}]}};
+const LOCAL = 'pre-consulta-v1';
+const NOMES_ESC = {phq9: 'Como você tem se sentido', gad7: 'Ansiedade e preocupações', asrs: 'Atenção e inquietação', audit: 'Uso de álcool', pgsi: 'Apostas e jogos'};
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const enc = new TextEncoder();
+function b64(buf) { const b = new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
+
+let cfg = null;
+let R = {ident: {}, anam: {}, esc: {}, consent: false};
+let passo = 0, faltas = [], enviado = null;
+
+/* ---------- guardar no aparelho (para continuar depois) ---------- */
+function guardar() { try { localStorage.setItem(LOCAL, JSON.stringify({R, passo, enviado})); } catch (e) {} }
+function recuperar() {
+  try { const o = JSON.parse(localStorage.getItem(LOCAL) || 'null'); if (o && o.R) { R = Object.assign({ident: {}, anam: {}, esc: {}, consent: false}, o.R); passo = o.passo || 0; enviado = o.enviado || null; return true; } } catch (e) {}
+  return false;
+}
+function apagarLocal() { try { localStorage.removeItem(LOCAL); } catch (e) {} }
+
+/* ---------- etapas ---------- */
+function passos() {
+  const p = ['inicio', 'dados', 'motivo', 'tratamentos', 'rotina', 'familia', 'phq9', 'gad7'];
+  if (R.anam.atencao === 'sim') p.push('asrs');
+  if (R.anam.alcool === 'sim') p.push('audit');
+  if (R.anam.apostas === 'sim') p.push('pgsi');
+  p.push('revisao');
+  return p;
+}
+const TITULOS = {dados: 'Seus dados', motivo: 'O que te traz à consulta', tratamentos: 'Tratamentos e saúde', rotina: 'Sua rotina', familia: 'Família e dia a dia', phq9: NOMES_ESC.phq9, gad7: NOMES_ESC.gad7, asrs: NOMES_ESC.asrs, audit: NOMES_ESC.audit, pgsi: NOMES_ESC.pgsi, revisao: 'Revisar e enviar'};
+
+/* ---------- peças de formulário ---------- */
+const val = (g, k) => (R[g][k] ?? '');
+const cls = id => faltas.includes(id) ? ' falta' : '';
+function texto(g, k, rot, o = {}) {
+  const id = g + '.' + k, comum = `id="${id}" data-g="${g}" data-k="${k}"${o.auto ? ` autocomplete="${o.auto}"` : ' autocomplete="off"'}${o.modo ? ` inputmode="${o.modo}"` : ''}${o.max ? ` maxlength="${o.max}"` : ''}${o.ex ? ` placeholder="${esc(o.ex)}"` : ''}`;
+  const corpo = o.longo ? `<textarea ${comum} rows="${o.linhas || 3}">${esc(val(g, k))}</textarea>` : `<input type="${o.tipo || 'text'}" ${comum} value="${esc(val(g, k))}"${o.tipo === 'date' ? ` min="1900-01-01" max="${new Date().toISOString().slice(0, 10)}"` : ''}>`;
+  return `<label class="f${cls(id)}" data-campo="${id}"><span>${esc(rot)}${o.obrig ? '' : ' <span class="opc">(opcional)</span>'}${o.dica ? `<span class="dica">${esc(o.dica)}</span>` : ''}</span>${corpo}</label>`;
+}
+function escolha(g, k, rot, ops, o = {}) {
+  const id = g + '.' + k;
+  return `<fieldset class="f${cls(id)}" data-campo="${id}"><legend>${esc(rot)}${o.dica ? `<span class="dica">${esc(o.dica)}</span>` : ''}</legend><div class="ops${o.lado ? ' lado' : ''}">${ops.map(([v, t]) => `<label class="op${val(g, k) === v ? ' on' : ''}"><input type="radio" name="${id}" data-g="${g}" data-k="${k}" value="${esc(v)}"${val(g, k) === v ? ' checked' : ''}><span class="bol"></span><span>${esc(t)}</span></label>`).join('')}</div></fieldset>`;
+}
+const SIM_NAO = [['nao', 'Não'], ['sim', 'Sim']];
+const APOIO = `<b>Se você estiver em crise ou em risco, não espere a consulta.</b> Ligue <b>188</b> (CVV, 24 horas, gratuito) ou <b>192</b> (SAMU), ou vá à emergência mais próxima. Este formulário não é lido em tempo real.`;
+
+/* ---------- telas ---------- */
+function telaInicio() {
+  const nome = cfg.medico || 'seu médico';
+  return `<h1>Antes da nossa consulta</h1>
+  <p class="sub">Estas perguntas me ajudam a te conhecer antes do atendimento, para que o tempo da consulta seja usado no que mais importa para você.</p>
+  <div class="cartao">
+    <p style="margin-top:0"><b>Leva de 10 a 15 minutos.</b> Você pode parar e continuar depois, neste mesmo aparelho.</p>
+    <p>Responda só o que se sentir à vontade. O que ficar em branco, conversamos na consulta.</p>
+    <p style="margin-bottom:0">Suas respostas são <b>criptografadas neste aparelho</b> antes do envio. Só o médico consegue abri-las, antes da consulta, e elas passam a fazer parte do seu prontuário.</p>
+  </div>
+  <div class="cx apoio">${APOIO}</div>
+  <label class="marcar${cls('consent')}" data-campo="consent"><input type="checkbox" id="consent"${R.consent ? ' checked' : ''}><span>Autorizo o uso destas informações de saúde por ${esc(nome)}${cfg.crm ? ' (' + esc(cfg.crm) + ')' : ''}, exclusivamente para o meu atendimento.</span></label>
+  <div class="barra"><button class="btn pri" data-a="avancar">Começar</button></div>`;
+}
+function telaDados() {
+  return texto('ident', 'nome', 'Nome completo', {obrig: 1, auto: 'name', max: 120})
+    + texto('ident', 'nascimento', 'Data de nascimento', {obrig: 1, tipo: 'date', auto: 'bday'})
+    + texto('ident', 'telefone', 'Celular / WhatsApp', {obrig: 1, tipo: 'tel', modo: 'tel', auto: 'tel', max: 25, ex: '(71) 90000-0000'})
+    + escolha('ident', 'sexo', 'Sexo', [['Feminino', 'Feminino'], ['Masculino', 'Masculino'], ['Outro', 'Outro'], ['ni', 'Prefiro não informar']], {lado: 1})
+    + texto('ident', 'cpf', 'CPF', {modo: 'numeric', max: 14, dica: 'Usado na receita e na nota para reembolso.'})
+    + texto('ident', 'email', 'E-mail', {tipo: 'email', auto: 'email', max: 120})
+    + texto('ident', 'profissao', 'Profissão ou ocupação', {max: 120})
+    + texto('ident', 'emergencia', 'Contato de emergência', {max: 160, dica: 'Nome, parentesco e telefone de alguém de confiança.'})
+    + texto('ident', 'comoChegou', 'Como você chegou até mim?', {max: 200, ex: 'Indicação, Instagram, Google…'});
+}
+function telaMotivo() {
+  return texto('anam', 'queixa', 'O que te fez procurar a consulta?', {obrig: 1, longo: 1, linhas: 5, max: 4000, dica: 'Conte com as suas palavras, do jeito que vier.'})
+    + texto('anam', 'tempo', 'Há quanto tempo isso acontece?', {max: 300, ex: 'Ex.: há uns 6 meses, piorou no último mês'})
+    + texto('anam', 'expectativa', 'O que você espera da consulta?', {longo: 1, max: 1500});
+}
+function telaTratamentos() {
+  return escolha('anam', 'tratPrevio', 'Você já fez tratamento com psiquiatra ou psicólogo?', SIM_NAO, {lado: 1})
+    + (R.anam.tratPrevio === 'sim' ? texto('anam', 'tratDetalhe', 'Conte um pouco: quando, com quem e se recebeu algum diagnóstico', {longo: 1, max: 2500}) : '')
+    + texto('anam', 'medsAtuais', 'Remédios que você usa hoje', {longo: 1, max: 2000, dica: 'Todos, não só os psiquiátricos. Se souber, coloque a dose.', ex: 'Ex.: sertralina 50 mg pela manhã; losartana 50 mg'})
+    + texto('anam', 'medsPrevias', 'Remédios psiquiátricos que já usou antes', {longo: 1, max: 2000, dica: 'Se lembrar, conte se ajudaram ou se deram efeito ruim.'})
+    + texto('anam', 'internacoes', 'Já ficou internado(a)?', {longo: 1, linhas: 2, max: 1500, dica: 'Quando e por qual motivo.'})
+    + texto('anam', 'clinicos', 'Outros problemas de saúde ou cirurgias', {longo: 1, linhas: 2, max: 1500, ex: 'Ex.: pressão alta, tireoide, diabetes…'})
+    + texto('anam', 'alergias', 'Alergia a algum remédio?', {max: 300});
+}
+function telaRotina() {
+  return texto('anam', 'sono', 'Como está o seu sono?', {longo: 1, linhas: 2, max: 800, ex: 'Ex.: demoro a dormir, acordo às 3h, durmo umas 5 horas'})
+    + texto('anam', 'apetite', 'E a alimentação e o apetite?', {longo: 1, linhas: 2, max: 800})
+    + texto('anam', 'atividade', 'Pratica atividade física?', {max: 300})
+    + escolha('anam', 'alcool', 'Você consome bebida alcoólica?', SIM_NAO, {lado: 1})
+    + texto('anam', 'tabaco', 'Cigarro, vape ou outras substâncias', {longo: 1, linhas: 2, max: 800, dica: 'O que, com que frequência e desde quando. Fica em sigilo médico.'})
+    + escolha('anam', 'apostas', 'Você faz apostas (bets, cassino on-line, jogos a dinheiro)?', SIM_NAO, {lado: 1})
+    + texto('anam', 'telas', 'Quanto tempo por dia você passa no celular, em redes sociais ou jogos?', {max: 300})
+    + escolha('anam', 'atencao', 'Dificuldade de atenção, organização ou inquietação é uma das suas queixas?', SIM_NAO, {lado: 1});
+}
+function telaFamilia() {
+  return texto('anam', 'familia', 'Alguém da família tem ou teve algum transtorno mental?', {longo: 1, linhas: 2, max: 1500, dica: 'Depressão, ansiedade, bipolaridade, TDAH, uso de álcool ou drogas, entre outros.'})
+    + texto('anam', 'mora', 'Com quem você mora?', {max: 300})
+    + texto('anam', 'trabalho', 'Como estão o trabalho ou os estudos?', {longo: 1, linhas: 2, max: 1500})
+    + texto('anam', 'mais', 'Algo mais que você queira me contar antes da consulta?', {longo: 1, linhas: 4, max: 4000});
+}
+function telaEscala(k) {
+  const e = ESC[k], r = Array.isArray(R.esc[k]) ? R.esc[k] : [], pulou = R.esc[k] === 'pulou';
+  return `<p class="sub" style="margin-top:0">${esc(e.instrucao)}</p>
+  <div class="cartao"${pulou ? ' hidden' : ''} id="itens">${e.itens.map((it, i) => `<fieldset class="f item${cls('esc.' + k + '.' + i)}" data-campo="esc.${k}.${i}"><legend><span class="n">${i + 1}.</span> ${esc(it.t)}</legend>
+    <div class="ops">${it.op.map(([t, v]) => `<label class="op${r[i] === v ? ' on' : ''}"><input type="radio" name="e-${k}-${i}" data-e="${k}" data-i="${i}" value="${v}"${r[i] === v ? ' checked' : ''}><span class="bol"></span><span>${esc(t)}</span></label>`).join('')}</div>
+    ${k === 'phq9' && i === 8 ? `<div class="cx apoio" id="apoio9"${(r[8] || 0) > 0 ? '' : ' hidden'}>Obrigado por contar isso. É importante, e vamos conversar com calma na consulta.<br><br>${APOIO}</div>` : ''}</fieldset>`).join('')}</div>
+  <label class="marcar"><input type="checkbox" id="pular" data-pular="${k}"${pulou ? ' checked' : ''}><span>Prefiro responder estas perguntas na consulta</span></label>`;
+}
+function telaRevisao() {
+  const ps = passos().filter(p => !['inicio', 'revisao'].includes(p));
+  const estado = p => {
+    if (ESC[p]) return R.esc[p] === 'pulou' ? 'Fica para a consulta' : 'Respondido';
+    if (p === 'dados') return [R.ident.nome, R.ident.telefone].filter(Boolean).join(' · ');
+    if (p === 'motivo') { const q = R.anam.queixa || ''; return q.length > 70 ? q.slice(0, 70) + '…' : q; }
+    return 'Preenchido';
+  };
+  return `<p class="sub" style="margin-top:0">Confira se está tudo certo. Você ainda pode voltar e mudar qualquer resposta.</p>
+  <div class="cartao">${ps.map(p => `<div class="rev"><div><b>${esc(TITULOS[p])}</b><small>${esc(estado(p))}</small></div><button class="lnk" data-a="ir" data-p="${p}">Editar</button></div>`).join('')}</div>
+  <div class="cx erro" id="erro-envio" role="alert" hidden></div>
+  <div class="barra"><button class="btn" data-a="voltar">Voltar</button><button class="btn pri" data-a="enviar" id="b-enviar">Enviar com segurança</button></div>`;
+}
+function telaEnviado() {
+  const item9 = enviado && enviado.apoio;
+  return `<div class="centro"><div class="selo" aria-hidden="true">✓</div><h1>Recebido, obrigado!</h1>
+  <p class="sub">${esc(cfg.medico || 'O médico')} vai ler as suas respostas antes da consulta. Você não precisa fazer mais nada e já pode fechar esta página.</p></div>
+  <div class="cx apoio">${item9 ? 'Você contou que tem tido pensamentos difíceis. ' : ''}${APOIO}</div>
+  <p class="centro" style="padding:0"><button class="lnk" data-a="novo">Preciso corrigir e enviar de novo</button></p>`;
+}
+function telaErroAbrir(msg) {
+  $('#app').innerHTML = `<h1>Não foi possível abrir o formulário</h1><p class="sub">${esc(msg)}</p><div class="barra"><button class="btn pri" onclick="location.reload()">Tentar de novo</button></div>`;
+}
+
+function render(manterRolagem) {
+  const y = window.scrollY, ps = passos();
+  if (passo >= ps.length) passo = ps.length - 1;
+  const p = ps[passo], app = $('#app');
+  $('#rodape').hidden = false;
+  if (enviado) { $('#barra').style.width = '100%'; app.innerHTML = telaEnviado(); document.title = 'Pré-consulta enviada'; return; }
+  $('#barra').style.width = Math.round(passo / (ps.length - 1) * 100) + '%';
+  let corpo;
+  if (p === 'inicio') corpo = telaInicio();
+  else {
+    const dentro = p === 'dados' ? telaDados() : p === 'motivo' ? telaMotivo() : p === 'tratamentos' ? telaTratamentos() : p === 'rotina' ? telaRotina() : p === 'familia' ? telaFamilia() : p === 'revisao' ? telaRevisao() : telaEscala(p);
+    corpo = `<div class="etapa">Etapa ${passo} de ${ps.length - 1}</div><h1 id="titulo" tabindex="-1">${esc(TITULOS[p])}</h1>
+      <div class="cx erro" id="aviso-falta" role="alert"${faltas.length ? '' : ' hidden'}>Falta responder o que está destacado abaixo.</div>
+      ${p === 'revisao' || ESC[p] ? dentro : `<div style="margin-top:1.2rem">${dentro}</div>`}
+      ${p === 'revisao' ? '' : `<div class="barra"><button class="btn" data-a="voltar">Voltar</button><button class="btn pri" data-a="avancar">Continuar</button></div>`}`;
+  }
+  app.innerHTML = corpo;
+  document.title = p === 'inicio' ? 'Pré-consulta' : TITULOS[p] + ' · Pré-consulta';
+  if (manterRolagem) window.scrollTo(0, y);
+  else { window.scrollTo(0, 0); const t = $('#titulo'); if (t) t.focus({preventScroll: true}); }
+}
+
+/* ---------- validação ---------- */
+function validar(p) {
+  const f = [];
+  if (p === 'inicio' && !R.consent) f.push('consent');
+  if (p === 'dados') {
+    if (!(R.ident.nome || '').trim() || (R.ident.nome || '').trim().split(/\s+/).length < 2) f.push('ident.nome');
+    const n = R.ident.nascimento || '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(n) || n < '1900-01-01' || n > new Date().toISOString().slice(0, 10)) f.push('ident.nascimento');
+    if ((R.ident.telefone || '').replace(/\D/g, '').length < 10) f.push('ident.telefone');
+  }
+  if (p === 'motivo' && !(R.anam.queixa || '').trim()) f.push('anam.queixa');
+  if (ESC[p] && R.esc[p] !== 'pulou') {
+    const r = Array.isArray(R.esc[p]) ? R.esc[p] : [];
+    ESC[p].itens.forEach((_, i) => { if (typeof r[i] !== 'number') f.push('esc.' + p + '.' + i); });
+  }
+  return f;
+}
+function mostrarFaltas() {
+  render(true);
+  const el = document.querySelector('[data-campo="' + faltas[0] + '"]');
+  if (el) { el.scrollIntoView({block: 'center', behavior: 'auto'}); const i = el.querySelector('input,textarea'); if (i) i.focus({preventScroll: true}); }
+}
+
+/* ---------- criptografia e envio ---------- */
+async function cifrarParaMedico(obj) {
+  const pub = await crypto.subtle.importKey('jwk', {kty: 'EC', crv: 'P-256', x: cfg.pub.x, y: cfg.pub.y, ext: true}, {name: 'ECDH', namedCurve: 'P-256'}, false, []);
+  const efemera = await crypto.subtle.generateKey({name: 'ECDH', namedCurve: 'P-256'}, true, ['deriveBits']);
+  const segredo = await crypto.subtle.deriveBits({name: 'ECDH', public: pub}, efemera.privateKey, 256);
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const base = await crypto.subtle.importKey('raw', segredo, 'HKDF', false, ['deriveKey']);
+  const chave = await crypto.subtle.deriveKey({name: 'HKDF', hash: 'SHA-256', salt, info: enc.encode('principal-pre-consulta-v1')}, base, {name: 'AES-GCM', length: 256}, false, ['encrypt']);
+  const ct = await crypto.subtle.encrypt({name: 'AES-GCM', iv, additionalData: enc.encode('pre1|' + cfg.kid)}, chave, enc.encode(JSON.stringify(obj)));
+  return {v: 1, kid: cfg.kid, epk: b64(await crypto.subtle.exportKey('raw', efemera.publicKey)), salt: b64(salt), iv: b64(iv), ct: b64(ct)};
+}
+function montarEnvio() {
+  const limpa = o => { const x = {}; for (const k in o) { const v = typeof o[k] === 'string' ? o[k].trim() : o[k]; if (v !== '' && v !== null && v !== undefined) x[k] = v; } return x; };
+  const escs = {}, ps = passos();
+  for (const k of Object.keys(ESC)) if (ps.includes(k) && Array.isArray(R.esc[k]) && R.esc[k].length === ESC[k].itens.length && R.esc[k].every(v => typeof v === 'number')) escs[k] = R.esc[k];
+  const anam = limpa(R.anam), ident = limpa(R.ident);
+  if (!['Feminino', 'Masculino', 'Outro'].includes(ident.sexo)) delete ident.sexo;
+  if (anam.tratPrevio !== 'sim') delete anam.tratDetalhe;
+  return {v: 1, enviadoEm: new Date().toISOString(), ident, anam, esc: escs, consent: {aceito: true, texto: 'Autorizo o uso destas informações de saúde pelo médico, exclusivamente para o meu atendimento.'}};
+}
+async function enviar() {
+  const b = $('#b-enviar'), er = $('#erro-envio');
+  for (const p of passos()) { const f = validar(p); if (f.length) { faltas = f; passo = passos().indexOf(p); return mostrarFaltas(); } }
+  b.disabled = true; b.textContent = 'Enviando…'; er.hidden = true;
+  try {
+    const pacote = await cifrarParaMedico(montarEnvio());
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 25000);
+    const r = await fetch(cfg.url + '/enviar', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(pacote), signal: ctl.signal, referrerPolicy: 'no-referrer'});
+    clearTimeout(t);
+    if (!r.ok) { let m = ''; try { m = (await r.json()).erro || ''; } catch (e) {} throw new Error(m || 'O envio não foi aceito (erro ' + r.status + ').'); }
+    const j = await r.json();
+    enviado = {id: j.id, em: j.em, apoio: Array.isArray(R.esc.phq9) && R.esc.phq9[8] > 0};
+    R = {ident: {}, anam: {}, esc: {}, consent: false};   // tira as respostas deste aparelho
+    passo = 0; guardar(); render();
+  } catch (e) {
+    b.disabled = false; b.textContent = 'Enviar com segurança';
+    er.hidden = false;
+    er.textContent = (e.name === 'AbortError' || e instanceof TypeError ? 'Não consegui enviar. Confira a internet e toque em enviar de novo.' : e.message) + ' Suas respostas continuam salvas neste aparelho.';
+  }
+}
+
+/* ---------- eventos ---------- */
+function semFaltas() { if (!document.querySelector('#app .falta')) { faltas = []; const a = $('#aviso-falta'); if (a) a.hidden = true; } }
+let guardarT;
+const guardarLogo = () => { clearTimeout(guardarT); guardarT = setTimeout(guardar, 400); };
+$('#app').addEventListener('input', ev => {
+  const el = ev.target;
+  if (el.dataset.g && el.type !== 'radio') { R[el.dataset.g][el.dataset.k] = el.value; guardarLogo(); if (el.value.trim()) { const c = el.closest('.falta'); if (c) { c.classList.remove('falta'); semFaltas(); } } }
+});
+$('#app').addEventListener('change', ev => {
+  const el = ev.target;
+  if (el.id === 'consent') { R.consent = el.checked; guardar(); if (el.checked) { el.closest('.marcar').classList.remove('falta'); semFaltas(); } return; }
+  if (el.dataset.pular) { R.esc[el.dataset.pular] = el.checked ? 'pulou' : []; faltas = []; guardar(); render(true); return; }
+  if (el.dataset.e) {
+    const k = el.dataset.e, i = Number(el.dataset.i);
+    if (!Array.isArray(R.esc[k])) R.esc[k] = [];
+    R.esc[k][i] = Number(el.value);
+    el.closest('.ops').querySelectorAll('.op').forEach(x => x.classList.toggle('on', x.contains(el)));
+    el.closest('fieldset').classList.remove('falta'); semFaltas();
+    if (k === 'phq9' && i === 8) $('#apoio9').hidden = !(R.esc.phq9[8] > 0);
+    guardar(); return;
+  }
+  if (el.dataset.g && el.type === 'radio') {
+    R[el.dataset.g][el.dataset.k] = el.value; guardar();
+    el.closest('.ops').querySelectorAll('.op').forEach(x => x.classList.toggle('on', x.contains(el)));
+    if (el.dataset.k === 'tratPrevio') render(true);
+  }
+});
+$('#app').addEventListener('click', ev => {
+  const el = ev.target.closest('[data-a]'); if (!el) return;
+  const a = el.dataset.a;
+  if (a === 'avancar') {
+    faltas = validar(passos()[passo]);
+    if (faltas.length) return mostrarFaltas();
+    passo++; guardar(); render();
+  } else if (a === 'voltar') { faltas = []; passo = Math.max(0, passo - 1); guardar(); render(); }
+  else if (a === 'ir') { faltas = []; passo = passos().indexOf(el.dataset.p); render(); }
+  else if (a === 'enviar') enviar();
+  else if (a === 'novo') { enviado = null; R = {ident: {}, anam: {}, esc: {}, consent: false}; passo = 0; guardar(); render(); }
+});
+
+/* ---------- abertura ---------- */
+(async function abrir() {
+  if (!window.crypto || !crypto.subtle) return telaErroAbrir('Este navegador não oferece a criptografia necessária. Abra o link no Safari ou no Chrome atualizado.');
+  const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+  let alvo = CAIXA_FIXA;
+  if (!alvo) { const m = location.hash.match(/[#&]c=([^&]+)/); alvo = m ? decodeURIComponent(m[1]) : ''; }
+  let url = '';
+  if (/^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/i.test(alvo) && alvo.includes('.')) url = 'https://' + alvo;
+  else if (local && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(alvo)) url = alvo;
+  if (!url) return telaErroAbrir('O link está incompleto. Peça ao consultório para enviar o link de novo.');
+  try {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 20000);
+    const r = await fetch(url + '/chave', {signal: ctl.signal, referrerPolicy: 'no-referrer', cache: 'no-store'});
+    clearTimeout(t);
+    if (!r.ok) throw new Error('chave');
+    const c = await r.json();
+    if (!c || !c.pub || !c.pub.x || !c.pub.y || !/^[a-f0-9]{16}$/.test(c.kid || '')) throw new Error('chave');
+    cfg = {url, kid: c.kid, pub: c.pub, medico: c.medico || '', crm: c.crm || ''};
+  } catch (e) {
+    return telaErroAbrir('Confira a sua internet e tente de novo em instantes. Se continuar, avise o consultório.');
+  }
+  $('#med').textContent = [cfg.medico, cfg.crm].filter(Boolean).join(' · ');
+  recuperar();
+  render();
+})();
+</script>
+</body>
+</html>
