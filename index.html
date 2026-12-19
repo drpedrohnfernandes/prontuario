@@ -556,6 +556,60 @@ const fmtDataHora = iso => { if (!iso) return ''; const d = new Date(iso); retur
 const idade = nasc => { if (!nasc) return ''; const n = new Date(nasc + 'T12:00'); const h = new Date(); let i = h.getFullYear() - n.getFullYear(); const m = h.getMonth() - n.getMonth(); if (m < 0 || (m === 0 && h.getDate() < n.getDate())) i--; return i >= 0 ? i + ' anos' : ''; };
 const iniciais = nome => (nome || '?').split(/\s+/).filter(Boolean).slice(0,2).map(p => p[0].toUpperCase()).join('');
 const semAcento = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+// Busca de paciente: cada palavra digitada precisa estar no nome (ou nome social), em qualquer ordem, sem acento nem maiúscula ("joao souza" acha "João da Silva Souza").
+// Só números (com ou sem pontuação, 3 ou mais): procura no CPF, no telefone e no CNS.
+function casaPaciente(p, busca) {
+  const q = semAcento(String(busca || '').trim()); if (!q) return true;
+  const nome = semAcento(p.nome) + ' ' + semAcento(p.nomeSocial);
+  if (q.split(/\s+/).every(t => nome.includes(t))) return true;
+  const dig = q.replace(/\D/g, '');
+  if (dig.length >= 3 && !/[a-z]/.test(q)) { const tira55 = x => { const d = String(x || '').replace(/\D/g, ''); return d.length >= 12 && d.startsWith('55') ? d.slice(2) : d; };
+    return [p.cpf, p.cns].some(x => String(x || '').replace(/\D/g, '').includes(dig)) || tira55(p.telefone).includes(tira55(dig)); }
+  return false;
+}
+/* ---------- máscaras de digitação (o valor salvo continua texto, como antes) ---------- */
+const digitos = s => String(s || '').replace(/\D/g, '');
+const mascCPF = v => { const d = digitos(v).slice(0, 11); return [d.slice(0, 3), d.slice(3, 6), d.slice(6, 9)].filter(Boolean).join('.') + (d.length > 9 ? '-' + d.slice(9) : ''); };
+const mascCNS = v => { const d = digitos(v).slice(0, 15); return [d.slice(0, 3), d.slice(3, 7), d.slice(7, 11), d.slice(11)].filter(Boolean).join(' '); };
+// Telefone: tira o +55 colado; só formata até 11 números e se não houver letras (o campo pode guardar dois números ou um recado)
+const mascTel = v => { const t = String(v || ''); if (/[a-z\/,;]/i.test(t)) return t; let d = digitos(t); if (d.length >= 12 && d.startsWith('55')) d = d.slice(2); if (d.length > 11 || !d) return t;
+  if (d.length <= 2) return '(' + d; const r = d.slice(2); return `(${d.slice(0, 2)}) ` + (r.length <= 4 ? r : d.length === 11 ? r.slice(0, 5) + '-' + r.slice(5) : r.slice(0, 4) + '-' + r.slice(4)); };
+// Data dd/mm/aaaa com as barras automáticas; aceita quem digita as barras ("1/3/1990" vira 01/03/1990)
+const mascData = v => { let t = String(v || ''); if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return fmtData(t);
+  if (t.includes('/')) { const ps = t.split('/'); t = ps.map((x, i) => i < ps.length - 1 && /^\d$/.test(x) ? '0' + x : x).join(''); }
+  const d = digitos(t).slice(0, 8); return [d.slice(0, 2), d.slice(2, 4), d.slice(4)].filter(Boolean).join('/'); };
+// dd/mm/aaaa, ddmmaaaa, dd/mm/aa (nascimento: aa até o ano atual vira 20aa, senão 19aa) ou aaaa-mm-dd → aaaa-mm-dd; '' se vazio; null se inválida
+function dataBRparaISO(v, nasc) {
+  const t = String(v || '').trim(); if (!t) return '';
+  let d, m, a; const iso = t.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (iso) [, a, m, d] = iso; else { const x = mascData(t).split('/'); if (x.length !== 3) return null; [d, m, a] = x; }
+  if (String(a).length === 2) { const yy = new Date().getFullYear() % 100; a = (Number(a) <= yy ? '20' : '19') + a; }
+  if (String(a).length !== 4 || String(d).length !== 2 || String(m).length !== 2) return null;
+  const r = `${a}-${m}-${d}`, dt = new Date(r + 'T12:00:00');
+  if (isNaN(dt) || dt.getDate() !== Number(d) || dt.getMonth() + 1 !== Number(m)) return null;
+  if (nasc && (r < '1900-01-01' || r > hojeStr())) return null;
+  return r;
+}
+// Aplica a máscara mantendo o cursor no lugar; ao apagar não reformata (senão a barra ou o traço "voltam" e o apagar trava) — reformata ao sair do campo
+function aplicarMascara(el, fn, ev) {
+  if (ev && ev.inputType && ev.inputType.startsWith('delete')) return;
+  const v = el.value, pos = el.selectionStart == null ? v.length : el.selectionStart, n = digitos(v.slice(0, pos)).length, novo = fn(v);
+  if (novo === v) return;
+  el.value = novo;
+  if (pos < v.length) { let i = 0, k = 0; while (i < novo.length && k < n) { if (/\d/.test(novo[i])) k++; i++; } try { el.setSelectionRange(i, i); } catch (e) {} }
+}
+const MASCARAS = {cpf: mascCPF, cns: mascCNS, tel: mascTel, data: mascData};
+document.addEventListener('input', e => { const el = e.target, fn = el && el.dataset && MASCARAS[el.dataset.masc]; if (fn) aplicarMascara(el, fn, e); });
+document.addEventListener('change', e => { const el = e.target, fn = el && el.dataset && MASCARAS[el.dataset.masc]; if (fn && el.value) { const v = fn(el.value); if (v !== el.value) { el.value = v; el.dispatchEvent(new Event('input', {bubbles: true})); } } });
+// Enter num campo de uma linha de formulário vai para o próximo campo em vez de salvar antes da hora (o Salvar continua no botão)
+document.addEventListener('keydown', e => {
+  const el = e.target;
+  if (e.key !== 'Enter' || e.defaultPrevented || e.isComposing || !el || el.tagName !== 'INPUT' || ['checkbox', 'radio', 'button', 'submit', 'file'].includes(el.type)) return;
+  const f = el.closest('#f-paciente, #f-registro, #f-config'); if (!f) return;
+  e.preventDefault();
+  const campos = [...f.querySelectorAll('input:not([type=hidden]):not([disabled]), select, textarea')].filter(x => x.offsetParent !== null);
+  const prox = campos[campos.indexOf(el) + 1]; if (prox) prox.focus(); else el.blur();
+});
 const emIframe = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
 const ehToque = navigator.maxTouchPoints > 1;
 
@@ -906,7 +960,7 @@ function listaPacientes() {
   const q = semAcento(S.busca.trim());
   const recentes = !q && (S.abaLista || 'recentes') === 'recentes';
   let ps = S.dados.patients.filter(ativo);
-  if (q) ps = ps.filter(p => semAcento(p.nome).includes(q) || (p.cpf || '').replace(/\D/g,'').includes(q.replace(/\D/g,'') || '###') || semAcento(p.telefone).includes(q));
+  if (q) ps = ps.filter(p => casaPaciente(p, q));
   if (recentes) ps = pacientesRecentes();
   else ps.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   if (!ps.length) return `<div class="vazio">${!S.dados.patients.length ? 'Nenhum paciente ainda.<br>Toque em “+ Novo paciente”.' : recentes ? 'Nenhum atendimento registrado ainda.' : 'Nenhum paciente encontrado.'}</div>`;
@@ -1422,13 +1476,13 @@ function telaFormPaciente() {
     <div class="form-sec"><h3>Identificação</h3>
       <label class="f"><span>Nome completo *</span><input type="text" name="nome" value="${v('nome')}" required></label>
       <div class="grid3">
-        <label class="f"><span>Data de nascimento</span><input type="date" name="nascimento" value="${v('nascimento')}"></label>
+        <label class="f"><span>Data de nascimento</span><input type="text" name="nascimento" value="${esc(/^\d{4}-\d{2}-\d{2}$/.test(p.nascimento || '') ? fmtData(p.nascimento) : (p.nascimento || ''))}" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" data-masc="data" autocomplete="off"></label>
         <label class="f"><span>Sexo</span><select name="sexo">${['','Feminino','Masculino','Outro'].map(o => `<option ${p.sexo === o ? 'selected' : ''}>${o}</option>`).join('')}</select></label>
-        <label class="f"><span>CPF</span><input type="text" name="cpf" value="${v('cpf')}" inputmode="numeric"></label>
+        <label class="f"><span>CPF</span><input type="text" name="cpf" value="${v('cpf')}" inputmode="numeric" data-masc="cpf" placeholder="000.000.000-00"></label>
       </div>
       <div class="grid2">
         <label class="f"><span>Nome da mãe</span><input type="text" name="mae" value="${v('mae')}"></label>
-        <label class="f"><span>Cartão SUS (CNS)</span><input type="text" name="cns" value="${v('cns')}" inputmode="numeric"></label>
+        <label class="f"><span>Cartão SUS (CNS)</span><input type="text" name="cns" value="${v('cns')}" inputmode="numeric" data-masc="cns" placeholder="15 números"></label>
       </div>
       <div class="grid2">
         <label class="f"><span>Nome social (se houver)</span><input type="text" name="nomeSocial" value="${v('nomeSocial')}"></label>
@@ -1437,7 +1491,7 @@ function telaFormPaciente() {
     </div>
     <div class="form-sec"><h3>Contato</h3>
       <div class="grid2">
-        <label class="f"><span>Telefone / WhatsApp</span><input type="tel" name="telefone" value="${v('telefone')}"></label>
+        <label class="f"><span>Telefone / WhatsApp</span><input type="tel" name="telefone" value="${v('telefone')}" data-masc="tel" placeholder="(71) 90000-0000"></label>
         <label class="f"><span>E-mail</span><input type="email" name="email" value="${v('email')}"></label>
       </div>
       <label class="f"><span>Endereço</span><input type="text" name="endereco" value="${v('endereco')}"></label>
@@ -1448,7 +1502,7 @@ function telaFormPaciente() {
         <label class="f"><span>Tipo</span><select name="tipoAtend">${['Particular','Convênio'].map(o => `<option ${(p.tipoAtend || 'Particular') === o ? 'selected' : ''}>${o}</option>`).join('')}</select></label>
         <label class="f"><span>Convênio (se houver)</span><input type="text" name="convenio" value="${v('convenio')}"></label>
       </div>
-      <label class="f"><span>Valor da consulta deste paciente (R$, se diferente do padrão)</span><input type="text" name="valorConsulta" value="${v('valorConsulta')}" inputmode="decimal"></label>
+      <label class="f"><span>Valor da consulta deste paciente (R$, se diferente do padrão)</span><input type="text" name="valorConsulta" value="${v('valorConsulta')}" inputmode="decimal" placeholder="ex.: 500"></label>
       <label class="f"><span>Alergias</span><input type="text" name="alergias" value="${v('alergias')}"></label>
       <label class="f"><span>Observações</span><textarea name="obs" rows="3">${v('obs')}</textarea></label>
     </div>
@@ -1458,7 +1512,10 @@ function telaFormPaciente() {
 async function salvarPaciente(form) {
   const fd = Object.fromEntries(new FormData(form).entries());
   for (const k in fd) fd[k] = fd[k].trim();
-  if (!fd.nome) return aviso('Informe o nome do paciente.');
+  if (!fd.nome) { aviso('Informe o nome do paciente.'); form.nome.focus(); return; }
+  const nasc = dataBRparaISO(fd.nascimento, true);
+  if (nasc === null) { aviso('Data de nascimento inválida. Use dia/mês/ano, ex.: 25/08/1980.', 5000); form.nascimento.focus(); return; }
+  fd.nascimento = nasc;
   if (S.view.pid) {
     const p = paciente(S.view.pid);
     const mudou = Object.keys(fd).filter(k => (p[k] || '') !== fd[k]);
@@ -2702,10 +2759,10 @@ function telaConfig() {
     <div class="grid2"><label class="f"><span>Instagram (rodapé das receitas)</span><input type="text" name="instagram" value="${esc(s.instagram || '')}"></label>
     <label class="f"><span>Slogan (cabeçalho das receitas)</span><input type="text" name="slogan" value="${esc(s.slogan || '')}"></label></div>
     <div class="grid2"><label class="f"><span>CNS do médico (cartão SUS, para a LME)</span><input type="text" name="cnsMedico" value="${esc(s.cnsMedico || '')}" inputmode="numeric"></label>
-    <label class="f"><span>CPF do médico (laudos)</span><input type="text" name="cpfMedico" value="${esc(s.cpfMedico || '')}" inputmode="numeric"></label></div>
+    <label class="f"><span>CPF do médico (laudos)</span><input type="text" name="cpfMedico" value="${esc(s.cpfMedico || '')}" inputmode="numeric" data-masc="cpf"></label></div>
     <div class="grid2"><label class="f"><span>Valor padrão da consulta particular (R$)</span><input type="text" name="valorConsulta" value="${esc(s.valorConsulta || '')}" inputmode="decimal" placeholder="ex.: 450"></label>
     <label class="f"><span>Lançar pagamento pendente ao salvar consulta particular</span><select name="pagAuto"><option value="sim" ${s.pagAuto !== 'nao' ? 'selected' : ''}>Sim</option><option value="nao" ${s.pagAuto === 'nao' ? 'selected' : ''}>Não</option></select></label></div>
-    <div class="grid2"><label class="f"><span>Telefone</span><input type="text" name="telefone" value="${esc(s.telefone)}"></label>
+    <div class="grid2"><label class="f"><span>Telefone</span><input type="text" name="telefone" value="${esc(s.telefone)}" inputmode="tel" data-masc="tel"></label>
     <label class="f"><span>Bloquear após (minutos sem uso)</span><input type="number" name="bloqueioMin" min="1" max="120" value="${esc(s.bloqueioMin)}"></label></div>
     <div class="row" style="justify-content:flex-end;padding-bottom:1rem"><button class="btn pri">Salvar ajustes</button></div>
   </form>
@@ -3131,7 +3188,7 @@ function telaEscolherUniao(A) {
 function resultadosBuscaU() {
   const u = S.uni, q = semAcento(u.q.trim()); if (q.length < 2) return '';
   const dig = soDigU(q);
-  const res = S.dados.patients.filter(p => ativo(p) && p.id !== u.a && (semAcento(p.nome).includes(q) || (dig.length >= 4 && soDigU(p.cpf).includes(dig)))).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).slice(0, 20);
+  const res = S.dados.patients.filter(p => ativo(p) && p.id !== u.a && (casaPaciente(p, q) || (dig.length >= 4 && soDigU(p.cpf).includes(dig)))).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).slice(0, 20);
   return res.length ? res.map(p => itemPacU(p, null, `<button class="btn sm" data-act="uni-escolher" data-id="${p.id}">Comparar</button>`)).join('') : '<div style="color:var(--suave)">Nenhum paciente encontrado.</div>';
 }
 function telaCompararUniao(A, B) {
@@ -3665,7 +3722,7 @@ function preEscolher(id) {
     <label class="f"><span>Buscar pelo nome</span><input type="text" id="m-q" autocomplete="off"></label><div id="m-lst" style="max-height:45vh;overflow:auto"></div>
     <div class="acoes"><button class="btn" data-m="nao">Cancelar</button></div>`, (m, fechar) => {
     const lst = m.querySelector('#m-lst'), q = m.querySelector('#m-q');
-    const desenhar = () => { const t = semAcento(q.value.trim()); const ps = S.dados.patients.filter(ativo).filter(p => !t || semAcento(p.nome).includes(t)).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).slice(0, 40);
+    const desenhar = () => { const t = semAcento(q.value.trim()); const ps = S.dados.patients.filter(ativo).filter(p => !t || casaPaciente(p, t)).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).slice(0, 40);
       lst.innerHTML = ps.length ? ps.map(p => `<button class="pitem" data-pid="${p.id}"><b>${esc(p.nome)}</b><small>${p.nascimento ? fmtData(p.nascimento) : 'sem data de nascimento'}</small></button>`).join('') : '<div class="vazio">Nenhum paciente encontrado.</div>'; };
     q.addEventListener('input', desenhar); desenhar();
     lst.addEventListener('click', e => { const b = e.target.closest('[data-pid]'); if (!b) return; fechar(); preGuardar(id, b.dataset.pid); });
@@ -4118,7 +4175,7 @@ function agNovo() {
     <p style="margin-top:0">Você marca a consulta do paciente por aqui. O horário fica reservado no app na mesma hora.</p>
     ${fichas.length ? `<label class="f"><span>Paciente já cadastrado (opcional)</span><input type="text" id="m-ag-ficha" list="m-ag-fichas" placeholder="Comece a digitar o nome" autocomplete="off" spellcheck="false"><datalist id="m-ag-fichas">${fichas.slice(0, 2000).map(x => `<option value="${esc(x.nome)}"></option>`).join('')}</datalist></label>` : ''}
     <div class="grid2"><label class="f"><span>Nome completo</span><input type="text" id="m-ag-nome" autocomplete="off" autocapitalize="words" spellcheck="false"></label>
-    <label class="f"><span>Celular com DDD</span><input type="text" id="m-ag-tel" inputmode="tel" autocomplete="off" placeholder="(71) 90000-0000"></label></div>
+    <label class="f"><span>Celular com DDD</span><input type="text" id="m-ag-tel" inputmode="tel" data-masc="tel" autocomplete="off" placeholder="(71) 90000-0000"></label></div>
     <label class="f"><span>E-mail (opcional)</span><input type="email" id="m-ag-email" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
     <div class="grid2"><label class="f"><span>Local</span><select id="m-ag-local" disabled><option value="">Carregando…</option></select></label>
     <label class="f"><span>Dia</span><select id="m-ag-dia" disabled><option value="">Escolha o local</option></select></label></div>
@@ -5219,7 +5276,7 @@ function modalPagamento(pid, id) {
     <label class="f"><span>Referente a</span><input type="text" id="pg-obs" value="${esc(v.obs || '')}" placeholder="ex.: Consulta"></label>
     <details ${v.pagador ? 'open' : ''}><summary style="cursor:pointer;color:var(--suave);margin-bottom:.4rem">Quem pagou não foi o paciente?</summary>
     <div class="grid2"><label class="f"><span>Nome do pagador</span><input type="text" id="pg-pagador" value="${esc(v.pagador || '')}"></label>
-    <label class="f"><span>CPF do pagador</span><input type="text" id="pg-pcpf" inputmode="numeric" value="${esc(v.pagadorCpf || '')}"></label></div></details>
+    <label class="f"><span>CPF do pagador</span><input type="text" id="pg-pcpf" inputmode="numeric" data-masc="cpf" placeholder="000.000.000-00" value="${esc(v.pagadorCpf || '')}"></label></div></details>
     <label style="display:flex;gap:.5rem;align-items:center;margin:.3rem 0 .8rem"><input type="checkbox" id="pg-recibo" ${v.recibo ? 'checked' : ''} style="width:20px;height:20px;min-height:0"> Recibo emitido no Receita Saúde</label>
     <div class="acoes">${ex ? '<button class="btn perigo" data-m="del" style="margin-right:auto">Excluir</button>' : ''}<button class="btn" data-m="nao">Cancelar</button><button class="btn pri" data-m="sim">Salvar</button></div>`, (m, fechar) => {
     m.querySelector('[data-m=nao]').onclick = fechar;
@@ -5304,7 +5361,7 @@ function resultadosBusca() {
   const ehCid = /^[a-z]\d{0,2}(\.\d)?$/i.test(q);
   const porCid = new Map();
   if (ehCid) for (const r of S.dados.records) { if (anulado(r) || !paciente(r.patientId)) continue; for (const c of r.cid || []) if (c.toUpperCase().replace(/\s/g, '').startsWith(q.toUpperCase())) { const e = porCid.get(pidDe(r)); if (!e || r.data > e.data) porCid.set(pidDe(r), {data: r.data, cid: c}); } }
-  const pacs = ativos.filter(p => semAcento(p.nome).includes(qn) || (qn.replace(/\D/g, '').length >= 4 && (p.cpf || '').replace(/\D/g, '').includes(qn.replace(/\D/g, ''))));
+  const pacs = ativos.filter(p => casaPaciente(p, qn) || (qn.replace(/\D/g, '').length >= 4 && (p.cpf || '').replace(/\D/g, '').includes(qn.replace(/\D/g, ''))));
   const regs = [];
   for (const r of S.dados.records) {
     if (anulado(r) || r.tipo === 'anulacao' || !paciente(r.patientId)) continue;
