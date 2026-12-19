@@ -512,7 +512,7 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
    Dados guardados só neste aparelho, criptografados (AES-256-GCM)
    com chave derivada da senha (PBKDF2-SHA256, 310 mil iterações).
    ============================================================ */
-const APP_VERSAO = '1.26.0';
+const APP_VERSAO = '1.26.1';
 const GOOGLE_CLIENT_ID_PADRAO = '49683390904-f22stdkgad331f0cmudrsj7k5lljum6d.apps.googleusercontent.com';
 const ITERACOES = 310000;
 const NOME_PASTA_DRIVE = 'Prontuário – Backups';
@@ -4140,7 +4140,10 @@ function telaAgendaApp() {
   const a = S.agApp || {carregando: true}, hoje = agHoje(), ate = a.ate || somarDias(hoje, AG_DIAS), amanha = somarDias(hoje, 1);
   const reservas = a.reservas || [], conflitos = a.conflitos || [], devolucoes = a.devolucoes || [], liberar = a.liberar || [];
   const falta = reservas.filter(r => r.status === 'confirmada' && !r.bloqueadaEm && r.data >= hoje);
-  const dias = [...new Set(reservas.map(r => r.data))];
+  // Canceladas e expiradas saem da lista (como os registros anulados); um link discreto no fim mostra de novo
+  const saiu = r => ['cancelada', 'expirada'].includes(r.status), nSaiu = reservas.filter(saiu).length;
+  const visiveis = S.agMostrarCanceladas ? reservas : reservas.filter(r => !saiu(r));
+  const dias = [...new Set(visiveis.map(r => r.data))];
   const onde = r => `${fmtData(r.data)}${r.hora ? ' às ' + esc(r.hora) : ''}${r.localNome || r.local ? ' · ' + esc(r.localNome || r.local) : ''}`;
   const quem = r => `${esc(r.nome || 'Sem nome')}${r.telefone ? ' · ' + esc(agFmtTel(r.telefone)) : ''}`;
   const era = r => r.remarcadaDe ? `${fmtData(r.remarcadaDe.slice(0, 10))} às ${esc(r.remarcadaDe.slice(11))}` : '';
@@ -4154,17 +4157,18 @@ function telaAgendaApp() {
     <p style="margin-top:0">Consultas pagas pelo app que foram canceladas. Quando o paciente cancela, volta o valor inteiro se pagou no cartão e o valor menos a taxa do Pix se pagou por Pix; quando o cancelamento é seu, volta o valor inteiro. <b>Faça o estorno na página do Asaas antes de marcar.</b> O app não devolve o dinheiro sozinho.</p>
     ${devolucoes.map(r => `<div class="ag-lin"><div class="ag-quem"><b>${quem(r)}</b><small class="ag-conta">${agContaDaDevolucao(r)}</small><small>Consulta de ${onde(r)}</small>${r.canceladaEm ? `<small>Cancelada ${r.canceladaPeloMedico ? 'pelo consultório ' : ''}em ${esc(fmtDataHora(r.canceladaEm))}</small>` : ''}</div><div class="ag-acoes"><button class="btn pri sm" data-act="ag-devolvida" data-id="${esc(r.id)}" aria-label="Marcar como devolvido: ${esc(r.nome || 'paciente sem nome')}, consulta de ${fmtData(r.data)}">Marcar como devolvido</button></div></div>`).join('')}</div>` : ''}
   ${falta.length ? `<div class="card ag-falta"><h2>Falta bloquear na Doctoralia <span class="tag pend">${falta.length}</span></h2>
-    <p style="margin-top:0">Estes horários foram reservados pelo app. Bloqueie cada um à mão na Doctoralia, para ninguém marcar o mesmo horário por lá, e depois avise aqui.</p>
+    <p style="margin-top:0">Estes horários foram reservados pelo app e ainda não estão bloqueados na Doctoralia. A tarefa automática bloqueia de hora em hora (das 5h43 às 22h43, com o computador ligado e a Doctoralia aberta). Se você bloquear à mão antes, avise aqui.</p>
     ${falta.map(r => `<div class="ag-lin"><div class="ag-quem"><b>${onde(r)}</b><small>${quem(r)}</small>${era(r) ? `<small><span class="tag pend">Remarcada</span> Era ${era(r)}. Bloqueie o novo horário; se o antigo estava bloqueado, ele aparece em “Falta liberar na Doctoralia”.</small>` : ''}</div><div class="ag-acoes"><button class="btn pri sm" data-act="ag-bloqueada" data-id="${esc(r.id)}" aria-label="Marquei na Doctoralia: ${onde(r)}">Marquei na Doctoralia</button></div></div>`).join('')}</div>` : ''}
   ${liberar.length ? `<div class="card ag-falta ag-liberar"><h2>Falta liberar na Doctoralia <span class="tag pend">${liberar.length}</span></h2>
-    <p style="margin-top:0">Estes horários estavam bloqueados na Doctoralia por consultas do app que foram canceladas ou remarcadas. Libere cada um à mão por lá, para o horário voltar a aparecer, e depois avise aqui.</p>
+    <p style="margin-top:0">Estes horários estavam bloqueados na Doctoralia por consultas do app que foram canceladas ou remarcadas. A tarefa automática libera de hora em hora; se você liberar à mão antes, avise aqui.</p>
     ${liberar.map(r => `<div class="ag-lin"><div class="ag-quem"><b>${r.liberar.map(horario).join(' e ')}${r.localNome || r.local ? ' · ' + esc(r.localNome || r.local) : ''}</b><small>${porque(r)}</small><small>${quem(r)}</small></div><div class="ag-acoes"><button class="btn pri sm" data-act="ag-liberada" data-id="${esc(r.id)}" aria-label="Marcar como liberado: ${r.liberar.map(horario).join(' e ')}">Marcar como liberado</button></div></div>`).join('')}</div>` : ''}
   ${conflitos.length ? `<div class="card ag-atencao"><h2>Atenção <span class="tag ag-ruim">${conflitos.length}</span></h2>
     ${conflitos.map(c => `<div class="ag-lin"><div class="ag-quem"><b>${esc(agTem(AG_MOTIVOS, c.motivo) || 'Esta reserva precisa ser conferida.')}</b><small>${onde(c)}</small><small>${quem(c)}</small></div><div class="ag-acoes">${['cancelada', 'expirada'].includes(c.status) ? `<span class="tag ag-neutra">${esc(AG_STATUS[c.status][0])}</span>` : `<button class="btn sm perigo" data-act="ag-cancelar" data-id="${esc(c.id)}" aria-label="Cancelar reserva de ${esc(c.nome || 'paciente sem nome')}">Cancelar reserva</button>`}</div></div>`).join('')}</div>` : ''}
   ${a.em && a.semLeitura ? '<p class="ag-suave" style="font-size:.88rem;margin:-.3rem 0 1rem">A leitura automática da Doctoralia ainda não está ligada.</p>' : ''}
-  ${dias.map(d => `<div class="card ag-dia"><h3>${esc(agDiaSemana(d))}, ${fmtData(d)}${d === hoje ? ' <span class="tag azul">Hoje</span>' : d === amanha ? ' <span class="tag azul">Amanhã</span>' : ''}</h3>${reservas.filter(r => r.data === d).map(agLinha).join('')}</div>`).join('')}
+  ${dias.map(d => `<div class="card ag-dia"><h3>${esc(agDiaSemana(d))}, ${fmtData(d)}${d === hoje ? ' <span class="tag azul">Hoje</span>' : d === amanha ? ' <span class="tag azul">Amanhã</span>' : ''}</h3>${visiveis.filter(r => r.data === d).map(agLinha).join('')}</div>`).join('')}
+  ${nSaiu ? `<div style="text-align:center;margin:.4rem 0 1rem"><button class="btn sm link" style="color:var(--suave);font-size:.8rem" data-act="ag-ver-canceladas">${S.agMostrarCanceladas ? 'Ocultar canceladas e expiradas' : `${nSaiu} ${nSaiu === 1 ? 'reserva cancelada ou expirada' : 'reservas canceladas ou expiradas'} · ver`}</button></div>` : ''}
   ${!a.em && a.carregando ? '<div class="card vazio">Buscando as reservas…</div>' : ''}
-  ${a.em && !reservas.length ? `<div class="card vazio">Nenhuma reserva no app de hoje até ${fmtData(ate)}.</div>` : ''}`;
+  ${a.em && !visiveis.length ? `<div class="card vazio">Nenhuma reserva ${nSaiu && !S.agMostrarCanceladas ? 'ativa ' : ''}no app de hoje até ${fmtData(ate)}.</div>` : ''}`;
 }
 const ACOES_AG = {
   'ag-config': () => agConfigurar(),
@@ -4177,7 +4181,8 @@ const ACOES_AG = {
   'ag-liberada': (d, el) => agMarcarLiberada(d.id, el),
   'ag-criar': d => agCriarFicha(d.id),
   'ag-completar': d => agCompletarFicha(d.id),
-  'ag-rever': d => agRever(d.id)
+  'ag-rever': d => agRever(d.id),
+  'ag-ver-canceladas': () => { S.agMostrarCanceladas = !S.agMostrarCanceladas; agRedesenhar(); }
 };
 /* ============================================================
    AGENDA DO APP — FIM DO BLOCO
