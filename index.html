@@ -540,7 +540,7 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
    Dados guardados só neste aparelho, criptografados (AES-256-GCM)
    com chave derivada da senha (PBKDF2-SHA256, 310 mil iterações).
    ============================================================ */
-const APP_VERSAO = '1.28.4';
+const APP_VERSAO = '1.28.5';
 const GOOGLE_CLIENT_ID_PADRAO = '49683390904-f22stdkgad331f0cmudrsj7k5lljum6d.apps.googleusercontent.com';
 const ITERACOES = 310000;
 const NOME_PASTA_DRIVE = 'Prontuário – Backups';
@@ -787,24 +787,46 @@ function resumoRegistro(r) {
 let toastT;
 function aviso(msg, ms = 3200) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
 // Fechar a janela sem escolher (Esc, toque fora, botão voltar do Android) = tocar em Cancelar/Fechar/Voltar dela,
-// para quem esperava a resposta receber "não" em vez de ficar parado
-function cancelarModal() {
-  const raiz = $('#modal-root'); if (!raiz.querySelector('.modal')) return false;
-  const n = raiz.querySelector('.modal [data-m=nao]');
+// para quem esperava a resposta receber "não" em vez de ficar parado.
+// Se algo foi digitado na janela, pergunta antes ("Sair sem salvar?"); janela vazia fecha direto. O botão Cancelar/Fechar da própria janela não pergunta.
+function cancelarModal(perguntar) {
+  const raiz = $('#modal-root');
+  const pq = raiz.querySelector('.sair-pergunta'); if (pq) { pq.remove(); return true; }   // pergunta aberta: Esc/voltar/toque fora = continuar
+  const m = raiz.querySelector('.modal:not(.sair-caixa)'); if (!m) return false;
+  if (perguntar && m.dataset.sujo) { perguntarSairModal(); return true; }
+  const n = m.querySelector('[data-m=nao]');
   if (n) n.click(); else raiz.innerHTML = '';
   return true;
 }
+function perguntarSairModal() {
+  const raiz = $('#modal-root'), el = document.createElement('div');
+  el.className = 'modal-fundo sair-pergunta'; el.style.zIndex = 60;
+  el.innerHTML = `<div class="modal sair-caixa" role="alertdialog" aria-modal="true" style="max-width:420px"><h2>Sair sem salvar?</h2><p>O que você digitou nesta janela ainda não foi salvo e será perdido.</p><div class="acoes"><button class="btn" data-sp="ficar">Continuar aqui</button><button class="btn perigo cheio" data-sp="sair">Sair sem salvar</button></div></div>`;
+  raiz.appendChild(el);
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-sp]');
+    if (!b) { if (e.target === el) el.remove(); return; }
+    el.remove();
+    if (b.dataset.sp === 'sair') { const m = raiz.querySelector('.modal:not(.sair-caixa)'); if (m) delete m.dataset.sujo; cancelarModal(false); }
+  });
+  if (!ehToque) el.querySelector('[data-sp=ficar]').focus();
+}
+// Marca a janela como "com algo digitado" (campos de busca/filtro das janelas não contam)
+document.addEventListener('input', e => {
+  const t = e.target; if (!t || !t.closest || t.readOnly || t.type === 'password' || t.dataset.filtro !== undefined) return;
+  const m = t.closest('#modal-root .modal:not(.sair-caixa)'); if (m) m.dataset.sujo = '1';
+}, true);
 function modal(html, aoAbrir) {
   const raiz = $('#modal-root');
   raiz.innerHTML = `<div class="modal-fundo"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
   const fechar = () => { raiz.innerHTML = ''; };
-  raiz.querySelector('.modal-fundo').addEventListener('click', e => { if (e.target.classList.contains('modal-fundo')) cancelarModal(); });
+  raiz.querySelector('.modal-fundo').addEventListener('click', e => { if (e.target.classList.contains('modal-fundo')) cancelarModal(true); });
   if (aoAbrir) aoAbrir(raiz.querySelector('.modal'), fechar);
   const f = raiz.querySelector('input,textarea,select'); if (f && !ehToque) f.focus();
   armarVoltar();
   return fechar;
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && cancelarModal()) e.preventDefault(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && cancelarModal(true)) e.preventDefault(); });
 // Botão voltar do Android (e do navegador): fecha a janela aberta ou volta uma tela, em vez de sair do app.
 // Guarda uma entrada no histórico enquanto há para onde voltar; na tela inicial o voltar sai do app, como antes.
 function armarVoltar() {
@@ -818,7 +840,7 @@ function voltarUmaTela() {
 }
 window.addEventListener('popstate', () => {
   if (!S.chave) return;
-  if (!cancelarModal() && S.view.nome !== 'inicio') voltarUmaTela();
+  if (!cancelarModal(true) && S.view.nome !== 'inicio') voltarUmaTela();
   setTimeout(armarVoltar, 0);
 });
 function confirmar({titulo, texto, ok = 'Confirmar', perigo = false, nao = 'Cancelar'}) {
@@ -3781,7 +3803,7 @@ async function preGuardar(id, alvo) {
 function preEscolher(id) {
   const it = (S.preCaixa || []).find(x => x.id === id); if (!it) return;
   modal(`<h2>Escolher paciente</h2><p>Pré-consulta respondida por <b>${esc(it.d.ident.nome)}</b>.</p>
-    <label class="f"><span>Buscar pelo nome</span><input type="text" id="m-q" autocomplete="off"></label><div id="m-lst" style="max-height:45vh;overflow:auto"></div>
+    <label class="f"><span>Buscar pelo nome</span><input type="text" id="m-q" autocomplete="off" data-filtro></label><div id="m-lst" style="max-height:45vh;overflow:auto"></div>
     <div class="acoes"><button class="btn" data-m="nao">Cancelar</button></div>`, (m, fechar) => {
     const lst = m.querySelector('#m-lst'), q = m.querySelector('#m-q');
     const desenhar = () => { const t = semAcento(q.value.trim()); const ps = S.dados.patients.filter(ativo).filter(p => !t || casaPaciente(p, t)).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).slice(0, 40);
