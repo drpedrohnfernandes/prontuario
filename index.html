@@ -532,7 +532,7 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
    Dados guardados só neste aparelho, criptografados (AES-256-GCM)
    com chave derivada da senha (PBKDF2-SHA256, 310 mil iterações).
    ============================================================ */
-const APP_VERSAO = '1.28.1';
+const APP_VERSAO = '1.28.2';
 const GOOGLE_CLIENT_ID_PADRAO = '49683390904-f22stdkgad331f0cmudrsj7k5lljum6d.apps.googleusercontent.com';
 const ITERACOES = 310000;
 const NOME_PASTA_DRIVE = 'Prontuário – Backups';
@@ -4347,6 +4347,8 @@ const areaDia = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v 
 const areaInt = (v, min, max) => Number.isInteger(v) && v >= min && v <= max ? v : null;
 // Ids do app: texto (ref da ficha, ids de escala e alerta) ou inteiro positivo (o banco do app usa INTEGER); sempre vira texto
 const areaId = v => Number.isSafeInteger(v) && v > 0 ? String(v) : typeof v === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(v) ? v : '';
+// "Tomou os remédios hoje?" no diário do paciente: o app manda 'sim' | 'parte' | 'nao' (ou null, sem resposta)
+const AREA_TOMOU = {sim: 'sim', parte: 'em parte', nao: 'não'};
 const areaLista = (v, max) => Array.isArray(v) ? v.slice(0, max) : [];
 // O link do convite: só https (ou localhost em teste), no mesmo endereço do app, sem espaços nem aspas
 function areaLinkOk(v) {
@@ -4379,7 +4381,7 @@ function areaLimparPac(j) {
     ativo: j.ativo === true, criadoEm: areaIso(j.criadoEm), ultimoAcessoEm: areaIso(j.ultimoAcessoEm), sessoesAtivas: areaInt(j.sessoesAtivas, 0, 999) || 0, conviteExpiraEm: areaIso(j.conviteExpiraEm),
     prescricao: p ? {atualizadaEm: areaIso(p.atualizadaEm), observacao: areaTxt(p.observacao, 600), itens: areaLista(p.itens, 30).map(areaLimparItem).filter(Boolean)} : null,
     adesao: areaLista(j.adesao, 62).map(a => a && typeof a === 'object' && areaDia(a.data) ? {data: a.data, previstas: areaInt(a.previstas, 0, 60) || 0, tomadas: areaInt(a.tomadas, 0, 60) || 0, puladas: areaInt(a.puladas, 0, 60) || 0} : null).filter(Boolean).map(a => ({...a, tomadas: Math.min(a.tomadas, a.previstas)})),
-    diario: areaLista(j.diario, 120).map(d => d && typeof d === 'object' && areaDia(d.data) ? {data: d.data, humor: areaInt(d.humor, 0, 10), sonoHoras: typeof d.sonoHoras === 'number' && d.sonoHoras >= 0 && d.sonoHoras <= 24 ? Math.round(d.sonoHoras * 10) / 10 : null, sonoQualidade: areaInt(d.sonoQualidade, 0, 10), tomouRemedio: typeof d.tomouRemedio === 'boolean' ? d.tomouRemedio : null, nota: areaTxt(d.nota, 500)} : null).filter(Boolean).sort((a, b) => a.data.localeCompare(b.data)),
+    diario: areaLista(j.diario, 120).map(d => d && typeof d === 'object' && areaDia(d.data) ? {data: d.data, humor: areaInt(d.humor, 0, 10), sonoHoras: typeof d.sonoHoras === 'number' && d.sonoHoras >= 0 && d.sonoHoras <= 24 ? Math.round(d.sonoHoras * 10) / 10 : null, sonoQualidade: areaInt(d.sonoQualidade, 1, 5), tomouRemedio: agTem(AREA_TOMOU, d.tomouRemedio) ? d.tomouRemedio : null, nota: areaTxt(d.nota, 500)} : null).filter(Boolean).sort((a, b) => a.data.localeCompare(b.data)),
     escalas: areaLista(j.escalas, 100).map(areaLimparEscala).filter(Boolean).sort((a, b) => b.respondidaEm.localeCompare(a.respondidaEm)),
     alertas: areaLista(j.alertas, 60).map(a => a && typeof a === 'object' && areaId(a.id) ? {id: areaId(a.id), tipo: areaTxt(a.tipo, 40), criadoEm: areaIso(a.criadoEm), vistoEm: areaIso(a.vistoEm)} : null).filter(Boolean).sort((a, b) => (b.criadoEm || '').localeCompare(a.criadoEm || ''))
   };
@@ -4638,12 +4640,18 @@ function areaBlocoDiario(d) {
   const humor = ult.filter(x => x.humor !== null).map(x => ({x: x.data, y: x.humor})), sono = ult.filter(x => x.sonoHoras !== null).map(x => ({x: x.data, y: x.sonoHoras}));
   const notas = [...d.diario].reverse().filter(x => x.nota);
   if (!d.diario.length) return '<div class="area-sec"><h3>Diário</h3><small class="ag-suave">O paciente ainda não preencheu o diário.</small></div>';
-  const nota = x => `<div class="lit-ex" style="display:block"><small>${fmtData(x.data)}${x.humor !== null ? ` · humor ${x.humor}` : ''}${x.sonoHoras !== null ? ` · sono ${fmtNum(x.sonoHoras)} h` : ''}</small><div style="overflow-wrap:anywhere">${esc(x.nota)}</div></div>`;
+  const qual = ult.filter(x => x.sonoQualidade !== null).map(x => ({x: x.data, y: x.sonoQualidade}));
+  const tomou = {sim: 0, parte: 0, nao: 0}; for (const x of ult) if (x.tomouRemedio) tomou[x.tomouRemedio]++;
+  const nTomou = tomou.sim + tomou.parte + tomou.nao;
+  const nota = x => `<div class="lit-ex" style="display:block"><small>${fmtData(x.data)}${x.humor !== null ? ` · humor ${x.humor}` : ''}${x.sonoHoras !== null ? ` · sono ${fmtNum(x.sonoHoras)} h` : ''}${x.sonoQualidade !== null ? ` · qualidade ${x.sonoQualidade}/5` : ''}${x.tomouRemedio ? ` · remédios: ${AREA_TOMOU[x.tomouRemedio]}` : ''}</small><div style="overflow-wrap:anywhere">${esc(x.nota)}</div></div>`;
   return `<div class="area-sec"><h3>Diário <small class="ag-suave" style="font-weight:400">últimos 30 dias · ${ult.length} dia(s) preenchido(s)</small></h3>
     <div class="row" style="justify-content:space-between"><b style="font-size:.9rem">Humor (0 a 10)</b><small class="ag-suave">${humor.length ? 'média ' + media(humor.map(x => x.y)) : 'sem registro'}</small></div>
     ${humor.length > 1 ? minigrafico(humor, {min: 0, max: 10, cor: v => v <= 3 ? '#a3442f' : v <= 5 ? '#b08d3c' : '#4a5a3c'}) : humor.length ? `<small>${fmtData(humor[0].x)}: ${humor[0].y}</small>` : ''}
     <div class="row" style="justify-content:space-between;margin-top:.3rem"><b style="font-size:.9rem">Sono (horas)</b><small class="ag-suave">${sono.length ? 'média ' + media(sono.map(x => x.y)) + ' h' : 'sem registro'}</small></div>
     ${sono.length > 1 ? minigrafico(sono, {min: 0, max: 12, faixa: [7, 9]}) : sono.length ? `<small>${fmtData(sono[0].x)}: ${fmtNum(sono[0].y)} h</small>` : ''}
+    <div class="row" style="justify-content:space-between;margin-top:.3rem"><b style="font-size:.9rem">Qualidade do sono (1 a 5)</b><small class="ag-suave">${qual.length ? 'média ' + media(qual.map(x => x.y)) : 'sem registro'}</small></div>
+    ${qual.length > 1 ? minigrafico(qual, {min: 1, max: 5, cor: v => v <= 2 ? '#a3442f' : v === 3 ? '#b08d3c' : '#4a5a3c'}) : qual.length ? `<small>${fmtData(qual[0].x)}: ${qual[0].y}/5</small>` : ''}
+    <div class="row" style="justify-content:space-between;margin-top:.3rem"><b style="font-size:.9rem">Remédios (diário)</b><small class="ag-suave">${nTomou ? `${tomou.sim} sim · ${tomou.parte} em parte · ${tomou.nao} não` : 'sem resposta'}</small></div>
     ${notas.length ? `<div style="margin-top:.4rem"><b style="font-size:.9rem">Notas recentes</b>${notas.slice(0, 4).map(nota).join('')}${notas.length > 4 ? `<details><summary style="cursor:pointer;color:var(--suave)">Mais notas (${notas.length - 4})</summary>${notas.slice(4, 40).map(nota).join('')}</details>` : ''}</div>` : ''}</div>`;
 }
 function areaBlocoEscalas(d) {
