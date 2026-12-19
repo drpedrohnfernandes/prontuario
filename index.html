@@ -784,15 +784,41 @@ function resumoRegistro(r) {
 /* ---------- avisos e modais ---------- */
 let toastT;
 function aviso(msg, ms = 3200) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
+// Fechar a janela sem escolher (Esc, toque fora, botão voltar do Android) = tocar em Cancelar/Fechar/Voltar dela,
+// para quem esperava a resposta receber "não" em vez de ficar parado
+function cancelarModal() {
+  const raiz = $('#modal-root'); if (!raiz.querySelector('.modal')) return false;
+  const n = raiz.querySelector('.modal [data-m=nao]');
+  if (n) n.click(); else raiz.innerHTML = '';
+  return true;
+}
 function modal(html, aoAbrir) {
   const raiz = $('#modal-root');
   raiz.innerHTML = `<div class="modal-fundo"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
   const fechar = () => { raiz.innerHTML = ''; };
-  raiz.querySelector('.modal-fundo').addEventListener('click', e => { if (e.target.classList.contains('modal-fundo')) fechar(); });
+  raiz.querySelector('.modal-fundo').addEventListener('click', e => { if (e.target.classList.contains('modal-fundo')) cancelarModal(); });
   if (aoAbrir) aoAbrir(raiz.querySelector('.modal'), fechar);
   const f = raiz.querySelector('input,textarea,select'); if (f && !ehToque) f.focus();
+  armarVoltar();
   return fechar;
 }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && cancelarModal()) e.preventDefault(); });
+// Botão voltar do Android (e do navegador): fecha a janela aberta ou volta uma tela, em vez de sair do app.
+// Guarda uma entrada no histórico enquanto há para onde voltar; na tela inicial o voltar sai do app, como antes.
+function armarVoltar() {
+  if (!S.chave) return;
+  const precisa = S.view.nome !== 'inicio' || !!$('#modal-root .modal');
+  if (precisa && !(history.state && history.state.principal)) { try { history.pushState({principal: 1}, ''); } catch (e) {} }
+}
+function voltarUmaTela() {
+  const b = [...document.querySelectorAll('#main button[data-act]')].find(x => /^‹/.test(x.textContent.trim()));
+  if (b) b.click(); else if (S.view.pid && S.view.nome !== 'paciente') abrirPaciente(S.view.pid); else { S.view = {nome: 'inicio'}; render(); }
+}
+window.addEventListener('popstate', () => {
+  if (!S.chave) return;
+  if (!cancelarModal() && S.view.nome !== 'inicio') voltarUmaTela();
+  setTimeout(armarVoltar, 0);
+});
 function confirmar({titulo, texto, ok = 'Confirmar', perigo = false, nao = 'Cancelar'}) {
   return new Promise(res => {
     modal(`<h2>${esc(titulo)}</h2><p>${texto}</p><div class="acoes"><button class="btn" data-m="nao">${esc(nao)}</button><button class="btn ${perigo ? 'perigo cheio' : 'pri'}" data-m="sim">${esc(ok)}</button></div>`, (m, fechar) => {
@@ -862,15 +888,41 @@ async function telaBloqueio() {
   }
   if (!ehToque) setTimeout(() => $('#s1') && $('#s1').focus(), 50);
 }
+// Ao bloquear (por inatividade ou no cadeado) no meio de uma tela, guarda onde estava e o que estava digitado (só na memória
+// desta aba, nada vai para o disco); depois da senha certa, volta para lá. Vale por 12 horas.
+function guardarOndeEstava() {
+  S.retomar = null;
+  if (!S.chave || !S.view || S.view.nome === 'inicio') return;
+  const campos = [...document.querySelectorAll('#main input, #main textarea, #main select')].map(el => el.type === 'file' ? null : (el.type === 'checkbox' || el.type === 'radio') ? {c: el.checked} : {v: el.value});
+  S.retomar = {view: Object.assign({}, S.view), rascunho: S.rascunho, campos, em: Date.now()};
+}
+function voltarOndeEstava() {
+  const r = S.retomar; S.retomar = null;
+  if (!r || Date.now() - r.em > 12 * 3600e3 || (r.view.pid && !paciente(r.view.pid))) return false;
+  if (r.view.nome === 'registro') { if (!r.rascunho) return false; S.rascunho = S.dados.drafts[r.rascunho.chave] || r.rascunho; }
+  S.view = r.view; render();
+  const els = [...document.querySelectorAll('#main input, #main textarea, #main select')];
+  let mudou = false;
+  if (els.length === r.campos.length) els.forEach((el, i) => {
+    const c = r.campos[i]; if (!c || !el.isConnected || el.disabled || el.readOnly) return;
+    if ('c' in c) { if (el.checked !== c.c && (el.type === 'checkbox' || c.c)) { el.checked = c.c; mudou = true; el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true})); } }
+    else if (el.value !== c.v) { el.value = c.v; mudou = true; el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true})); }
+  });
+  if (mudou && TELAS_SEM_RASCUNHO.has(S.view.nome)) S.sujo = true;
+  return true;
+}
 function aposEntrar() {
   S.ultimaAtividade = Date.now(); S.view = {nome:'inicio'};
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
-  render();
+  if (voltarOndeEstava()) setTimeout(() => aviso('Voltei para a tela em que você estava, com o que já tinha digitado.', 4500), 150);
+  else render();
   if (Store.volatil) aviso('Atenção: este navegador não permite guardar dados. Nada será salvo ao fechar.', 7000);
   if (temPasta()) setTimeout(() => varrerPasta(true).catch(() => {}), 1500);
   if (preLigada()) setTimeout(() => preBuscar(true), 1200);
 }
 function bloquear(motivo) {
+  gravarRascunhoJa();
+  guardarOndeEstava();
   S.chave = null; S.senha = null; S.dados = null; S.rascunho = null; S.abertos.clear(); S.preCaixa = null; S.preEm = 0; S.preErro = null; S.agApp = null; S.areaPac = null; S.areaAlertas = null; S._areaVez = (S._areaVez || 0) + 1;
   $('#modal-root').innerHTML = '';
   telaBloqueio();
@@ -895,6 +947,7 @@ function precisaBackup() {
 }
 function render() {
   if (!S.chave) return telaBloqueio();
+  S.sujo = false;
   const v = S.view.nome;
   const detalhe = v !== 'inicio' || false;
   const nav = (n, rot, ic, extra = '') => `<button class="nav ${v === n ? 'on' : ''}" data-act="ir" data-v="${n}" title="${rot}">${ic} <span class="txt">${rot}</span>${extra}</button>`;
@@ -936,6 +989,7 @@ function render() {
   if (v === 'paciente') areaAoAbrirFicha();
   if (v === 'inicio' || v === 'agenda-app') areaAlertasAoEntrar();
   $('#main').scrollTop = 0;
+  armarVoltar();
 }
 const TIPOS_AUX = ['adendo', 'anulacao'];
 const anulacaoDe = id => S.dados.records.find(a => a.tipo === 'anulacao' && a.refId === id);
@@ -1607,11 +1661,17 @@ function telaFormRegistro() {
   </form>`;
 }
 function chipsCID() { return (S.rascunho.cid || []).map((c, i) => `<span class="chip">${esc(c)}<button type="button" data-act="tirar-cid" data-i="${i}" aria-label="Remover">×</button></span>`).join(''); }
-let rascunhoT;
+let rascunhoT, rascunhoPendente = false;
+function gravarRascunhoJa() {
+  if (!rascunhoPendente) return; clearTimeout(rascunhoT); rascunhoPendente = false;
+  if (!S.rascunho || !S.chave) return;
+  S.dados.drafts[S.rascunho.chave] = S.rascunho; salvar().catch(() => {});
+}
 function guardarRascunho() {
   $('#salvo') && ($('#salvo').textContent = 'Salvando…');
-  clearTimeout(rascunhoT);
+  clearTimeout(rascunhoT); rascunhoPendente = true;
   rascunhoT = setTimeout(async () => {
+    rascunhoPendente = false;
     if (!S.rascunho || !S.chave) return;
     S.dados.drafts[S.rascunho.chave] = S.rascunho;
     await salvar();
@@ -3058,7 +3118,7 @@ async function carregarDemo() {
 /* ============================================================
    NAVEGAÇÃO E AÇÕES
    ============================================================ */
-function abrirPaciente(id) { S.view = {nome:'paciente', pid: raizId(id)}; S.rascunho = null; render(); }
+function abrirPaciente(id) { gravarRascunhoJa(); S.view = {nome:'paciente', pid: raizId(id)}; S.rascunho = null; render(); }
 /* ---------- unir prontuários (mesmo paciente cadastrado duas vezes) ---------- */
 const CAMPOS_UNIR = [['nome','Nome'],['nomeSocial','Nome social'],['nascimento','Nascimento'],['sexo','Sexo'],['cpf','CPF'],['mae','Nome da mãe'],['cns','Cartão SUS (CNS)'],['profissao','Profissão'],['telefone','Telefone'],['email','E-mail'],['endereco','Endereço'],['responsavel','Responsável / emergência'],['tipoAtend','Tipo de atendimento'],['convenio','Convênio'],['valorConsulta','Valor da consulta'],['alergias','Alergias'],['obs','Observações']];
 const CAMPOS_SOMAR = ['alergias', 'obs'];
@@ -6072,6 +6132,7 @@ const ACOES = {
   'sair-form': () => abrirPaciente(S.rascunho.patientId),
   'descartar-rascunho': async () => {
     if (!(await confirmar(S.rascunho.editId ? {titulo:'Descartar alterações?', texto:'O registro continua como estava antes da edição.', ok:'Descartar', perigo:true} : {titulo:'Descartar rascunho?', texto:'O que foi digitado neste formulário será perdido.', ok:'Descartar', perigo:true}))) return;
+    clearTimeout(rascunhoT); rascunhoPendente = false;
     const pid = S.rascunho.patientId; delete S.dados.drafts[S.rascunho.chave]; await salvar(); abrirPaciente(pid);
   },
   'tirar-cid': d => { S.rascunho.cid.splice(Number(d.i), 1); $('#cid-chips').innerHTML = chipsCID(); guardarRascunho(); },
@@ -6124,10 +6185,19 @@ Object.assign(ACOES, ACOES_UNIR);
 Object.assign(ACOES, ACOES_PRE);
 Object.assign(ACOES, ACOES_AG);
 Object.assign(ACOES, ACOES_AREA);
+// Telas que não guardam rascunho sozinhas: se algo foi digitado e a pessoa toca para sair, confirma antes de perder
+const TELAS_SEM_RASCUNHO = new Set(['form-paciente', 'receita', 'documento', 'escala', 'lme', 'litemia', 'monitor', 'guia', 'config']);
+const ACOES_SAIR = new Set(['ir', 'abrir-paciente', 'novo-paciente', 'editar-paciente', 'linha-tempo']);
+document.addEventListener('input', e => { if (S.chave && TELAS_SEM_RASCUNHO.has(S.view.nome) && e.target.closest && e.target.closest('#main')) S.sujo = true; }, true);
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el || !S.chave) return;
   const f = ACOES[el.dataset.act]; if (!f) return;
   if (el.tagName === 'A') e.preventDefault();
+  if (S.sujo && ACOES_SAIR.has(el.dataset.act) && TELAS_SEM_RASCUNHO.has(S.view.nome)) {
+    confirmar({titulo: 'Sair sem salvar?', texto: 'O que você digitou nesta tela ainda não foi salvo e será perdido.', ok: 'Sair sem salvar', nao: 'Continuar aqui', perigo: true})
+      .then(ok => { if (ok) { S.sujo = false; f(el.dataset, el, e); } else armarVoltar(); });
+    return;
+  }
   f(el.dataset, el, e);
 });
 document.addEventListener('submit', e => {
