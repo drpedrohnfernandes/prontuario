@@ -466,6 +466,37 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
   .doc-ex{columns:2;column-gap:10mm;font-size:11pt;line-height:1.9}
   .doc-ex div{break-inside:avoid}
 }
+/* ===== Agenda do app ===== */
+.tag.ag-neutra{background:#ece6da;color:#5f665c}
+.tag.ag-ruim{background:#f7dcd3;color:#8f3f27}
+.ag-suave{color:#5f665c}
+.card.ag-falta{border-left:4px solid var(--dourado)}
+.card.ag-atencao{border-left:4px solid var(--terracota)}
+.ag-dia h3 .tag,.ag-falta h2 .tag,.ag-atencao h2 .tag{font-family:Poppins,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;vertical-align:middle}
+.ag-lin{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1rem;padding:.6rem 0;border-top:1px dashed var(--linha)}
+.ag-lin:first-of-type{border-top:0}
+.ag-lin:last-child{padding-bottom:0}
+.ag-hora{font-weight:600;min-width:3.2rem;font-variant-numeric:tabular-nums}
+.ag-quem{flex:1 1 12rem;min-width:0}
+.ag-quem b{display:block;font-weight:600;overflow-wrap:anywhere}
+.ag-quem small{display:block;color:var(--suave);overflow-wrap:anywhere}
+.ag-tags{display:flex;flex-wrap:wrap;gap:.3rem}
+.ag-acoes{display:flex;flex-wrap:wrap;gap:.4rem;margin-left:auto}
+.ag-quem small .tag{vertical-align:baseline;margin-right:.25rem}
+.ag-quem small.ag-conta{color:var(--texto,inherit)}
+.ag-forte{font-weight:600}
+.ag-apagada .ag-hora,.ag-apagada .ag-quem b{color:#5f665c;font-weight:500}
+/* Novo agendamento: escolha do pagamento */
+.ag-modo{border:1px solid var(--linha);border-radius:10px;padding:.5rem .8rem .2rem;margin:0 0 .8rem}
+.ag-modo legend{padding:0 .3rem;font-size:.85rem;color:var(--suave)}
+.ag-modo label{display:flex;gap:.6rem;align-items:flex-start;padding:.45rem 0;min-height:44px;cursor:pointer}
+.ag-modo input{width:20px;height:20px;min-height:0;margin-top:.15rem;flex:none}
+.ag-modo b{display:block;font-weight:600}
+.ag-modo small{display:block;color:var(--suave)}
+.ag-modo input:disabled+span{opacity:.55}
+.modal a.btn{text-decoration:none}
+/* A barra ganhou um botão: nas larguras de iPad deitado, o nome do médico ao lado da marca sai para os botões caberem numa linha */
+@media (min-width:901px) and (max-width:1179px){.topbar .marca small{display:none}}
 </style>
 </head>
 <body>
@@ -481,7 +512,7 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
    Dados guardados só neste aparelho, criptografados (AES-256-GCM)
    com chave derivada da senha (PBKDF2-SHA256, 310 mil iterações).
    ============================================================ */
-const APP_VERSAO = '1.24.0';
+const APP_VERSAO = '1.25.0';
 const GOOGLE_CLIENT_ID_PADRAO = '49683390904-f22stdkgad331f0cmudrsj7k5lljum6d.apps.googleusercontent.com';
 const ITERACOES = 310000;
 const NOME_PASTA_DRIVE = 'Prontuário – Backups';
@@ -680,9 +711,9 @@ function modal(html, aoAbrir) {
   const f = raiz.querySelector('input,textarea,select'); if (f && !ehToque) f.focus();
   return fechar;
 }
-function confirmar({titulo, texto, ok = 'Confirmar', perigo = false}) {
+function confirmar({titulo, texto, ok = 'Confirmar', perigo = false, nao = 'Cancelar'}) {
   return new Promise(res => {
-    modal(`<h2>${esc(titulo)}</h2><p>${texto}</p><div class="acoes"><button class="btn" data-m="nao">Cancelar</button><button class="btn ${perigo ? 'perigo cheio' : 'pri'}" data-m="sim">${esc(ok)}</button></div>`, (m, fechar) => {
+    modal(`<h2>${esc(titulo)}</h2><p>${texto}</p><div class="acoes"><button class="btn" data-m="nao">${esc(nao)}</button><button class="btn ${perigo ? 'perigo cheio' : 'pri'}" data-m="sim">${esc(ok)}</button></div>`, (m, fechar) => {
       m.querySelector('[data-m=nao]').onclick = () => { fechar(); res(false); };
       m.querySelector('[data-m=sim]').onclick = () => { fechar(); res(true); };
     });
@@ -758,7 +789,7 @@ function aposEntrar() {
   if (preLigada()) setTimeout(() => preBuscar(true), 1200);
 }
 function bloquear(motivo) {
-  S.chave = null; S.senha = null; S.dados = null; S.rascunho = null; S.abertos.clear(); S.preCaixa = null; S.preEm = 0; S.preErro = null;
+  S.chave = null; S.senha = null; S.dados = null; S.rascunho = null; S.abertos.clear(); S.preCaixa = null; S.preEm = 0; S.preErro = null; S.agApp = null;
   $('#modal-root').innerHTML = '';
   telaBloqueio();
   if (motivo) setTimeout(() => aviso(motivo), 100);
@@ -789,6 +820,7 @@ function render() {
     <header class="topbar">
       <div class="marca" data-act="ir" data-v="inicio">Principal <small>${esc(S.dados.settings.medico)}</small></div>
       ${nav('busca-geral','Buscar','🔍')}
+      ${nav('agenda-app','Agenda do app','📅')}
       ${nav('backup','Backup','⇅', precisaBackup() ? '<span class="ponto"></span>' : '')}
       ${nav('auditoria','Registro de acesso','☰')}
       ${nav('config','Ajustes','⚙')}
@@ -818,6 +850,7 @@ function render() {
   if (v === 'guia') ligarGuia();
   if (v === 'unir') ligarUnir();
   if (v === 'backup' && S.dados.settings.googleClientId) Drive.carregarGIS().catch(() => {});
+  if (v === 'agenda-app') agAoEntrar();
   $('#main').scrollTop = 0;
 }
 const TIPOS_AUX = ['adendo', 'anulacao'];
@@ -873,6 +906,7 @@ function telaPrincipal() {
     case 'guia': return telaGuia();
     case 'unir': return telaUnir();
     case 'pre-caixa': return telaPreCaixa();
+    case 'agenda-app': return telaAgendaApp();
     default: return telaInicio();
   }
 }
@@ -2644,6 +2678,7 @@ function telaConfig() {
     <div class="row" style="justify-content:flex-end;padding-bottom:1rem"><button class="btn pri">Salvar ajustes</button></div>
   </form>
   ${cartaoPreConfig()}
+  ${cartaoAgendaConfig()}
   ${temPasta() ? `<div class="card"><h2>Assinatura no computador</h2><p style="margin-top:0">Pasta de assinaturas: <b id="cfg-pasta">${S._pasta ? esc(S._pasta.name) : 'não definida'}</b>. Os PDFs assinados salvos nela são anexados sozinhos ao registro certo.</p>
     <div class="row"><button class="btn" data-act="cfg-pasta">${S._pasta ? 'Rever configuração' : 'Configurar'}</button>${S._pasta ? '<button class="btn" data-act="ass-verificar-todos">Procurar PDFs assinados agora</button>' : ''}</div></div>` : ''}
   <div class="card"><h2>Segurança</h2><div class="row"><button class="btn" data-act="trocar-senha">Trocar senha</button></div></div>
@@ -3692,6 +3727,433 @@ const ACOES_PRE = {
   'pre-copiar-link': () => preCopiar(preLink(), 'Link copiado.'),
   'pre-copiar-convite': () => preCopiar(preConvite(), 'Mensagem copiada. Cole no WhatsApp do paciente.')
 };
+
+const AG_URL_PADRAO = 'https://app.drpedrohnfernandes.com.br';   // onde o app do consultório está publicado
+/* ============================================================
+   AGENDA DO APP — INÍCIO DO BLOCO
+   Reservas feitas pelos pacientes no app do consultório.
+   • A lista vem do servidor do app e fica só na memória (S.agApp): nada dela é gravado no cofre,
+     a não ser o que o médico manda guardar numa ficha de paciente.
+   • O código de acesso fica em settings.agendaApp, dentro do cofre cifrado (como o segredo da
+     pré-consulta), e só viaja no cabeçalho Authorization: nunca em endereço, nem em registro.
+   • Tudo o que vem do app é texto de fora: só entram os campos esperados, com tamanho limitado
+     (agLimpar), e toda exibição passa por esc().
+   ============================================================ */
+const AG_DIAS = 60;
+const AG_STATUS = {confirmada: ['Confirmada', 'ok'], aguardando_pagamento: ['Aguardando pagamento', 'pend'], pago_sem_vaga: ['Pago sem vaga', 'ag-ruim'], cancelada: ['Cancelada', 'ag-neutra'], expirada: ['Expirada', 'ag-neutra']};
+const AG_MOTIVOS = {ocupado_na_doctoralia: 'Este horário também aparece ocupado na Doctoralia.', pago_sem_vaga: 'O paciente pagou, mas o horário já tinha sido ocupado.', pago_duas_vezes: 'Esta consulta foi paga duas vezes (Pix e cartão). Devolva um dos pagamentos no Asaas; a consulta continua marcada.'};
+const AG_ERROS = {reserva_nao_confirmada: 'Esta reserva não está mais confirmada no app.', reserva_nao_cancelavel: 'Esta reserva não pode mais ser cancelada.', sem_devolucao_pendente: 'Esta reserva não tem devolução pendente no app.', nada_a_liberar: 'Esta reserva não tem horário para liberar na Doctoralia.', horario_indisponivel: 'Este horário acabou de ser ocupado. Escolha outro.', pagamento_no_local: 'Neste local o pagamento é na recepção. Marque como “já está confirmada”.', local_nao_encontrado: 'O app não reconheceu este local.'};
+const AG_MEIOS = {pix: 'Pix', cartao: 'cartão'};
+const AG_ERRO_401 = 'Código de acesso incorreto. Confira nas configurações.';
+const AG_ERRO_REDE = 'Não consegui falar com o app. Tente de novo.';
+const agTem = (m, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(m, k) ? m[k] : undefined;   // o que vem do app não pode alcançar chaves herdadas
+const agCfg = () => S.dados.settings.agendaApp || null;
+const agLigada = () => { const c = agCfg(); return !!(c && c.token); };
+const agOnde = () => { const c = agCfg(); return c && c.url ? c.url.replace(/^https?:\/\//, '') : AG_URL_PADRAO.replace(/^https?:\/\//, ''); };
+// As datas das reservas são dias da Bahia, onde fica o consultório
+const agHoje = () => { try { const t = new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Bahia', year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date()); if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t; } catch (e) {} return hojeStr(); };
+const agHoraMin = ms => new Date(ms).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'});
+const agDiaSemana = d => { const t = new Date(d + 'T12:00').toLocaleDateString('pt-BR', {weekday: 'long'}); return t.charAt(0).toUpperCase() + t.slice(1); };
+function agNormUrl(v) {
+  v = String(v || '').trim().replace(/\/+$/, '').replace(/\/api$/i, '');
+  if (!v) return '';   // em branco: o app está no mesmo endereço em que o Principal foi aberto
+  if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(v) && ['localhost', '127.0.0.1'].includes(location.hostname)) return v;
+  v = v.replace(/^https:\/\//i, '').toLowerCase();
+  return /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(:\d{1,5})?$/.test(v) ? 'https://' + v : null;
+}
+async function agApi(caminho, {metodo = 'GET', corpo} = {}) {
+  const c = agCfg(), ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 20000);
+  try {
+    const r = await fetch((c.url || AG_URL_PADRAO) + '/api' + caminho, {method: metodo, headers: {Authorization: 'Bearer ' + c.token, Accept: 'application/json', ...(corpo ? {'Content-Type': 'application/json'} : {})}, body: corpo ? JSON.stringify(corpo) : undefined, signal: ctl.signal, cache: 'no-store', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer'});
+    let j = null; try { j = await r.json(); } catch (e) {}
+    if (r.status === 401) { const e = new Error(AG_ERRO_401); e.ag401 = true; throw e; }
+    if (!r.ok) {
+      // Dados recusados (400): o app diz qual campo. As frases vêm de fora: só texto simples, curto, e sempre exibido com textContent ou esc().
+      const campos = j && j.erro === 'dados_invalidos' && j.campos && typeof j.campos === 'object' ? Object.values(j.campos).filter(x => typeof x === 'string').map(x => x.replace(/[\u0000-\u001f\u007f<>]/g, ' ').trim().slice(0, 120)).filter(Boolean).slice(0, 6) : [];
+      const e = new Error(agTem(AG_ERROS, j && j.erro) || (campos.length ? campos.join(' ') : 'O app respondeu com erro ' + r.status + '. Tente de novo.')); e.agStatus = r.status; throw e;
+    }
+    if (!j || typeof j !== 'object') throw new Error('O endereço respondeu, mas não parece ser o app. Confira o endereço nas configurações.');
+    return j;
+  } catch (e) {
+    if (e.name === 'AbortError' || e instanceof TypeError) throw new Error(AG_ERRO_REDE);
+    throw e;
+  } finally { clearTimeout(t); }
+}
+// O conteúdo vem da internet: só entram os campos esperados, como texto simples e com tamanho limitado
+function agLimpar(o) {
+  if (!o || typeof o !== 'object') return null;
+  const t = (v, max) => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max) : '';
+  const iso = v => typeof v === 'string' && !isNaN(Date.parse(v)) ? new Date(v).toISOString() : null;
+  const cent = v => Number.isInteger(v) && v >= 0 && v < 1e9 ? v : null;
+  const id = t(o.id, 64), data = t(o.data, 10), hora = t(o.hora, 8);
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(id) || !/^\d{4}-\d{2}-\d{2}$/.test(data)) return null;
+  // O link que o médico manda ao paciente: só o formato esperado, no endereço do app, com o código desta mesma reserva
+  const link = t(o.link, 300), linkOk = /^(https:\/\/[a-z0-9.-]+(:\d{1,5})?|http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?)(\/[A-Za-z0-9._~\/-]*)?\/\?reserva=[A-Za-z0-9_-]{1,64}$/.test(link) && link.endsWith('?reserva=' + id);
+  const c = o.cadastro && typeof o.cadastro === 'object' ? o.cadastro : null;
+  return {id, data, hora: /^\d{2}:\d{2}/.test(hora) ? hora.slice(0, 5) : '', local: t(o.local, 30), localNome: t(o.localNome, 80), status: t(o.status, 40), motivo: t(o.motivo, 40),
+    nome: t(o.nome, 120), telefone: soDigU(t(o.telefone, 30)), email: t(o.email, 120).replace(/\s/g, ''),
+    cadastro: c ? {cpf: soDigU(t(c.cpf, 20)), cep: soDigU(t(c.cep, 12)), logradouro: t(c.logradouro, 160), numero: t(c.numero, 20), complemento: t(c.complemento, 80), bairro: t(c.bairro, 80), cidade: t(c.cidade, 80), uf: /^[A-Za-z]{2}$/.test(t(c.uf, 4)) ? t(c.uf, 4).toUpperCase() : ''} : null,
+    valorCentavos: Number.isFinite(o.valorCentavos) ? o.valorCentavos : null, pago: !!iso(o.pagoEm), bloqueadaEm: iso(o.bloqueadaDoctoraliaEm),
+    // cancelar e remarcar pelo paciente
+    remarcadaDe: /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(t(o.remarcadaDe, 16)) ? t(o.remarcadaDe, 16) : '', canceladaEm: iso(o.canceladaEm), canceladaPeloPaciente: o.canceladaPor === 'paciente', canceladaPeloMedico: o.canceladaPor === 'admin',
+    devolucao: o.devolucao === 'pendente' || o.devolucao === 'feita' ? o.devolucao : '',
+    // dinheiro: quanto entrou pelo app, por qual meio, a taxa descontada e quanto devolver (centavos)
+    valorPagoCentavos: cent(o.valorPagoCentavos), metodoPago: agTem(AG_MEIOS, o.metodoPago) ? o.metodoPago : '', taxaCentavos: cent(o.taxaCentavos), devolucaoCentavos: cent(o.devolucaoCentavos),
+    // Doctoralia: horários que estavam bloqueados lá por esta reserva e precisam ser liberados
+    liberar: (Array.isArray(o.liberarDoctoralia) ? o.liberarDoctoralia : []).map(x => t(x, 16)).filter(x => /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(x)).slice(0, 6), liberadaEm: iso(o.liberadaDoctoraliaEm),
+    // marcada pelo médico por aqui: link para o paciente e até quando a vaga fica guardada sem pagamento
+    peloMedico: o.origem === 'medico', link: linkOk ? link : '', expiraEm: iso(o.expiraEm)};
+}
+const agOrdem = (a, b) => (a.data + a.hora).localeCompare(b.data + b.hora);
+function agRedesenhar() { if (S.chave && S.view.nome === 'agenda-app' && $('#main')) $('#main').innerHTML = telaPrincipal(); }
+async function agBuscar(silencioso) {
+  if (!S.chave || !agLigada()) return;
+  if (S._agBuscando) { S._agDeNovo = true; return; }
+  S._agBuscando = true;
+  const ant = S.agApp || {}, de = agHoje(), ate = somarDias(de, AG_DIAS);
+  S.agApp = {...ant, carregando: true, tentadoEm: Date.now()}; agRedesenhar();
+  try {
+    // Devoluções pendentes e horários a liberar vêm de qualquer data. App antigo, sem essas rotas (404): segue sem as listas.
+    const opcional = vazio => e => { if (e.agStatus === 404) return vazio; throw e; };
+    const [jr, jc, jd, jl] = await Promise.all([agApi(`/admin/reservas?de=${de}&ate=${ate}`), agApi('/admin/conflitos'), agApi('/admin/devolucoes').catch(opcional({devolucoes: []})), agApi('/admin/pendentes-liberacao').catch(opcional({pendentes: []}))]);
+    if (!S.chave) return;
+    S.agApp = {reservas: (Array.isArray(jr.reservas) ? jr.reservas : []).map(agLimpar).filter(Boolean).sort(agOrdem),
+      conflitos: (Array.isArray(jc.conflitos) ? jc.conflitos : []).map(agLimpar).filter(Boolean).sort(agOrdem),
+      devolucoes: (Array.isArray(jd.devolucoes) ? jd.devolucoes : []).map(agLimpar).filter(x => x && x.devolucao === 'pendente').sort(agOrdem),
+      liberar: (Array.isArray(jl.pendentes) ? jl.pendentes : []).map(agLimpar).filter(x => x && x.liberar.length && !x.liberadaEm),
+      semLeitura: !(Array.isArray(jc.sincronizacoes) && jc.sincronizacoes.length), de, ate, em: Date.now(), tentadoEm: Date.now(), erro: null, carregando: false};
+    if (!silencioso) aviso('Agenda do app atualizada.');
+  } catch (e) {
+    if (!S.chave) return;
+    S.agApp = e.ag401 ? {erro: e.message, tentadoEm: Date.now(), carregando: false} : {...ant, erro: e.message, tentadoEm: Date.now(), carregando: false};
+  } finally {
+    S._agBuscando = false; agRedesenhar();
+    if (S._agDeNovo) { S._agDeNovo = false; agBuscar(true); }
+  }
+}
+// Chamado pelo render() ao mostrar a área: busca se ainda não buscou ou se a última tentativa tem mais de 2 minutos
+function agAoEntrar() { if (agLigada() && !S._agBuscando && Date.now() - ((S.agApp || {}).tentadoEm || 0) > 2 * 60000) agBuscar(true); }
+
+/* ---- reserva × ficha do Principal ---- */
+const agFmtTel = x => { let d = soDigU(x); if (d.length >= 12 && d.startsWith('55')) d = d.slice(2); return d.length === 11 ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` : d.length === 10 ? `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}` : d; };
+const agFmtCpf = x => { const d = soDigU(x); return d.length === 11 ? `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}` : d; };
+function agEndereco(c) {
+  if (!c) return '';
+  const rua = [c.logradouro, c.numero, c.complemento].filter(Boolean).join(', '), cid = [c.cidade, c.uf].filter(Boolean).join(' – ');
+  const cep = c.cep.length === 8 ? 'CEP ' + c.cep.slice(0, 5) + '-' + c.cep.slice(5) : '';
+  return [[rua, [c.bairro, cid].filter(Boolean).join(', ')].filter(Boolean).join(' – '), cep].filter(Boolean).join(', ');
+}
+// Telefone sem o 55 do país e sem zero na frente, para comparar com o que está na ficha
+const agTelNac = x => { let d = soDigU(x); if (d.length >= 12 && d.startsWith('55')) d = d.slice(2); return d.replace(/^0+/, ''); };
+// Mesma pessoa: mesmo CPF quando os dois têm CPF; senão, mesmo nome (sem acento e sem caixa) E mesmo telefone
+function agFichaDe(r) {
+  const cpf = r.cadastro ? r.cadastro.cpf : '', nome = normU('nome', r.nome), tel = agTelNac(r.telefone);
+  const ps = S.dados.patients;
+  const q = (cpf && ps.find(x => soDigU(x.cpf) === cpf)) || (nome && tel.length >= 8 && ps.find(x => !(cpf && soDigU(x.cpf)) && normU('nome', x.nome) === nome && agTelNac(x.telefone) === tel));
+  return q ? paciente(q.id) || q : null;   // se o cadastro foi unido a outro, vale o principal
+}
+const agCamposDe = r => [['nome', 'Nome', r.nome], ['telefone', 'Telefone / WhatsApp', agFmtTel(r.telefone)], ['email', 'E-mail', r.email], ['cpf', 'CPF', agFmtCpf(r.cadastro && r.cadastro.cpf)], ['endereco', 'Endereço', agEndereco(r.cadastro)]].filter(x => x[2]);
+const agFaltando = (p, r) => agCamposDe(r).filter(([k]) => k !== 'nome' && !String(p[k] || '').trim());
+const agListaCampos = cs => cs.map(([, rot, v]) => `<b>${esc(rot)}:</b> ${esc(v)}`).join('<br>');
+const agReserva = id => ((S.agApp || {}).reservas || []).find(x => x.id === id);
+async function agCriarFicha(id) {
+  const r = agReserva(id); if (!r) return;
+  if (!r.nome) return aviso('Esta reserva veio sem nome. Cadastre o paciente pelo botão “+ Novo paciente”.', 6000);
+  const ja = agFichaDe(r); if (ja) return abrirPaciente(ja.id);
+  const cs = agCamposDe(r), nome = normU('nome', r.nome);
+  const xara = S.dados.patients.some(x => ativo(x) && normU('nome', x.nome) === nome);
+  const ok = await confirmar({titulo: 'Criar ficha?', texto: `Vou criar a ficha no Principal com estes dados da reserva:<br><br>${agListaCampos(cs)}<br><br>Tipo de atendimento: Particular. O restante da ficha fica em branco.${xara ? '<br><br><b>Já existe uma ficha com este mesmo nome</b>, com outro telefone ou CPF. Se for a mesma pessoa, volte e complete a ficha que já existe.' : ''}`, ok: 'Criar ficha', nao: xara ? 'Voltar' : 'Cancelar'});
+  if (!ok || !S.chave) return;
+  const ja2 = agFichaDe(r); if (ja2) return abrirPaciente(ja2.id);
+  const agora = agoraISO(), p = {id: uid(), criadoEm: agora, atualizadoEm: agora, medicacoes: [], tipoAtend: 'Particular'};
+  for (const [k, , v] of cs) p[k] = v;
+  S.dados.patients.push(p); auditar('Paciente cadastrado', p.nome + ' (pela agenda do app)', p.id);
+  await salvar(); abrirPaciente(p.id); aviso('Ficha criada.');
+}
+async function agCompletarFicha(id) {
+  const r = agReserva(id); if (!r) return;
+  const p = agFichaDe(r); if (!p) return aviso('Paciente não encontrado.');
+  const cs = agFaltando(p, r); if (!cs.length) return abrirPaciente(p.id);
+  const ok = await confirmar({titulo: 'Completar ficha?', texto: `Na ficha de <b>${esc(p.nome)}</b> estes campos estão em branco e serão preenchidos com os dados da reserva:<br><br>${agListaCampos(cs)}<br><br>O que já está preenchido na ficha não muda.`, ok: 'Completar ficha'});
+  if (!ok || !S.chave) return;
+  const feitos = [];
+  for (const [k, rot, v] of cs) if (!String(p[k] || '').trim()) { p[k] = v; feitos.push(rot); }   // só o que continua em branco
+  if (feitos.length) { p.atualizadoEm = agoraISO(); auditar('Ficha completada pela agenda do app', feitos.join(', '), p.id); await salvar(); }
+  abrirPaciente(p.id); aviso(feitos.length ? 'Ficha completada.' : 'A ficha já estava completa.');
+}
+
+/* ---- ações no app ---- */
+async function agMarcarBloqueada(id, el) {
+  if (!agReserva(id)) return;
+  if (el) el.disabled = true;
+  try {
+    await agApi('/admin/reservas/' + encodeURIComponent(id) + '/bloqueada', {metodo: 'POST'});
+    if (!S.chave) return;
+    auditar('Agenda do app: horário marcado como bloqueado na Doctoralia'); await salvar();
+    aviso('Anotado: horário bloqueado na Doctoralia.');
+  } catch (e) { if (!S.chave) return; aviso(e.message, 6000); }
+  agBuscar(true);
+}
+async function agCancelar(id) {
+  const r = ((S.agApp || {}).conflitos || []).find(x => x.id === id) || agReserva(id); if (!r) return;
+  const ok = await confirmar({titulo: 'Cancelar esta reserva?', texto: `A reserva de <b>${esc(r.nome || 'paciente sem nome')}</b> em <b>${fmtData(r.data)}${r.hora ? ' às ' + esc(r.hora) : ''}</b>${r.localNome ? ' (' + esc(r.localNome) + ')' : ''} será cancelada no app. Isso não pode ser desfeito por aqui.${r.pago ? '<br><br><b>Esta reserva já foi paga pelo app.</b> Ela entra em “Devolução pendente” com o valor inteiro, sem desconto de taxa, para você fazer o estorno no Asaas.' : ''}${r.bloqueadaEm ? '<br><br>O horário estava bloqueado na Doctoralia: ele entra em “Falta liberar na Doctoralia”.' : ''}`, ok: 'Cancelar reserva', nao: 'Voltar', perigo: true});
+  if (!ok || !S.chave) return;
+  try {
+    await agApi('/admin/reservas/' + encodeURIComponent(id) + '/cancelar', {metodo: 'POST'});
+    if (!S.chave) return;
+    auditar('Agenda do app: reserva cancelada'); await salvar();
+    aviso('Reserva cancelada.');
+  } catch (e) { if (!S.chave) return; aviso(e.message, 6000); }
+  agBuscar(true);
+}
+
+// Quanto devolver e por quê. Paciente cancelou: o valor pago menos a taxa do meio de pagamento.
+// Médico cancelou: o valor inteiro. Reserva antiga, sem o valor gravado: manda conferir no Asaas.
+function agContaDaDevolucao(r) {
+  const real = c => esc(fmtReal(c / 100));
+  const pago = r.valorPagoCentavos != null ? `pago ${real(r.valorPagoCentavos)}${r.metodoPago ? ' por ' + AG_MEIOS[r.metodoPago] : ''}` : '';
+  if (r.devolucaoCentavos == null) return `<span class="ag-forte">Confira o valor no Asaas</span>${pago ? ` (${pago})` : ''}`;
+  const taxa = r.taxaCentavos > 0 ? `taxa ${real(r.taxaCentavos)}` : r.canceladaPeloMedico ? 'sem desconto de taxa: cancelada pelo consultório' : 'sem taxa';
+  return `<span class="ag-forte">Devolver ${real(r.devolucaoCentavos)}</span> (${[pago, taxa].filter(Boolean).join('; ')})`;
+}
+// O app não devolve dinheiro: o estorno é feito à mão no Asaas, e aqui só se anota que foi feito
+async function agMarcarDevolvida(id) {
+  const r = ((S.agApp || {}).devolucoes || []).find(x => x.id === id); if (!r) return;
+  const ok = await confirmar({titulo: 'Marcar como devolvido?', texto: `<b>Faça o estorno na página do Asaas antes de marcar.</b><br><br>Consulta de <b>${esc(r.nome || 'paciente sem nome')}</b> em <b>${fmtData(r.data)}${r.hora ? ' às ' + esc(r.hora) : ''}</b>${r.localNome ? ' (' + esc(r.localNome) + ')' : ''}.<br><br>${agContaDaDevolucao(r)}.<br><br>Marcar aqui só anota no app que a devolução foi feita. Nenhum dinheiro é movido por este botão.`, ok: 'Marcar como devolvido', nao: 'Voltar'});
+  if (!ok || !S.chave) return;
+  try {
+    await agApi('/admin/reservas/' + encodeURIComponent(id) + '/devolvida', {metodo: 'POST'});
+    if (!S.chave) return;
+    auditar('Agenda do app: devolução marcada como feita'); await salvar();
+    aviso('Anotado: devolução feita.');
+  } catch (e) { if (!S.chave) return; aviso(e.message, 6000); }
+  agBuscar(true);
+}
+
+// O horário estava bloqueado na Doctoralia por uma consulta do app que foi cancelada ou remarcada.
+// O médico libera lá, à mão, e avisa aqui. Repetir não muda nada.
+async function agMarcarLiberada(id, el) {
+  if (!((S.agApp || {}).liberar || []).some(x => x.id === id)) return;
+  if (el) el.disabled = true;
+  try {
+    await agApi('/admin/reservas/' + encodeURIComponent(id) + '/liberada', {metodo: 'POST'});
+    if (!S.chave) return;
+    auditar('Agenda do app: horário marcado como liberado na Doctoralia'); await salvar();
+    aviso('Anotado: horário liberado na Doctoralia.');
+  } catch (e) { if (!S.chave) return; aviso(e.message, 6000); }
+  agBuscar(true);
+}
+
+/* ---- o médico marca a consulta do paciente ---- */
+// Mensagem pronta para o WhatsApp, na voz do Dr. Pedro. Sem valor em reais: o link já mostra.
+function agMensagem(r) {
+  const primeiro = (r.nome || '').trim().split(/\s+/)[0] || '', ola = primeiro ? `Olá, ${primeiro}.` : 'Olá.';
+  const quando = `${agDiaSemana(r.data).toLowerCase()}, ${fmtData(r.data)}, às ${r.hora}`, onde = r.localNome ? ` (${r.localNome})` : '';
+  if (r.status === 'confirmada') return `${ola} Aqui é o Dr. Pedro. Sua consulta está marcada para ${quando}${onde}. Você acompanha tudo por este link: ${r.link}`;
+  return `${ola} Aqui é o Dr. Pedro. Reservei para você a consulta de ${quando}${onde}. Para confirmar, é só concluir o pagamento por este link${r.expiraEm ? `, que vale até ${fmtDataHora(r.expiraEm)}` : ''}: ${r.link}`;
+}
+// O link da reserva, com "Copiar" e "Abrir no WhatsApp". Serve logo depois de marcar e, mais tarde, pela lista.
+function agModalLink(r) {
+  const conf = r.status === 'confirmada', tel = agTelNac(r.telefone), msg = agMensagem(r);
+  modal(`<h2>${conf ? 'Consulta marcada' : 'Link de pagamento'}</h2>
+    <p style="margin-top:0"><b>${esc(r.nome || 'Paciente')}</b> · ${fmtData(r.data)} às ${esc(r.hora)}${r.localNome ? ' · ' + esc(r.localNome) : ''}</p>
+    <p>${conf ? (r.pago ? 'A consulta está confirmada e paga pelo app.' : 'A consulta já está confirmada, sem cobrança pelo app.') + ' Se quiser, envie o link: por ele o paciente vê a consulta no app.' : `A vaga está guardada${r.expiraEm ? ` até <b>${esc(fmtDataHora(r.expiraEm))}</b>` : ''}. Envie o link ao paciente: ele abre o app direto no pagamento. Se o pagamento não vier até lá, o horário volta para a agenda sozinho.`}</p>
+    <label class="f"><span>Link para o paciente</span><input type="text" id="m-ag-link" readonly value="${esc(r.link)}" spellcheck="false"></label>
+    <label class="f"><span>Mensagem pronta</span><textarea id="m-ag-msg" readonly rows="5" spellcheck="false">${esc(msg)}</textarea></label>
+    <p class="ag-suave" id="m-ag-copiado" role="status" style="min-height:1.3em;margin:.2rem 0 .6rem"></p>
+    <div class="acoes"><button class="btn" data-m="nao" style="margin-right:auto">Fechar</button><button class="btn" data-m="copiar">Copiar link</button>${tel.length >= 10 ? `<a class="btn pri" id="m-ag-zap" target="_blank" rel="noopener noreferrer" href="https://wa.me/55${esc(tel)}?text=${encodeURIComponent(msg)}">Abrir no WhatsApp</a>` : ''}</div>`, (m, fechar) => {
+    m.querySelector('[data-m=nao]').onclick = fechar;
+    m.querySelector('[data-m=copiar]').onclick = async () => {
+      const campo = m.querySelector('#m-ag-link'), dito = m.querySelector('#m-ag-copiado');
+      let ok = false;
+      try { await navigator.clipboard.writeText(r.link); ok = true; } catch (e) { try { campo.focus(); campo.select(); ok = document.execCommand('copy'); } catch (e2) {} }
+      dito.textContent = ok ? 'Link copiado.' : 'Não consegui copiar sozinho. Toque no link, selecione tudo e copie.';
+    };
+  });
+}
+function agNovo() {
+  if (!agLigada()) return agConfigurar();
+  const fichas = S.dados.patients.filter(x => ativo(x) && x.nome).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  modal(`<h2>Novo agendamento</h2>
+    <p style="margin-top:0">Você marca a consulta do paciente por aqui. O horário fica reservado no app na mesma hora.</p>
+    ${fichas.length ? `<label class="f"><span>Paciente já cadastrado (opcional)</span><input type="text" id="m-ag-ficha" list="m-ag-fichas" placeholder="Comece a digitar o nome" autocomplete="off" spellcheck="false"><datalist id="m-ag-fichas">${fichas.slice(0, 2000).map(x => `<option value="${esc(x.nome)}"></option>`).join('')}</datalist></label>` : ''}
+    <div class="grid2"><label class="f"><span>Nome completo</span><input type="text" id="m-ag-nome" autocomplete="off" autocapitalize="words" spellcheck="false"></label>
+    <label class="f"><span>Celular com DDD</span><input type="text" id="m-ag-tel" inputmode="tel" autocomplete="off" placeholder="(71) 90000-0000"></label></div>
+    <label class="f"><span>E-mail (opcional)</span><input type="email" id="m-ag-email" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <div class="grid2"><label class="f"><span>Local</span><select id="m-ag-local" disabled><option value="">Carregando…</option></select></label>
+    <label class="f"><span>Dia</span><select id="m-ag-dia" disabled><option value="">Escolha o local</option></select></label></div>
+    <label class="f"><span>Horário</span><select id="m-ag-hora" disabled><option value="">Escolha o dia</option></select></label>
+    <p class="ag-suave" id="m-ag-nota" role="status" style="margin:.1rem 0 .6rem;font-size:.9rem">Você vê também os horários de hoje que os pacientes já não conseguem marcar sozinhos.</p>
+    <fieldset class="ag-modo"><legend>Pagamento</legend>
+      <label><input type="radio" name="m-ag-modo" value="link" checked> <span><b>Enviar link de pagamento</b><small>A vaga fica guardada e o paciente paga pelo app (Pix ou cartão).</small></span></label>
+      <label><input type="radio" name="m-ag-modo" value="confirmada"> <span><b>Já está confirmada</b><small>Sem cobrança pelo app: pagou por fora, cortesia ou pagamento na recepção.</small></span></label>
+    </fieldset>
+    <div class="erro" id="m-erro" role="alert"></div>
+    <div class="acoes"><button class="btn" data-m="nao">Fechar</button><button class="btn pri" data-m="sim" disabled>Marcar consulta</button></div>`, (m, fechar) => {
+    const q = s => m.querySelector(s), er = q('#m-erro'), selLocal = q('#m-ag-local'), selDia = q('#m-ag-dia'), selHora = q('#m-ag-hora'), botao = q('[data-m=sim]'), nota = q('#m-ag-nota');
+    const vivo = () => document.body.contains(m) && S.chave;
+    let locais = [], dias = [], ocupado = false;
+    q('[data-m=nao]').onclick = fechar;
+    const opcoes = (sel, itens, vazio) => { sel.innerHTML = itens.length ? itens.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('') : `<option value="">${esc(vazio)}</option>`; sel.disabled = !itens.length; };
+    const localAtual = () => locais.find(l => l.id === selLocal.value);
+    const pronto = () => { botao.disabled = ocupado || !(selLocal.value && selDia.value && selHora.value); };
+    const acertarModo = () => {
+      const l = localAtual(), link = m.querySelector('[name=m-ag-modo][value=link]'), conf = m.querySelector('[name=m-ag-modo][value=confirmada]');
+      const semApp = !!l && !l.pagamentoNoApp;
+      link.disabled = semApp; if (semApp) conf.checked = true;
+      nota.textContent = semApp ? 'Neste local o pagamento é na recepção: a consulta entra como confirmada.' : 'Você vê também os horários de hoje que os pacientes já não conseguem marcar sozinhos.';
+    };
+    const mostrarHoras = () => { const d = dias.find(x => x.data === selDia.value); opcoes(selHora, d ? d.horas.map(h => [h, h]) : [], 'Sem horário livre'); pronto(); };
+    const carregarDias = async (manterAviso) => {
+      if (manterAviso !== true) er.textContent = ''; dias = []; opcoes(selDia, [], 'Buscando…'); opcoes(selHora, [], 'Escolha o dia'); acertarModo(); pronto();
+      const id = selLocal.value; if (!id) return opcoes(selDia, [], 'Escolha o local');
+      try {
+        const de = agHoje(), j = await agApi(`/admin/horarios?local=${encodeURIComponent(id)}&de=${de}&ate=${somarDias(de, AG_DIAS)}`);
+        if (!vivo() || selLocal.value !== id) return;
+        dias = (Array.isArray(j.dias) ? j.dias : []).filter(d => d && /^\d{4}-\d{2}-\d{2}$/.test(d.data) && Array.isArray(d.horas)).map(d => ({data: d.data, horas: d.horas.filter(h => /^\d{2}:\d{2}$/.test(h)).sort()})).filter(d => d.horas.length).slice(0, 120);
+        opcoes(selDia, dias.map(d => [d.data, `${agDiaSemana(d.data)}, ${fmtData(d.data)}`]), 'Sem horário livre nos próximos dias');
+        mostrarHoras();
+      } catch (e) { if (!vivo()) return; opcoes(selDia, [], 'Não consegui buscar'); er.textContent = e.message; }
+    };
+    selLocal.onchange = () => carregarDias(); selDia.onchange = mostrarHoras; selHora.onchange = pronto;
+    // Ficha já cadastrada: preenche nome, celular e e-mail. Dois pacientes com o mesmo nome: só o nome, para não trocar o telefone de um pelo do outro.
+    const ficha = q('#m-ag-ficha');
+    if (ficha) ficha.addEventListener('change', () => {
+      const alvo = normU('nome', ficha.value), achados = alvo ? fichas.filter(x => normU('nome', x.nome) === alvo) : [];
+      if (!achados.length) return;
+      q('#m-ag-nome').value = achados[0].nome;
+      if (achados.length === 1) { q('#m-ag-tel').value = agFmtTel(achados[0].telefone || ''); q('#m-ag-email').value = String(achados[0].email || '').trim(); }
+      else er.textContent = 'Há mais de uma ficha com este nome. Confira o celular antes de marcar.';
+    });
+    botao.onclick = async () => {
+      if (ocupado) return;
+      er.textContent = '';
+      const nome = q('#m-ag-nome').value.trim().replace(/\s+/g, ' '), tel = soDigU(q('#m-ag-tel').value), email = q('#m-ag-email').value.trim();
+      const modo = (m.querySelector('[name=m-ag-modo]:checked') || {}).value, l = localAtual();
+      if (nome.split(' ').length < 2) { er.textContent = 'Informe o nome completo do paciente.'; return q('#m-ag-nome').focus(); }
+      if (agTelNac(tel).length < 10 || agTelNac(tel).length > 11) { er.textContent = 'Informe o celular com DDD.'; return q('#m-ag-tel').focus(); }
+      if (!l || !selDia.value || !selHora.value) { er.textContent = 'Escolha o local, o dia e o horário.'; return; }
+      ocupado = true; pronto(); botao.textContent = 'Marcando…';
+      try {
+        const j = await agApi('/admin/reservas', {metodo: 'POST', corpo: {local: l.id, data: selDia.value, hora: selHora.value, nome, telefone: agTelNac(tel), ...(email ? {email} : {}), modo}});
+        if (!S.chave) return;
+        const feita = agLimpar({...j, nome, telefone: agTelNac(tel), localNome: l.nome});
+        auditar('Agenda do app: consulta marcada por aqui', modo === 'link' ? 'com link de pagamento' : 'já confirmada, sem cobrança pelo app'); await salvar();
+        fechar(); aviso(modo === 'link' ? 'Vaga guardada. Envie o link ao paciente.' : 'Consulta marcada.');
+        if (feita && feita.link) agModalLink(feita);
+        agBuscar(true);
+      } catch (e) {
+        if (!vivo()) return;
+        er.textContent = e.message; ocupado = false; botao.textContent = 'Marcar consulta'; pronto();
+        if (e.agStatus === 409) carregarDias(true);   // o horário foi ocupado: busca a lista de novo
+      }
+    };
+    (async () => {
+      try {
+        const j = await agApi('/locais');
+        if (!vivo()) return;
+        locais = (Array.isArray(j) ? j : []).filter(l => l && typeof l.id === 'string' && /^[a-z0-9-]{1,30}$/.test(l.id) && typeof l.nome === 'string').map(l => ({id: l.id, nome: l.nome.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 80), pagamentoNoApp: l.pagamentoNoApp === true})).slice(0, 20);
+        opcoes(selLocal, locais.map(l => [l.id, l.nome]), 'Nenhum local no app');
+        if (locais.length) carregarDias();
+      } catch (e) { if (!vivo()) return; opcoes(selLocal, [], 'Não consegui buscar'); er.textContent = e.message; }
+    })();
+  });
+}
+
+/* ---- configurações ---- */
+function cartaoAgendaConfig() {
+  const on = agLigada();
+  return `<div class="card"><h2>Agenda do app</h2><p style="margin-top:0">${on ? `Ligada a <b>${esc(agOnde())}</b>. O código de acesso está guardado neste aparelho, protegido pela sua senha.` : 'Mostra aqui o que os pacientes marcaram no app do consultório. Precisa do código de acesso do app.'}</p>
+    <div class="row"><button class="btn ${on ? '' : 'pri'}" data-act="ag-config">${on ? 'Rever configuração' : 'Configurar'}</button>${on ? '<button class="btn" data-act="ir" data-v="agenda-app">Ver reservas</button>' : ''}</div></div>`;
+}
+function agConfigurar() {
+  const c = agCfg() || {url: '', token: ''};
+  modal(`<h2>Agenda do app</h2>
+    <p style="margin-top:0">O código de acesso fica guardado neste aparelho, protegido pela sua senha, e só é enviado ao app para buscar e alterar as reservas.</p>
+    <label class="f"><span>Endereço do app (em branco: app.drpedrohnfernandes.com.br)</span><input type="text" id="m-ag-url" value="${esc(c.url)}" placeholder="app.seu-consultorio.com.br" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <label class="f"><span>Código de acesso${c.token ? ' (já guardado; preencha só para trocar)' : ''}</span><input type="password" id="m-ag-token" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <div class="erro" id="m-erro"></div>
+    <div class="acoes">${c.token ? '<button class="btn sm link perigo-txt" data-m="esquecer" style="margin-right:auto">Apagar o código deste aparelho</button>' : ''}<button class="btn" data-m="nao">Fechar</button><button class="btn pri" data-m="sim">Salvar</button></div>`, (m, fechar) => {
+    const er = m.querySelector('#m-erro'), esq = m.querySelector('[data-m=esquecer]');
+    m.querySelector('[data-m=nao]').onclick = fechar;
+    if (esq) esq.onclick = async () => {
+      fechar();
+      if (!await confirmar({titulo: 'Apagar o código de acesso?', texto: 'O Principal deixa de mostrar a agenda do app neste aparelho até você digitar o código de novo. Nada muda no app nem nas fichas.', ok: 'Apagar', perigo: true})) return;
+      delete S.dados.settings.agendaApp; S.agApp = null;
+      auditar('Agenda do app: código de acesso apagado deste aparelho'); await salvar(); render(); aviso('Código de acesso apagado deste aparelho.');
+    };
+    const gravar = async () => {
+      const url = agNormUrl(m.querySelector('#m-ag-url').value), token = m.querySelector('#m-ag-token').value.trim() || c.token;
+      if (url === null) return er.textContent = 'Esse endereço não parece válido. Exemplo: app.seu-consultorio.com.br';
+      if (!token) return er.textContent = 'Informe o código de acesso.';
+      if (!/^[\x21-\x7e]+$/.test(token)) return er.textContent = 'O código de acesso não pode ter espaços nem acentos. Confira se copiou inteiro.';
+      S.dados.settings.agendaApp = {url, token, em: agoraISO()}; S.agApp = null; if (S._agBuscando) S._agDeNovo = true;
+      auditar('Agenda do app configurada', url ? url.replace(/^https?:\/\//, '') : 'app.drpedrohnfernandes.com.br'); await salvar();
+      fechar(); render(); aviso('Configuração da agenda salva.');
+    };
+    m.querySelector('[data-m=sim]').onclick = gravar;
+    m.querySelectorAll('input').forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') gravar(); }));
+  });
+}
+
+/* ---- tela ---- */
+function agLinha(r) {
+  const [rot, cls] = agTem(AG_STATUS, r.status) || [r.status || 'Sem situação', 'ag-neutra'];
+  const p = agFichaDe(r), falta = p ? agFaltando(p, r) : [], quem = esc(r.nome || 'paciente sem nome');
+  return `<div class="ag-lin${['cancelada', 'expirada'].includes(r.status) ? ' ag-apagada' : ''}">
+    <div class="ag-hora">${esc(r.hora || '–')}</div>
+    <div class="ag-quem"><b>${esc(r.nome || 'Sem nome')}</b><small>${esc(r.localNome || r.local)}${r.telefone ? ' · ' + esc(agFmtTel(r.telefone)) : ''}</small></div>
+    <div class="ag-tags"><span class="tag ${cls}">${esc(rot)}</span><span class="tag ${r.pago ? 'ok' : 'ag-neutra'}">${r.pago ? 'Pago' : r.peloMedico && r.status === 'confirmada' ? 'Sem cobrança pelo app' : 'Não pago'}</span>${r.peloMedico ? '<span class="tag azul">Marcada por você</span>' : ''}${r.peloMedico && r.status === 'aguardando_pagamento' && r.expiraEm ? `<span class="tag pend">Link vale até ${esc(fmtDataHora(r.expiraEm))}</span>` : ''}${r.bloqueadaEm ? '<span class="tag azul">Bloqueada na Doctoralia</span>' : ''}</div>
+    <div class="ag-acoes">${r.peloMedico && r.link && ['aguardando_pagamento', 'confirmada'].includes(r.status) ? `<button class="btn sm" data-act="ag-link" data-id="${esc(r.id)}" aria-label="Link para enviar a ${quem}">${r.status === 'confirmada' ? 'Link da consulta' : 'Link de pagamento'}</button>` : ''}${p ? `<button class="btn sm" data-act="abrir-paciente" data-id="${esc(p.id)}" aria-label="Abrir ficha de ${esc(p.nome)}">Abrir ficha</button>${falta.length ? `<button class="btn sm" data-act="ag-completar" data-id="${esc(r.id)}" aria-label="Completar ficha de ${esc(p.nome)}">Completar ficha</button>` : ''}` : `<button class="btn sm" data-act="ag-criar" data-id="${esc(r.id)}" aria-label="Criar ficha de ${quem}">Criar ficha</button>`}</div>
+  </div>`;
+}
+function telaAgendaApp() {
+  const cab = `${btnVoltar()}<h1 style="font-size:1.5rem;margin-bottom:.3rem">Agenda do app</h1>`;
+  if (!agLigada()) return `${cab}<div class="card"><p style="margin-top:0">Aqui aparece o que os pacientes marcaram no app do consultório. Para começar, informe o código de acesso do app.</p><button class="btn pri" data-act="ag-config">Configurar</button></div>`;
+  const a = S.agApp || {carregando: true}, hoje = agHoje(), ate = a.ate || somarDias(hoje, AG_DIAS), amanha = somarDias(hoje, 1);
+  const reservas = a.reservas || [], conflitos = a.conflitos || [], devolucoes = a.devolucoes || [], liberar = a.liberar || [];
+  const falta = reservas.filter(r => r.status === 'confirmada' && !r.bloqueadaEm && r.data >= hoje);
+  const dias = [...new Set(reservas.map(r => r.data))];
+  const onde = r => `${fmtData(r.data)}${r.hora ? ' às ' + esc(r.hora) : ''}${r.localNome || r.local ? ' · ' + esc(r.localNome || r.local) : ''}`;
+  const quem = r => `${esc(r.nome || 'Sem nome')}${r.telefone ? ' · ' + esc(agFmtTel(r.telefone)) : ''}`;
+  const era = r => r.remarcadaDe ? `${fmtData(r.remarcadaDe.slice(0, 10))} às ${esc(r.remarcadaDe.slice(11))}` : '';
+  const horario = x => `${fmtData(x.slice(0, 10))} às ${esc(x.slice(11))}`;
+  const porque = r => r.status === 'cancelada' ? (r.canceladaPeloMedico ? 'Consulta cancelada pelo consultório' : 'Consulta cancelada pelo paciente') : `Consulta remarcada para ${fmtData(r.data)}${r.hora ? ' às ' + esc(r.hora) : ''}`;
+  return `${cab}
+  <p class="ag-suave" style="margin-top:0">Reservas feitas pelos pacientes no app e as que você marcar por aqui, de hoje até ${fmtData(ate)}. A lista é buscada na hora e não fica guardada neste aparelho.</p>
+  <div class="row" style="margin-bottom:1rem"><button class="btn pri" data-act="ag-novo">Novo agendamento</button><button class="btn" data-act="ag-buscar" ${a.carregando ? 'disabled' : ''}>Atualizar</button><button class="btn sm link" data-act="ag-config">Configurações</button><span class="grow"></span><small role="status" class="ag-suave">${a.carregando ? 'Buscando as reservas…' : a.em ? 'Atualizado às ' + agHoraMin(a.em) : ''}</small></div>
+  ${a.erro ? `<div class="banner alerta" role="alert"><span class="grow">${esc(a.erro)}</span>${a.erro === AG_ERRO_401 ? '<button class="btn sm" data-act="ag-config">Abrir configurações</button>' : '<button class="btn sm" data-act="ag-buscar">Tentar de novo</button>'}</div>` : ''}
+  ${devolucoes.length ? `<div class="card ag-atencao ag-devolucao"><h2>Devolução pendente <span class="tag ag-ruim">${devolucoes.length}</span></h2>
+    <p style="margin-top:0">Consultas pagas pelo app que foram canceladas. Quando o paciente cancela, volta o valor inteiro se pagou no cartão e o valor menos a taxa do Pix se pagou por Pix; quando o cancelamento é seu, volta o valor inteiro. <b>Faça o estorno na página do Asaas antes de marcar.</b> O app não devolve o dinheiro sozinho.</p>
+    ${devolucoes.map(r => `<div class="ag-lin"><div class="ag-quem"><b>${quem(r)}</b><small class="ag-conta">${agContaDaDevolucao(r)}</small><small>Consulta de ${onde(r)}</small>${r.canceladaEm ? `<small>Cancelada ${r.canceladaPeloMedico ? 'pelo consultório ' : ''}em ${esc(fmtDataHora(r.canceladaEm))}</small>` : ''}</div><div class="ag-acoes"><button class="btn pri sm" data-act="ag-devolvida" data-id="${esc(r.id)}" aria-label="Marcar como devolvido: ${esc(r.nome || 'paciente sem nome')}, consulta de ${fmtData(r.data)}">Marcar como devolvido</button></div></div>`).join('')}</div>` : ''}
+  ${falta.length ? `<div class="card ag-falta"><h2>Falta bloquear na Doctoralia <span class="tag pend">${falta.length}</span></h2>
+    <p style="margin-top:0">Estes horários foram reservados pelo app. Bloqueie cada um à mão na Doctoralia, para ninguém marcar o mesmo horário por lá, e depois avise aqui.</p>
+    ${falta.map(r => `<div class="ag-lin"><div class="ag-quem"><b>${onde(r)}</b><small>${quem(r)}</small>${era(r) ? `<small><span class="tag pend">Remarcada</span> Era ${era(r)}. Bloqueie o novo horário; se o antigo estava bloqueado, ele aparece em “Falta liberar na Doctoralia”.</small>` : ''}</div><div class="ag-acoes"><button class="btn pri sm" data-act="ag-bloqueada" data-id="${esc(r.id)}" aria-label="Marquei na Doctoralia: ${onde(r)}">Marquei na Doctoralia</button></div></div>`).join('')}</div>` : ''}
+  ${liberar.length ? `<div class="card ag-falta ag-liberar"><h2>Falta liberar na Doctoralia <span class="tag pend">${liberar.length}</span></h2>
+    <p style="margin-top:0">Estes horários estavam bloqueados na Doctoralia por consultas do app que foram canceladas ou remarcadas. Libere cada um à mão por lá, para o horário voltar a aparecer, e depois avise aqui.</p>
+    ${liberar.map(r => `<div class="ag-lin"><div class="ag-quem"><b>${r.liberar.map(horario).join(' e ')}${r.localNome || r.local ? ' · ' + esc(r.localNome || r.local) : ''}</b><small>${porque(r)}</small><small>${quem(r)}</small></div><div class="ag-acoes"><button class="btn pri sm" data-act="ag-liberada" data-id="${esc(r.id)}" aria-label="Marcar como liberado: ${r.liberar.map(horario).join(' e ')}">Marcar como liberado</button></div></div>`).join('')}</div>` : ''}
+  ${conflitos.length ? `<div class="card ag-atencao"><h2>Atenção <span class="tag ag-ruim">${conflitos.length}</span></h2>
+    ${conflitos.map(c => `<div class="ag-lin"><div class="ag-quem"><b>${esc(agTem(AG_MOTIVOS, c.motivo) || 'Esta reserva precisa ser conferida.')}</b><small>${onde(c)}</small><small>${quem(c)}</small></div><div class="ag-acoes">${['cancelada', 'expirada'].includes(c.status) ? `<span class="tag ag-neutra">${esc(AG_STATUS[c.status][0])}</span>` : `<button class="btn sm perigo" data-act="ag-cancelar" data-id="${esc(c.id)}" aria-label="Cancelar reserva de ${esc(c.nome || 'paciente sem nome')}">Cancelar reserva</button>`}</div></div>`).join('')}</div>` : ''}
+  ${a.em && a.semLeitura ? '<p class="ag-suave" style="font-size:.88rem;margin:-.3rem 0 1rem">A leitura automática da Doctoralia ainda não está ligada.</p>' : ''}
+  ${dias.map(d => `<div class="card ag-dia"><h3>${esc(agDiaSemana(d))}, ${fmtData(d)}${d === hoje ? ' <span class="tag azul">Hoje</span>' : d === amanha ? ' <span class="tag azul">Amanhã</span>' : ''}</h3>${reservas.filter(r => r.data === d).map(agLinha).join('')}</div>`).join('')}
+  ${!a.em && a.carregando ? '<div class="card vazio">Buscando as reservas…</div>' : ''}
+  ${a.em && !reservas.length ? `<div class="card vazio">Nenhuma reserva no app de hoje até ${fmtData(ate)}.</div>` : ''}`;
+}
+const ACOES_AG = {
+  'ag-config': () => agConfigurar(),
+  'ag-buscar': () => agBuscar(false),
+  'ag-novo': () => agNovo(),
+  'ag-link': d => { const r = agReserva(d.id); if (r && r.link) agModalLink(r); },
+  'ag-bloqueada': (d, el) => agMarcarBloqueada(d.id, el),
+  'ag-cancelar': d => agCancelar(d.id),
+  'ag-devolvida': d => agMarcarDevolvida(d.id),
+  'ag-liberada': (d, el) => agMarcarLiberada(d.id, el),
+  'ag-criar': d => agCriarFicha(d.id),
+  'ag-completar': d => agCompletarFicha(d.id)
+};
+/* ============================================================
+   AGENDA DO APP — FIM DO BLOCO
+   ============================================================ */
 
 /* ---------- monitoramento do lítio ---------- */
 const usaLitio = p => (p.medicacoes || []).some(m => !m.fim && /l[ií]tio|carbolit|lithium/i.test(m.nome || ''));
@@ -5047,6 +5509,7 @@ const ACOES = {
 Object.assign(ACOES, ACOES_GV);
 Object.assign(ACOES, ACOES_UNIR);
 Object.assign(ACOES, ACOES_PRE);
+Object.assign(ACOES, ACOES_AG);
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el || !S.chave) return;
   const f = ACOES[el.dataset.act]; if (!f) return;
