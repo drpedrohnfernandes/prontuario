@@ -532,7 +532,7 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
    Dados guardados só neste aparelho, criptografados (AES-256-GCM)
    com chave derivada da senha (PBKDF2-SHA256, 310 mil iterações).
    ============================================================ */
-const APP_VERSAO = '1.27.0';
+const APP_VERSAO = '1.28.0';
 const GOOGLE_CLIENT_ID_PADRAO = '49683390904-f22stdkgad331f0cmudrsj7k5lljum6d.apps.googleusercontent.com';
 const ITERACOES = 310000;
 const NOME_PASTA_DRIVE = 'Prontuário – Backups';
@@ -3829,7 +3829,21 @@ function agLimpar(o) {
     peloMedico: o.origem === 'medico', link: linkOk ? link : '', expiraEm: iso(o.expiraEm),
     // "Rever em" (fidelização, 19/12/2026): em quantas semanas rever o paciente e a data que isso dá
     reverSemanas: Number.isInteger(o.reverSemanas) && o.reverSemanas >= 1 && o.reverSemanas <= 52 ? o.reverSemanas : null,
-    reverEm: /^\d{4}-\d{2}-\d{2}$/.test(t(o.reverEm, 10)) ? t(o.reverEm, 10) : ''};
+    reverEm: /^\d{4}-\d{2}-\d{2}$/.test(t(o.reverEm, 10)) ? t(o.reverEm, 10) : '',
+    // Apice (19/12/2026): data de nascimento informada no agendamento, para a mensagem à CRC
+    nascimento: /^\d{4}-\d{2}-\d{2}$/.test(t(o.nascimento, 10)) ? t(o.nascimento, 10) : '',
+    // Aviso à CRC que o app acompanha (depois da migração do app): o que falta avisar e quando/por quem foi avisado.
+    // undefined = o app ainda não acompanha (vale a marca guardada neste aparelho).
+    crcPendente: !('crcPendente' in o) ? undefined : agLimparPendenciaCrc(o.crcPendente),
+    crcAvisadaEm: iso(o.crcAvisadaEm), crcAvisadaPor: o.crcAvisadaPor === 'robo' || o.crcAvisadaPor === 'medico' ? o.crcAvisadaPor : ''};
+}
+function agLimparPendenciaCrc(p) {
+  if (!p || typeof p !== 'object' || !agTem(AG_TITULO_CRC, p.tipo)) return null;
+  const ok = (d, h) => /^\d{4}-\d{2}-\d{2}$/.test(d) && /^\d{2}:\d{2}$/.test(h);
+  if (!ok(p.data, p.hora)) return null;
+  const x = {tipo: p.tipo, data: p.data, hora: p.hora};
+  if (p.tipo === 'remarcacao') { if (!ok(p.dataAntiga, p.horaAntiga)) return null; x.dataAntiga = p.dataAntiga; x.horaAntiga = p.horaAntiga; }
+  return x;
 }
 const agOrdem = (a, b) => (a.data + a.hora).localeCompare(b.data + b.hora);
 function agRedesenhar() { if (S.chave && S.view.nome === 'agenda-app' && $('#main')) $('#main').innerHTML = telaPrincipal(); }
@@ -3995,6 +4009,70 @@ async function agMarcarLiberada(id, el) {
   agBuscar(true);
 }
 
+/* ---- CRC da Apice (1.28.0, 19/12/2026) ---- */
+// A recepção da Apice fica sabendo dos particulares pela CRC, no WhatsApp: "agendamento Particular extra" + nome
+// completo, data, horário e data de nascimento. O robô do WhatsApp avisa sozinho (quando o aviso automático está
+// ligado) e o app diz aqui o que já foi avisado e o que falta. O botão "Avisar CRC" é o plano B: abre o WhatsApp com a
+// mensagem pronta (você confere e aperta enviar) e anota no app, para o robô não repetir.
+// App ainda sem esse acompanhamento: vale a marca guardada no cofre (S.dados.agCrc), por reserva, tipo e horário.
+const AG_CRC_PADRAO = '557131801790';   // CRC Clínica Ápice
+const AG_LOCAIS_CRC = ['apice'];
+const AG_DIAS_CRC = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+const AG_TITULO_CRC = {agendamento: 'agendamento Particular extra', cancelamento: 'cancelamento Particular extra', remarcacao: 'remarcação Particular extra'};
+const AG_ROTULO_CRC = {agendamento: 'agendamento', cancelamento: 'cancelamento', remarcacao: 'remarcação'};
+// Número da CRC: só dígitos, com 55. Sem número, o WhatsApp abre para escolher o contato.
+function agNormCrc(v) { let d = soDigU(v); if (!d) return ''; if (d.length === 10 || d.length === 11) d = '55' + d; return /^55\d{10,11}$/.test(d) ? d : null; }
+const agCrcNumero = () => { const c = agCfg(); return c && typeof c.crc === 'string' ? agNormCrc(c.crc) || '' : AG_CRC_PADRAO; };
+const agCrcDoApp = r => r && r.crcPendente !== undefined;   // o app acompanha os avisos desta reserva
+function agTipoCrc(r) {
+  if (!r || !AG_LOCAIS_CRC.includes(r.local)) return '';
+  if (agCrcDoApp(r)) return r.crcPendente ? r.crcPendente.tipo : '';
+  if (r.status === 'cancelada') return 'cancelamento';
+  if (r.status !== 'confirmada') return '';
+  return r.remarcadaDe ? 'remarcacao' : 'agendamento';
+}
+const agDataCrc = d => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)} (${AG_DIAS_CRC[new Date(d + 'T12:00:00Z').getUTCDay()]})`;
+function agTextoCrc(r) {
+  const tipo = agTipoCrc(r); if (!tipo) return '';
+  const linhas = [AG_TITULO_CRC[tipo], 'Nome: ' + (r.nome || 'não informado')], p = agCrcDoApp(r) ? r.crcPendente : null;
+  if (p && tipo === 'remarcacao') linhas.push('Data anterior: ' + agDataCrc(p.dataAntiga), 'Horário anterior: ' + p.horaAntiga, 'Nova data: ' + agDataCrc(p.data), 'Novo horário: ' + p.hora);
+  else if (p) linhas.push('Data: ' + agDataCrc(p.data), 'Horário: ' + p.hora);
+  else if (tipo === 'remarcacao') linhas.push('Data anterior: ' + agDataCrc(r.remarcadaDe.slice(0, 10)), 'Horário anterior: ' + r.remarcadaDe.slice(11), 'Nova data: ' + agDataCrc(r.data), 'Novo horário: ' + r.hora);
+  else linhas.push('Data: ' + agDataCrc(r.data), 'Horário: ' + r.hora);
+  linhas.push('Data de nascimento: ' + (r.nascimento ? `${r.nascimento.slice(8, 10)}/${r.nascimento.slice(5, 7)}/${r.nascimento.slice(0, 4)}` : 'não informada'));
+  linhas.push('Médico: Dr. Pedro Henrique Neves Fernandes');
+  return linhas.join('\n');
+}
+const agLinkCrc = r => `https://wa.me/${agCrcNumero()}?text=${encodeURIComponent(agTextoCrc(r))}`;
+const agChaveCrc = r => `${r.id}:${agTipoCrc(r)}:${r.data} ${r.hora}`;
+const agCrcAvisada = r => agCrcDoApp(r) ? !r.crcPendente : !!(S.dados.agCrc && agTem(S.dados.agCrc, agChaveCrc(r)));
+const agDataDoAvisoCrc = r => agCrcDoApp(r) && r.crcPendente ? r.crcPendente.data : r.data;
+const agQuandoCurto = v => { try { return new Date(v).toLocaleString('pt-BR', {timeZone: 'America/Bahia', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}).replace(',', ''); } catch (e) { return ''; } };
+// Etiqueta da linha: o que falta, ou quando e por quem a CRC foi avisada
+function agEtiquetaCrc(r) {
+  if (!AG_LOCAIS_CRC.includes(r.local)) return '';
+  if (agTipoCrc(r) && !agCrcAvisada(r)) return '<span class="tag pend">Falta avisar a CRC</span>';
+  if (agCrcDoApp(r) && r.crcAvisadaEm) return `<span class="tag ok">CRC avisada ${r.crcAvisadaPor === 'robo' ? 'pelo robô' : 'por você'} em ${esc(agQuandoCurto(r.crcAvisadaEm))}</span>`;
+  return !agCrcDoApp(r) && agTipoCrc(r) ? '<span class="tag ok">CRC avisada</span>' : '';
+}
+async function agAvisarCrc(id) {
+  const r = agReserva(id); if (!r || !agTipoCrc(r)) return;
+  const tipo = agTipoCrc(r);
+  window.open(agLinkCrc(r), '_blank', 'noopener,noreferrer');
+  // Anota no app (o robô não repete). App antigo ou sem a migração: fica só a marca deste aparelho.
+  if (agCrcDoApp(r)) {
+    try { await agApi('/admin/reservas/' + encodeURIComponent(id) + '/crc-avisada', {metodo: 'POST', corpo: {tipo}}); }
+    catch (e) { if (!S.chave) return; aviso('Abri o WhatsApp, mas não consegui anotar no app: ' + e.message, 6000); }
+  }
+  // Guarda a marca e esquece as com mais de 180 dias (as chaves são o código da reserva, já conferido em agLimpar)
+  const marcas = {}, limite = Date.now() - 180 * 86400000;
+  for (const [k, v] of Object.entries(S.dados.agCrc || {})) if (Date.parse(v) > limite) marcas[k] = v;
+  marcas[agChaveCrc(r)] = agoraISO();
+  S.dados.agCrc = marcas;
+  auditar('Agenda do app: CRC da Apice avisada pelo WhatsApp', AG_ROTULO_CRC[tipo]); await salvar();
+  if (agCrcDoApp(r)) agBuscar(true); else agRedesenhar();
+}
+
 /* ---- o médico marca a consulta do paciente ---- */
 // Mensagem pronta para o WhatsApp, na voz do Dr. Pedro. Sem valor em reais: o link já mostra.
 function agMensagem(r) {
@@ -4123,6 +4201,8 @@ function agConfigurar() {
     <p style="margin-top:0">O código de acesso fica guardado neste aparelho, protegido pela sua senha, e só é enviado ao app para buscar e alterar as reservas.</p>
     <label class="f"><span>Endereço do app (em branco: app.drpedrohnfernandes.com.br)</span><input type="text" id="m-ag-url" value="${esc(c.url)}" placeholder="app.seu-consultorio.com.br" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
     <label class="f"><span>Código de acesso${c.token ? ' (já guardado; preencha só para trocar)' : ''}</span><input type="password" id="m-ag-token" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <label class="f"><span>WhatsApp da CRC da Apice (opcional)</span><input type="text" id="m-ag-crc" inputmode="tel" value="${esc(typeof c.crc === 'string' ? (c.crc ? agFmtTel(c.crc) : '') : agFmtTel(AG_CRC_PADRAO))}" placeholder="(71) 3180-1790" autocomplete="off" spellcheck="false"></label>
+    <p class="ag-suave" style="margin:-.3rem 0 .6rem;font-size:.88rem">Já vem com o número da CRC Clínica Ápice. Usado no botão “Avisar CRC” (plano B do aviso automático do robô). Em branco, o WhatsApp abre para você escolher o contato.</p>
     <div class="erro" id="m-erro"></div>
     <div class="acoes">${c.token ? '<button class="btn sm link perigo-txt" data-m="esquecer" style="margin-right:auto">Apagar o código deste aparelho</button>' : ''}<button class="btn" data-m="nao">Fechar</button><button class="btn pri" data-m="sim">Salvar</button></div>`, (m, fechar) => {
     const er = m.querySelector('#m-erro'), esq = m.querySelector('[data-m=esquecer]');
@@ -4135,10 +4215,12 @@ function agConfigurar() {
     };
     const gravar = async () => {
       const url = agNormUrl(m.querySelector('#m-ag-url').value), token = m.querySelector('#m-ag-token').value.trim() || c.token;
+      const crc = agNormCrc(m.querySelector('#m-ag-crc').value);
       if (url === null) return er.textContent = 'Esse endereço não parece válido. Exemplo: app.seu-consultorio.com.br';
+      if (crc === null) return er.textContent = 'Confira o WhatsApp da CRC: DDD e número. Exemplo: (71) 90000-0000.';
       if (!token) return er.textContent = 'Informe o código de acesso.';
       if (!/^[\x21-\x7e]+$/.test(token)) return er.textContent = 'O código de acesso não pode ter espaços nem acentos. Confira se copiou inteiro.';
-      S.dados.settings.agendaApp = {url, token, em: agoraISO()}; S.agApp = null; if (S._agBuscando) S._agDeNovo = true;
+      S.dados.settings.agendaApp = {url, token, em: agoraISO(), crc}; S.agApp = null; if (S._agBuscando) S._agDeNovo = true;
       auditar('Agenda do app configurada', url ? url.replace(/^https?:\/\//, '') : 'app.drpedrohnfernandes.com.br'); await salvar();
       fechar(); render(); aviso('Configuração da agenda salva.');
     };
@@ -4154,8 +4236,8 @@ function agLinha(r) {
   return `<div class="ag-lin${['cancelada', 'expirada'].includes(r.status) ? ' ag-apagada' : ''}">
     <div class="ag-hora">${esc(r.hora || '–')}</div>
     <div class="ag-quem"><b>${esc(r.nome || 'Sem nome')}</b><small>${esc(r.localNome || r.local)}${r.telefone ? ' · ' + esc(agFmtTel(r.telefone)) : ''}</small></div>
-    <div class="ag-tags"><span class="tag ${cls}">${esc(rot)}</span><span class="tag ${r.pago ? 'ok' : 'ag-neutra'}">${r.pago ? 'Pago' : r.peloMedico && r.status === 'confirmada' ? 'Sem cobrança pelo app' : 'Não pago'}</span>${r.peloMedico ? '<span class="tag azul">Marcada por você</span>' : ''}${r.peloMedico && r.status === 'aguardando_pagamento' && r.expiraEm ? `<span class="tag pend">Link vale até ${esc(fmtDataHora(r.expiraEm))}</span>` : ''}${r.bloqueadaEm ? '<span class="tag azul">Bloqueada na Doctoralia</span>' : ''}${r.status === 'confirmada' && r.reverEm ? `<span class="tag ok">Rever por volta de ${fmtData(r.reverEm)}</span>` : ''}</div>
-    <div class="ag-acoes">${r.status === 'confirmada' ? `<button class="btn sm" data-act="ag-rever" data-id="${esc(r.id)}" aria-label="Quando rever ${quem}">${r.reverEm ? 'Mudar o rever' : 'Rever em…'}</button>` : ''}${r.peloMedico && r.link && ['aguardando_pagamento', 'confirmada'].includes(r.status) ? `<button class="btn sm" data-act="ag-link" data-id="${esc(r.id)}" aria-label="Link para enviar a ${quem}">${r.status === 'confirmada' ? 'Link da consulta' : 'Link de pagamento'}</button>` : ''}${p ? `<button class="btn sm" data-act="abrir-paciente" data-id="${esc(p.id)}" aria-label="Abrir ficha de ${esc(p.nome)}">Abrir ficha</button>${falta.length ? `<button class="btn sm" data-act="ag-completar" data-id="${esc(r.id)}" aria-label="Completar ficha de ${esc(p.nome)}">Completar ficha</button>` : ''}` : `<button class="btn sm" data-act="ag-criar" data-id="${esc(r.id)}" aria-label="Criar ficha de ${quem}">Criar ficha</button>`}</div>
+    <div class="ag-tags"><span class="tag ${cls}">${esc(rot)}</span><span class="tag ${r.pago ? 'ok' : 'ag-neutra'}">${r.pago ? 'Pago' : r.peloMedico && r.status === 'confirmada' ? 'Sem cobrança pelo app' : AG_LOCAIS_CRC.includes(r.local) && r.status === 'confirmada' ? 'Paga na recepção' : 'Não pago'}</span>${r.peloMedico ? '<span class="tag azul">Marcada por você</span>' : ''}${r.peloMedico && r.status === 'aguardando_pagamento' && r.expiraEm ? `<span class="tag pend">Link vale até ${esc(fmtDataHora(r.expiraEm))}</span>` : ''}${r.bloqueadaEm ? '<span class="tag azul">Bloqueada na Doctoralia</span>' : ''}${r.status === 'confirmada' && r.reverEm ? `<span class="tag ok">Rever por volta de ${fmtData(r.reverEm)}</span>` : ''}${agEtiquetaCrc(r)}</div>
+    <div class="ag-acoes">${agTipoCrc(r) && (!agCrcDoApp(r) || !agCrcAvisada(r)) ? `<button class="btn sm${agCrcAvisada(r) ? '' : ' pri'}" data-act="ag-crc" data-id="${esc(r.id)}" aria-label="Avisar a CRC da Apice pelo WhatsApp (${AG_ROTULO_CRC[agTipoCrc(r)]}): ${quem}">Avisar CRC</button>` : ''}${r.status === 'confirmada' ? `<button class="btn sm" data-act="ag-rever" data-id="${esc(r.id)}" aria-label="Quando rever ${quem}">${r.reverEm ? 'Mudar o rever' : 'Rever em…'}</button>` : ''}${r.peloMedico && r.link && ['aguardando_pagamento', 'confirmada'].includes(r.status) ? `<button class="btn sm" data-act="ag-link" data-id="${esc(r.id)}" aria-label="Link para enviar a ${quem}">${r.status === 'confirmada' ? 'Link da consulta' : 'Link de pagamento'}</button>` : ''}${p ? `<button class="btn sm" data-act="abrir-paciente" data-id="${esc(p.id)}" aria-label="Abrir ficha de ${esc(p.nome)}">Abrir ficha</button>${falta.length ? `<button class="btn sm" data-act="ag-completar" data-id="${esc(r.id)}" aria-label="Completar ficha de ${esc(p.nome)}">Completar ficha</button>` : ''}` : `<button class="btn sm" data-act="ag-criar" data-id="${esc(r.id)}" aria-label="Criar ficha de ${quem}">Criar ficha</button>`}</div>
   </div>`;
 }
 function telaAgendaApp() {
@@ -4164,6 +4246,8 @@ function telaAgendaApp() {
   const a = S.agApp || {carregando: true}, hoje = agHoje(), ate = a.ate || somarDias(hoje, AG_DIAS), amanha = somarDias(hoje, 1);
   const reservas = a.reservas || [], conflitos = a.conflitos || [], devolucoes = a.devolucoes || [], liberar = a.liberar || [];
   const falta = reservas.filter(r => r.status === 'confirmada' && !r.bloqueadaEm && r.data >= hoje);
+  // Apice: marcações, remarcações e cancelamentos que ainda não foram avisados à CRC (inclui os cancelados, que saem da lista)
+  const faltaCrc = reservas.filter(r => agTipoCrc(r) && !agCrcAvisada(r) && agDataDoAvisoCrc(r) >= hoje);
   // Canceladas e expiradas saem da lista (como os registros anulados); um link discreto no fim mostra de novo
   const saiu = r => ['cancelada', 'expirada'].includes(r.status), nSaiu = reservas.filter(saiu).length;
   const visiveis = S.agMostrarCanceladas ? reservas : reservas.filter(r => !saiu(r));
@@ -4183,6 +4267,9 @@ function telaAgendaApp() {
   ${falta.length ? `<div class="card ag-falta"><h2>Falta bloquear na Doctoralia <span class="tag pend">${falta.length}</span></h2>
     <p style="margin-top:0">Estes horários foram reservados pelo app e ainda não estão bloqueados na Doctoralia. A tarefa automática bloqueia de hora em hora (das 5h43 às 22h43, com o computador ligado e a Doctoralia aberta). Se você bloquear à mão antes, avise aqui.</p>
     ${falta.map(r => `<div class="ag-lin"><div class="ag-quem"><b>${onde(r)}</b><small>${quem(r)}</small>${era(r) ? `<small><span class="tag pend">Remarcada</span> Era ${era(r)}. Bloqueie o novo horário; se o antigo estava bloqueado, ele aparece em “Falta liberar na Doctoralia”.</small>` : ''}</div><div class="ag-acoes"><button class="btn pri sm" data-act="ag-bloqueada" data-id="${esc(r.id)}" aria-label="Marquei na Doctoralia: ${onde(r)}">Marquei na Doctoralia</button></div></div>`).join('')}</div>` : ''}
+  ${faltaCrc.length ? `<div class="card ag-falta ag-crc"><h2>Falta avisar a CRC da Apice <span class="tag pend">${faltaCrc.length}</span></h2>
+    <p style="margin-top:0">A recepção da Apice fica sabendo pela CRC, no WhatsApp. Com o aviso automático ligado, o robô do WhatsApp manda sozinho e estes itens somem da lista. Plano B: “Avisar CRC” abre o WhatsApp com a mensagem pronta (nome, data, horário e data de nascimento); confira, aperte enviar, e o app anota para o robô não repetir.</p>
+    ${faltaCrc.map(r => `<div class="ag-lin"><div class="ag-quem"><b>${agCrcDoApp(r) && r.crcPendente ? `${fmtData(r.crcPendente.data)} às ${esc(r.crcPendente.hora)} · ${esc(r.localNome || r.local)}` : onde(r)}</b><small><span class="tag pend">${esc(AG_ROTULO_CRC[agTipoCrc(r)])}</span> ${quem(r)}</small>${r.nascimento ? '' : '<small>Sem data de nascimento no app: a mensagem sai com “não informada”.</small>'}</div><div class="ag-acoes"><button class="btn pri sm" data-act="ag-crc" data-id="${esc(r.id)}" aria-label="Avisar a CRC da Apice pelo WhatsApp (${esc(AG_ROTULO_CRC[agTipoCrc(r)])}): ${esc(r.nome || 'paciente sem nome')}">Avisar CRC</button></div></div>`).join('')}</div>` : ''}
   ${liberar.length ? `<div class="card ag-falta ag-liberar"><h2>Falta liberar na Doctoralia <span class="tag pend">${liberar.length}</span></h2>
     <p style="margin-top:0">Estes horários estavam bloqueados na Doctoralia por consultas do app que foram canceladas ou remarcadas. A tarefa automática libera de hora em hora; se você liberar à mão antes, avise aqui.</p>
     ${liberar.map(r => `<div class="ag-lin"><div class="ag-quem"><b>${r.liberar.map(horario).join(' e ')}${r.localNome || r.local ? ' · ' + esc(r.localNome || r.local) : ''}</b><small>${porque(r)}</small><small>${quem(r)}</small></div><div class="ag-acoes"><button class="btn pri sm" data-act="ag-liberada" data-id="${esc(r.id)}" aria-label="Marcar como liberado: ${r.liberar.map(horario).join(' e ')}">Marcar como liberado</button></div></div>`).join('')}</div>` : ''}
@@ -4206,6 +4293,7 @@ const ACOES_AG = {
   'ag-criar': d => agCriarFicha(d.id),
   'ag-completar': d => agCompletarFicha(d.id),
   'ag-rever': d => agRever(d.id),
+  'ag-crc': d => agAvisarCrc(d.id),
   'ag-ver-canceladas': () => { S.agMostrarCanceladas = !S.agMostrarCanceladas; agRedesenhar(); }
 };
 /* ============================================================
