@@ -129,12 +129,40 @@ function passos() {
 }
 const TITULOS = {dados: 'Seus dados', motivo: 'O que te traz à consulta', tratamentos: 'Tratamentos e saúde', rotina: 'Sua rotina', familia: 'Família e dia a dia', phq9: NOMES_ESC.phq9, gad7: NOMES_ESC.gad7, asrs: NOMES_ESC.asrs, audit: NOMES_ESC.audit, pgsi: NOMES_ESC.pgsi, revisao: 'Revisar e enviar'};
 
+/* ---------- datas e máscaras (o que é enviado continua igual: data aaaa-mm-dd, telefone e CPF em texto) ---------- */
+const hojeLocal = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const digitos = s => String(s || '').replace(/\D/g, '');
+const fmtBR = iso => /^\d{4}-\d{2}-\d{2}$/.test(iso || '') ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : (iso || '');
+// dd/mm/aaaa com as barras automáticas; quem digita "1/3/1990" ganha 01/03/1990
+const mascData = v => { let t = String(v || ''); if (t.includes('/')) { const ps = t.split('/'); t = ps.map((x, i) => i < ps.length - 1 && /^\d$/.test(x) ? '0' + x : x).join(''); }
+  const d = digitos(t).slice(0, 8); return [d.slice(0, 2), d.slice(2, 4), d.slice(4)].filter(Boolean).join('/'); };
+const mascCPF = v => { const d = digitos(v).slice(0, 11); return [d.slice(0, 3), d.slice(3, 6), d.slice(6, 9)].filter(Boolean).join('.') + (d.length > 9 ? '-' + d.slice(9) : ''); };
+const mascTel = v => { const t = String(v || ''); if (/[a-z\/,;]/i.test(t)) return t; let d = digitos(t); if (d.length >= 12 && d.startsWith('55')) d = d.slice(2); if (d.length > 11 || !d) return t;
+  if (d.length <= 2) return '(' + d; const r = d.slice(2); return `(${d.slice(0, 2)}) ` + (r.length <= 4 ? r : d.length === 11 ? r.slice(0, 5) + '-' + r.slice(5) : r.slice(0, 4) + '-' + r.slice(4)); };
+// Data de nascimento digitada → aaaa-mm-dd (aceita dd/mm/aa: até o ano atual vira 20aa, senão 19aa); se não der, devolve o texto como está
+function nascISO(v) {
+  const x = mascData(v).split('/'); if (x.length !== 3) return String(v || '');
+  let [d, m, a] = x; if (a.length === 2) a = (Number(a) <= new Date().getFullYear() % 100 ? '20' : '19') + a;
+  if (a.length !== 4 || d.length !== 2 || m.length !== 2) return String(v || '');
+  const r = `${a}-${m}-${d}`, dt = new Date(r + 'T12:00:00');
+  return !isNaN(dt) && dt.getDate() === Number(d) && dt.getMonth() + 1 === Number(m) ? r : String(v || '');
+}
+const MASC = {data: mascData, cpf: mascCPF, tel: mascTel};
+function aplicarMascara(el, fn, ev) {
+  if (ev && ev.inputType && ev.inputType.startsWith('delete')) return;   // apagar não "devolve" a barra/traço
+  const v = el.value, pos = el.selectionStart == null ? v.length : el.selectionStart, n = digitos(v.slice(0, pos)).length, novo = fn(v);
+  if (novo === v) return;
+  el.value = novo;
+  if (pos < v.length) { let i = 0, k = 0; while (i < novo.length && k < n) { if (/\d/.test(novo[i])) k++; i++; } try { el.setSelectionRange(i, i); } catch (e) {} }
+}
+
 /* ---------- peças de formulário ---------- */
 const val = (g, k) => (R[g][k] ?? '');
 const cls = id => faltas.includes(id) ? ' falta' : '';
 function texto(g, k, rot, o = {}) {
-  const id = g + '.' + k, comum = `id="${id}" data-g="${g}" data-k="${k}"${o.auto ? ` autocomplete="${o.auto}"` : ' autocomplete="off"'}${o.modo ? ` inputmode="${o.modo}"` : ''}${o.max ? ` maxlength="${o.max}"` : ''}${o.ex ? ` placeholder="${esc(o.ex)}"` : ''}`;
-  const corpo = o.longo ? `<textarea ${comum} rows="${o.linhas || 3}">${esc(val(g, k))}</textarea>` : `<input type="${o.tipo || 'text'}" ${comum} value="${esc(val(g, k))}"${o.tipo === 'date' ? ` min="1900-01-01" max="${new Date().toISOString().slice(0, 10)}"` : ''}>`;
+  const id = g + '.' + k, comum = `id="${id}" data-g="${g}" data-k="${k}"${o.auto ? ` autocomplete="${o.auto}"` : ' autocomplete="off"'}${o.modo ? ` inputmode="${o.modo}"` : ''}${o.max ? ` maxlength="${o.max}"` : ''}${o.ex ? ` placeholder="${esc(o.ex)}"` : ''}${o.masc ? ` data-masc="${o.masc}"` : ''}`;
+  const mostra = o.masc === 'data' ? fmtBR(val(g, k)) : val(g, k);
+  const corpo = o.longo ? `<textarea ${comum} rows="${o.linhas || 3}">${esc(val(g, k))}</textarea>` : `<input type="${o.tipo || 'text'}" ${comum} value="${esc(mostra)}"${o.longo ? '' : ' enterkeyhint="next"'}>`;
   return `<label class="f${cls(id)}" data-campo="${id}"><span>${esc(rot)}${o.obrig ? '' : ' <span class="opc">(opcional)</span>'}${o.dica ? `<span class="dica">${esc(o.dica)}</span>` : ''}</span>${corpo}</label>`;
 }
 function escolha(g, k, rot, ops, o = {}) {
@@ -160,10 +188,10 @@ function telaInicio() {
 }
 function telaDados() {
   return texto('ident', 'nome', 'Nome completo', {obrig: 1, auto: 'name', max: 120})
-    + texto('ident', 'nascimento', 'Data de nascimento', {obrig: 1, tipo: 'date', auto: 'bday'})
-    + texto('ident', 'telefone', 'Celular / WhatsApp', {obrig: 1, tipo: 'tel', modo: 'tel', auto: 'tel', max: 25, ex: '(71) 90000-0000'})
+    + texto('ident', 'nascimento', 'Data de nascimento', {obrig: 1, modo: 'numeric', auto: 'bday', max: 10, ex: 'dd/mm/aaaa', masc: 'data', dica: 'Dia, mês e ano. Ex.: 25/08/1980'})
+    + texto('ident', 'telefone', 'Celular / WhatsApp', {obrig: 1, tipo: 'tel', modo: 'tel', auto: 'tel', max: 25, ex: '(71) 90000-0000', masc: 'tel'})
     + escolha('ident', 'sexo', 'Sexo', [['Feminino', 'Feminino'], ['Masculino', 'Masculino'], ['Outro', 'Outro'], ['ni', 'Prefiro não informar']], {lado: 1})
-    + texto('ident', 'cpf', 'CPF', {modo: 'numeric', max: 14, dica: 'Usado na receita e na nota para reembolso.'})
+    + texto('ident', 'cpf', 'CPF', {modo: 'numeric', max: 14, ex: '000.000.000-00', masc: 'cpf', dica: 'Usado na receita e na nota para reembolso.'})
     + texto('ident', 'email', 'E-mail', {tipo: 'email', auto: 'email', max: 120})
     + texto('ident', 'profissao', 'Profissão ou ocupação', {max: 120})
     + texto('ident', 'emergencia', 'Contato de emergência', {max: 160, dica: 'Nome, parentesco e telefone de alguém de confiança.'})
@@ -248,6 +276,7 @@ function render(manterRolagem) {
       ${p === 'revisao' ? '' : `<div class="barra"><button class="btn" data-a="voltar">Voltar</button><button class="btn pri" data-a="avancar">Continuar</button></div>`}`;
   }
   app.innerHTML = corpo;
+  setTimeout(armarVoltar, 0);
   document.title = p === 'inicio' ? 'Pré-consulta' : TITULOS[p] + ' · Pré-consulta';
   if (manterRolagem) window.scrollTo(0, y);
   else { window.scrollTo(0, 0); const t = $('#titulo'); if (t) t.focus({preventScroll: true}); }
@@ -260,7 +289,7 @@ function validar(p) {
   if (p === 'dados') {
     if (!(R.ident.nome || '').trim() || (R.ident.nome || '').trim().split(/\s+/).length < 2) f.push('ident.nome');
     const n = R.ident.nascimento || '';
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(n) || n < '1900-01-01' || n > new Date().toISOString().slice(0, 10)) f.push('ident.nascimento');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(n) || n < '1900-01-01' || n > hojeLocal()) f.push('ident.nascimento');
     if ((R.ident.telefone || '').replace(/\D/g, '').length < 10) f.push('ident.telefone');
   }
   if (p === 'motivo' && !(R.anam.queixa || '').trim()) f.push('anam.queixa');
@@ -323,10 +352,12 @@ let guardarT;
 const guardarLogo = () => { clearTimeout(guardarT); guardarT = setTimeout(guardar, 400); };
 $('#app').addEventListener('input', ev => {
   const el = ev.target;
-  if (el.dataset.g && el.type !== 'radio') { R[el.dataset.g][el.dataset.k] = el.value; guardarLogo(); if (el.value.trim()) { const c = el.closest('.falta'); if (c) { c.classList.remove('falta'); semFaltas(); } } }
+  if (el.dataset.masc && MASC[el.dataset.masc]) aplicarMascara(el, MASC[el.dataset.masc], ev);
+  if (el.dataset.g && el.type !== 'radio') { R[el.dataset.g][el.dataset.k] = el.dataset.masc === 'data' ? nascISO(el.value) : el.value; guardarLogo(); if (el.value.trim()) { const c = el.closest('.falta'); if (c) { c.classList.remove('falta'); semFaltas(); } } }
 });
 $('#app').addEventListener('change', ev => {
   const el = ev.target;
+  if (el.dataset.masc && MASC[el.dataset.masc] && el.value) { const v = MASC[el.dataset.masc](el.value); if (v !== el.value) { el.value = v; R[el.dataset.g][el.dataset.k] = el.dataset.masc === 'data' ? nascISO(v) : v; guardar(); } }
   if (el.id === 'consent') { R.consent = el.checked; guardar(); if (el.checked) { el.closest('.marcar').classList.remove('falta'); semFaltas(); } return; }
   if (el.dataset.pular) { R.esc[el.dataset.pular] = el.checked ? 'pulou' : []; faltas = []; guardar(); render(true); return; }
   if (el.dataset.e) {
@@ -355,6 +386,21 @@ $('#app').addEventListener('click', ev => {
   else if (a === 'ir') { faltas = []; passo = passos().indexOf(el.dataset.p); render(); }
   else if (a === 'enviar') enviar();
   else if (a === 'novo') { enviado = null; R = {ident: {}, anam: {}, esc: {}, consent: false}; passo = 0; guardar(); render(); }
+});
+
+// Enter no teclado do celular vai para o próximo campo
+$('#app').addEventListener('keydown', ev => {
+  const el = ev.target;
+  if (ev.key !== 'Enter' || ev.isComposing || el.tagName !== 'INPUT' || ['checkbox', 'radio'].includes(el.type)) return;
+  ev.preventDefault();
+  const cs = [...document.querySelectorAll('#app input:not([type=radio]):not([type=checkbox]), #app textarea')];
+  const prox = cs[cs.indexOf(el) + 1]; if (prox) prox.focus(); else el.blur();
+});
+// Botão voltar do Android: volta uma etapa em vez de sair da página (as respostas já ficam guardadas no aparelho)
+function armarVoltar() { if (cfg && !enviado && passo > 0 && !(history.state && history.state.pre)) { try { history.pushState({pre: 1}, ''); } catch (e) {} } }
+window.addEventListener('popstate', () => {
+  if (!cfg || enviado || passo <= 0) return;
+  faltas = []; passo = Math.max(0, passo - 1); guardar(); render();
 });
 
 /* ---------- abertura ---------- */
