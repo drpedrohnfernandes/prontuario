@@ -260,6 +260,14 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
   .topbar .nav .txt{display:none}
 }
 @media (max-width:600px){ .grid2,.grid3{grid-template-columns:1fr} .topbar .marca small{display:none} }
+/* Celular estreito (360–420 px): a barra de cima cabe inteira (o cadeado não some) e botão de texto longo quebra a linha em vez de vazar */
+@media (max-width:420px){
+  .topbar{gap:.1rem;padding-left:.55rem;padding-right:.4rem}
+  .topbar .marca{font-size:1.05rem}
+  .topbar .nav{padding:.45rem .42rem;min-width:40px}
+}
+@media (max-width:350px){ .topbar .nav{padding:.45rem .28rem;min-width:36px} .topbar .marca{font-size:.98rem} }
+@media (max-width:600px){ .btn{white-space:normal;text-align:center} }
 
 /* Guia visual dos remédios (tela e impressão) */
 .reg.guia{border-left-color:#b4583a}
