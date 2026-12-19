@@ -494,6 +494,26 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
 .ag-modo b{display:block;font-weight:600}
 .ag-modo small{display:block;color:var(--suave)}
 .ag-modo input:disabled+span{opacity:.55}
+/* área do paciente (1.27.0) */
+.area-card h3{font-size:1rem;margin:0 0 .35rem}
+.area-sec{border-top:1px solid var(--linha);margin-top:.8rem;padding-top:.7rem}
+.area-alertas{background:#fbecd9;border:1px solid #f0d3ac;border-radius:10px;padding:.2rem .7rem;margin:.2rem 0 .7rem;color:#6b4a1f}
+.area-alertas .ag-quem small{color:#6b4a1f}
+.area-i9 .ag-quem b{color:var(--terracota)}
+.area-faixa{display:flex;gap:2px;margin:.5rem 0 .3rem}
+.area-faixa .area-d{flex:1 1 0;height:18px;border-radius:3px}
+.area-d{display:inline-block;width:.8em;height:.8em;border-radius:2px;vertical-align:-.05em;background:#ece6da}
+.area-d.toda{background:#4a7a4f}.area-d.parte{background:var(--dourado)}.area-d.nada{background:var(--terracota)}.area-d.sem{background:#ece6da}
+.area-d.hoje{outline:2px solid var(--azul);outline-offset:1px}
+.area-rx{border:1px solid var(--linha);border-radius:10px;padding:.55rem .75rem;margin-bottom:.6rem}
+.area-rx.fora .area-rx-corpo{opacity:.45}
+.area-rx-nome{display:flex;gap:.6rem;align-items:flex-start;cursor:pointer;min-height:36px}
+.area-rx-nome input{width:20px;height:20px;min-height:0;margin-top:.15rem;flex:none}
+.area-rx-nome small{display:block;color:var(--suave)}
+.area-hs{display:flex;flex-wrap:wrap;gap:.35rem;margin:.45rem 0 .2rem}
+.area-h{border:1px solid var(--linha);background:var(--branco);border-radius:99px;padding:.35em .85em;min-height:36px;cursor:pointer;font-size:.9rem}
+.area-h[aria-pressed=true]{background:var(--musgo);border-color:var(--musgo);color:#fff}
+.area-h:disabled{cursor:default}
 .modal a.btn{text-decoration:none}
 /* A barra ganhou um botão: nas larguras de iPad deitado, o nome do médico ao lado da marca sai para os botões caberem numa linha */
 @media (min-width:901px) and (max-width:1179px){.topbar .marca small{display:none}}
@@ -512,7 +532,7 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
    Dados guardados só neste aparelho, criptografados (AES-256-GCM)
    com chave derivada da senha (PBKDF2-SHA256, 310 mil iterações).
    ============================================================ */
-const APP_VERSAO = '1.26.1';
+const APP_VERSAO = '1.27.0';
 const GOOGLE_CLIENT_ID_PADRAO = '49683390904-f22stdkgad331f0cmudrsj7k5lljum6d.apps.googleusercontent.com';
 const ITERACOES = 310000;
 const NOME_PASTA_DRIVE = 'Prontuário – Backups';
@@ -789,7 +809,7 @@ function aposEntrar() {
   if (preLigada()) setTimeout(() => preBuscar(true), 1200);
 }
 function bloquear(motivo) {
-  S.chave = null; S.senha = null; S.dados = null; S.rascunho = null; S.abertos.clear(); S.preCaixa = null; S.preEm = 0; S.preErro = null; S.agApp = null;
+  S.chave = null; S.senha = null; S.dados = null; S.rascunho = null; S.abertos.clear(); S.preCaixa = null; S.preEm = 0; S.preErro = null; S.agApp = null; S.areaPac = null; S.areaAlertas = null; S._areaVez = (S._areaVez || 0) + 1;
   $('#modal-root').innerHTML = '';
   telaBloqueio();
   if (motivo) setTimeout(() => aviso(motivo), 100);
@@ -851,6 +871,8 @@ function render() {
   if (v === 'unir') ligarUnir();
   if (v === 'backup' && S.dados.settings.googleClientId) Drive.carregarGIS().catch(() => {});
   if (v === 'agenda-app') agAoEntrar();
+  if (v === 'paciente') areaAoAbrirFicha();
+  if (v === 'inicio' || v === 'agenda-app') areaAlertasAoEntrar();
   $('#main').scrollTop = 0;
 }
 const TIPOS_AUX = ['adendo', 'anulacao'];
@@ -922,6 +944,7 @@ function telaInicio() {
     ${precisaBackup() ? `<div class="banner alerta"><span class="grow">Há registros novos desde o último backup${u ? ' (' + fmtDataHora(u.em) + ')' : ''}.</span><button class="btn sm" data-act="ir" data-v="backup">Fazer backup</button></div>` : ''}
     ${Store.volatil ? `<div class="banner alerta">Este navegador não está guardando os dados. Use a versão instalada do app.</div>` : ''}
     ${bannerPre()}
+    <div id="area-banner">${bannerArea()}</div>
     <h1 style="font-size:1.6rem;margin-bottom:1rem">Olá, ${esc((d.settings.medico || '').replace(/^Dra?\.\s*/,'').split(' ')[0] || 'doutor')}</h1>
     <div class="kpis">
       <div class="kpi"><div class="n">${d.patients.filter(ativo).length}</div><div class="l">pacientes</div></div>
@@ -985,6 +1008,7 @@ function telaPaciente() {
         ${ativas.length ? ativas.map(m => `<div class="med"><div><b>${esc(m.nome)}</b> ${esc(m.dose || '')}<small>${esc(m.posologia || '')}${m.qtd ? ' · ' + esc(m.qtd) : ''}${m.inicio ? ' · desde ' + fmtData(m.inicio) : ''}</small></div><button class="btn sm link" data-act="suspender-med" data-pid="${p.id}" data-id="${m.id}">Suspender</button></div>`).join('') : '<div class="vazio" style="padding:1rem 0">Nenhuma medicação em uso.</div>'}
         ${suspensas.length ? `<details style="margin-top:.6rem"><summary style="cursor:pointer;color:var(--suave)">Histórico (${suspensas.length})</summary>${suspensas.map(m => `<div class="med"><div>${esc(m.nome)} ${esc(m.dose || '')}<small>${m.inicio ? fmtData(m.inicio) : '?'} a ${fmtData(m.fim)}${m.motivo ? ' · ' + esc(m.motivo) : ''}</small></div></div>`).join('')}</details>` : ''}
       </div>
+      ${cartaoArea(p)}
       ${cartaoLitio(p)}
       ${cartaoClozapina(p)}
       ${cartaoValproato(p)}
@@ -4149,7 +4173,7 @@ function telaAgendaApp() {
   const era = r => r.remarcadaDe ? `${fmtData(r.remarcadaDe.slice(0, 10))} às ${esc(r.remarcadaDe.slice(11))}` : '';
   const horario = x => `${fmtData(x.slice(0, 10))} às ${esc(x.slice(11))}`;
   const porque = r => r.status === 'cancelada' ? (r.canceladaPeloMedico ? 'Consulta cancelada pelo consultório' : 'Consulta cancelada pelo paciente') : `Consulta remarcada para ${fmtData(r.data)}${r.hora ? ' às ' + esc(r.hora) : ''}`;
-  return `${cab}
+  return `${cab}<div id="area-banner">${bannerArea()}</div>
   <p class="ag-suave" style="margin-top:0">Reservas feitas pelos pacientes no app e as que você marcar por aqui, de hoje até ${fmtData(ate)}. A lista é buscada na hora e não fica guardada neste aparelho.</p>
   <div class="row" style="margin-bottom:1rem"><button class="btn pri" data-act="ag-novo">Novo agendamento</button><button class="btn" data-act="ag-buscar" ${a.carregando ? 'disabled' : ''}>Atualizar</button><button class="btn sm link" data-act="ag-config">Configurações</button><span class="grow"></span><small role="status" class="ag-suave">${a.carregando ? 'Buscando as reservas…' : a.em ? 'Atualizado às ' + agHoraMin(a.em) : ''}</small></div>
   ${a.erro ? `<div class="banner alerta" role="alert"><span class="grow">${esc(a.erro)}</span>${a.erro === AG_ERRO_401 ? '<button class="btn sm" data-act="ag-config">Abrir configurações</button>' : '<button class="btn sm" data-act="ag-buscar">Tentar de novo</button>'}</div>` : ''}
@@ -4186,6 +4210,397 @@ const ACOES_AG = {
 };
 /* ============================================================
    AGENDA DO APP — FIM DO BLOCO
+   ============================================================ */
+
+/* ============================================================
+   ÁREA DO PACIENTE — INÍCIO DO BLOCO (1.27.0, 19/12/2026)
+   O lado do médico da área do paciente do app do consultório: convite, prescrição enviada,
+   adesão aos remédios, diário (humor e sono), PHQ-9/GAD-7 a cada 15 dias e alertas.
+   • Fala com o mesmo servidor da Agenda do app, com o mesmo código de acesso (settings.agendaApp).
+   • Tudo é buscado na hora e fica só na memória (S.areaPac, S.areaAlertas): nada vai para o cofre,
+     a não ser a escala que o médico mandar registrar no prontuário.
+   • Tudo o que vem do app é texto de fora: só entram os campos esperados, com formato conferido e
+     tamanho limitado (areaLimpar*), e toda exibição passa por esc().
+   • Rotas desligadas no app respondem 404 {"erro":"area_desligada"}: o cartão só avisa e nada quebra.
+   ============================================================ */
+const AREA_HORARIOS = [['manha', 'Manhã'], ['almoco', 'Almoço'], ['tarde', 'Tarde'], ['noite', 'Noite'], ['deitar', 'Ao deitar']];
+const AREA_ROT_HORA = Object.fromEntries(AREA_HORARIOS);
+const AREA_ALERTAS = {phq9_item9: 'PHQ-9 com o item 9 positivo (pensamentos de morte ou de se ferir)', humor_baixo: 'Humor baixo por vários dias seguidos no diário'};
+const AREA_ESC = {PHQ9: {chave: 'phq9', n: 9, max: 27}, GAD7: {chave: 'gad7', n: 7, max: 21}};
+const AREA_DESLIGADA = 'A área do paciente ainda não está ligada no app.';
+const areaRotAlerta = t => agTem(AREA_ALERTAS, t) || 'Alerta do app: confira o paciente.';
+
+// Cliente próprio, com o mesmo endereço, código e cuidados do agApi da Agenda. É separado só para
+// saber o código de erro que o app manda (area_desligada × paciente ainda não convidado), sem mexer na Agenda.
+async function areaApi(caminho, {metodo = 'GET', corpo} = {}) {
+  const c = agCfg(), ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 20000);
+  try {
+    const r = await fetch((c.url || AG_URL_PADRAO) + '/api/admin/area' + caminho, {method: metodo, headers: {Authorization: 'Bearer ' + c.token, Accept: 'application/json', ...(corpo ? {'Content-Type': 'application/json'} : {})}, body: corpo ? JSON.stringify(corpo) : undefined, signal: ctl.signal, cache: 'no-store', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer'});
+    let j = null; try { j = await r.json(); } catch (e) {}
+    const codigo = j && typeof j.erro === 'string' ? j.erro.slice(0, 40) : '';
+    if (r.status === 401) { const e = new Error(AG_ERRO_401); e.ag401 = true; throw e; }
+    if (r.status === 404 && codigo === 'area_desligada') { const e = new Error(AREA_DESLIGADA); e.areaDesligada = true; e.agStatus = 404; throw e; }
+    if (!r.ok) {
+      const campos = j && codigo === 'dados_invalidos' && j.campos && typeof j.campos === 'object' ? Object.values(j.campos).filter(x => typeof x === 'string').map(x => x.replace(/[\u0000-\u001f\u007f<>]/g, ' ').trim().slice(0, 120)).filter(Boolean).slice(0, 6) : [];
+      const e = new Error(campos.length ? campos.join(' ') : 'O app respondeu com erro ' + r.status + '. Tente de novo.'); e.agStatus = r.status; e.areaCodigo = codigo; throw e;
+    }
+    if (!j || typeof j !== 'object') throw new Error('O endereço respondeu, mas não parece ser o app. Confira o endereço nas configurações da Agenda.');
+    return j;
+  } catch (e) {
+    if (e.name === 'AbortError' || e instanceof TypeError) throw new Error(AG_ERRO_REDE);
+    throw e;
+  } finally { clearTimeout(t); }
+}
+
+/* ---- limpeza do que vem do app ---- */
+const areaTxt = (v, max) => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max) : '';
+const areaIso = v => typeof v === 'string' && v.length <= 40 && !isNaN(Date.parse(v)) ? new Date(v).toISOString() : null;
+const areaDia = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
+const areaInt = (v, min, max) => Number.isInteger(v) && v >= min && v <= max ? v : null;
+const areaId = v => typeof v === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(v) ? v : '';
+const areaLista = (v, max) => Array.isArray(v) ? v.slice(0, max) : [];
+// O link do convite: só https (ou localhost em teste), no mesmo endereço do app, sem espaços nem aspas
+function areaLinkOk(v) {
+  const link = areaTxt(v, 400), base = ((agCfg() || {}).url || AG_URL_PADRAO).toLowerCase();
+  if (!/^(https:\/\/[a-z0-9.-]+(:\d{1,5})?|http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?)(\/[A-Za-z0-9._~\/?=&#%+-]*)?$/i.test(link)) return '';
+  return link.toLowerCase() === base || link.toLowerCase().startsWith(base + '/') || link.toLowerCase().startsWith(base + '?') || link.toLowerCase().startsWith(base + '#') ? link : '';
+}
+const areaHoraOk = h => typeof h === 'string' && (agTem(AREA_ROT_HORA, h) !== undefined || /^([01]\d|2[0-3]):[0-5]\d$/.test(h));
+function areaLimparItem(o) {
+  if (!o || typeof o !== 'object') return null;
+  const nome = areaTxt(o.nome, 120); if (!nome) return null;
+  return {id: areaTxt(o.id, 64), nome, dose: areaTxt(o.dose, 60), horarios: [...new Set(areaLista(o.horarios, 12).filter(areaHoraOk))], seNecessario: o.seNecessario === true, orientacao: areaTxt(o.orientacao, 300)};
+}
+function areaLimparEscala(o) {
+  if (!o || typeof o !== 'object') return null;
+  const id = areaId(o.id), tipo = agTem(AREA_ESC, o.tipo) ? o.tipo : '', em = areaIso(o.respondidaEm);
+  if (!id || !tipo || !em) return null;
+  const def = AREA_ESC[tipo];
+  const resp = Array.isArray(o.respostas) && o.respostas.length === def.n && o.respostas.every(v => Number.isInteger(v) && v >= 0 && v <= 3) ? o.respostas.slice() : null;
+  // Com as respostas completas, o total e o item 9 são recalculados aqui; sem elas, vale o que o app mandou
+  const total = resp ? resp.reduce((a, v) => a + v, 0) : areaInt(o.total, 0, def.max);
+  if (total === null) return null;
+  const item9 = tipo === 'PHQ9' ? (resp ? resp[8] : areaInt(o.item9, 0, 3)) : null;
+  return {id, tipo, respondidaEm: em, respostas: resp, total, item9};
+}
+function areaLimparPac(j) {
+  if (!j || typeof j !== 'object') return null;
+  const p = j.prescricao && typeof j.prescricao === 'object' ? j.prescricao : null;
+  return {
+    ativo: j.ativo === true, criadoEm: areaIso(j.criadoEm), ultimoAcessoEm: areaIso(j.ultimoAcessoEm), sessoesAtivas: areaInt(j.sessoesAtivas, 0, 999) || 0, conviteExpiraEm: areaIso(j.conviteExpiraEm),
+    prescricao: p ? {atualizadaEm: areaIso(p.atualizadaEm), observacao: areaTxt(p.observacao, 600), itens: areaLista(p.itens, 30).map(areaLimparItem).filter(Boolean)} : null,
+    adesao: areaLista(j.adesao, 62).map(a => a && typeof a === 'object' && areaDia(a.data) ? {data: a.data, previstas: areaInt(a.previstas, 0, 60) || 0, tomadas: areaInt(a.tomadas, 0, 60) || 0, puladas: areaInt(a.puladas, 0, 60) || 0} : null).filter(Boolean).map(a => ({...a, tomadas: Math.min(a.tomadas, a.previstas)})),
+    diario: areaLista(j.diario, 120).map(d => d && typeof d === 'object' && areaDia(d.data) ? {data: d.data, humor: areaInt(d.humor, 0, 10), sonoHoras: typeof d.sonoHoras === 'number' && d.sonoHoras >= 0 && d.sonoHoras <= 24 ? Math.round(d.sonoHoras * 10) / 10 : null, sonoQualidade: areaInt(d.sonoQualidade, 0, 10), tomouRemedio: typeof d.tomouRemedio === 'boolean' ? d.tomouRemedio : null, nota: areaTxt(d.nota, 500)} : null).filter(Boolean).sort((a, b) => a.data.localeCompare(b.data)),
+    escalas: areaLista(j.escalas, 100).map(areaLimparEscala).filter(Boolean).sort((a, b) => b.respondidaEm.localeCompare(a.respondidaEm)),
+    alertas: areaLista(j.alertas, 60).map(a => a && typeof a === 'object' && areaId(a.id) ? {id: a.id, tipo: areaTxt(a.tipo, 40), criadoEm: areaIso(a.criadoEm), vistoEm: areaIso(a.vistoEm)} : null).filter(Boolean).sort((a, b) => (b.criadoEm || '').localeCompare(a.criadoEm || ''))
+  };
+}
+
+/* ---- cartão na ficha: busca ---- */
+const areaRef = p => p.id;   // o paciente é conhecido no app pelo id da ficha no Principal
+function areaRedesenhar() {
+  const el = $('#area-pac'); if (!el || !S.chave || S.view.nome !== 'paciente') return;
+  const p = paciente(S.view.pid); if (p) el.outerHTML = cartaoArea(p);
+}
+async function areaBuscarPac(ref, silencioso) {
+  if (!S.chave || !agLigada() || !ref) return;
+  const vez = (S._areaVez || 0) + 1; S._areaVez = vez;
+  const ant = S.areaPac && S.areaPac.ref === ref ? S.areaPac : null;
+  S.areaPac = {...(ant || {}), ref, carregando: true, tentadoEm: Date.now()}; areaRedesenhar();
+  let novo;
+  try {
+    const j = await areaApi('/pacientes/' + encodeURIComponent(ref));
+    novo = {ref, d: areaLimparPac(j), em: Date.now()};
+    if (!novo.d) novo = {ref, erro: 'O app respondeu num formato inesperado.'};
+  } catch (e) {
+    novo = e.areaDesligada ? {ref, desligada: true} : e.agStatus === 404 ? {ref, naoConvidado: true, em: Date.now()} : {...(ant || {}), ref, erro: e.message};
+  }
+  if (!S.chave || S._areaVez !== vez) return;   // bloqueou, ou outra busca mais nova já começou
+  S.areaPac = {...novo, carregando: false, tentadoEm: Date.now()};
+  if (S.areaPac.d) areaSincronizarAlertas(ref, S.areaPac.d.alertas);
+  areaRedesenhar();
+  if (!silencioso && !S.areaPac.erro) aviso('Área do paciente atualizada.');
+}
+// Chamado pelo render() ao mostrar a ficha: busca ao trocar de paciente ou se a última tentativa tem mais de 2 minutos
+function areaAoAbrirFicha() {
+  if (!agLigada()) return;
+  const p = paciente(S.view.pid); if (!p) return;
+  const a = S.areaPac;
+  if (!a || a.ref !== areaRef(p) || (!a.carregando && Date.now() - (a.tentadoEm || 0) > 2 * 60000)) areaBuscarPac(areaRef(p), true);
+}
+
+/* ---- alertas de todos os pacientes (tela inicial e Agenda do app) ---- */
+function areaRedesenharBanner() { const el = $('#area-banner'); if (el && S.chave) el.innerHTML = bannerArea(); }
+async function areaBuscarAlertas() {
+  if (!S.chave || !agLigada() || S._areaAlBuscando) return;
+  S._areaAlBuscando = true;
+  S.areaAlertas = {...(S.areaAlertas || {}), tentadoEm: Date.now()};
+  try {
+    const j = await areaApi('/alertas');
+    if (!S.chave) return;
+    const lista = areaLista(j.alertas, 200).map(a => a && typeof a === 'object' && areaId(a.id) && areaId(a.ref) ? {id: a.id, ref: a.ref, nome: areaTxt(a.nome, 120), tipo: areaTxt(a.tipo, 40), criadoEm: areaIso(a.criadoEm)} : null).filter(Boolean);
+    S.areaAlertas = {lista, em: Date.now(), tentadoEm: Date.now()};
+  } catch (e) {
+    // Em silêncio: área desligada, app fora do ar ou código errado não podem atrapalhar a tela inicial
+    if (!S.chave) return;
+    S.areaAlertas = {lista: [], tentadoEm: Date.now(), desligada: !!e.areaDesligada};
+  } finally { S._areaAlBuscando = false; areaRedesenharBanner(); }
+}
+function areaAlertasAoEntrar() { if (agLigada() && Date.now() - ((S.areaAlertas || {}).tentadoEm || 0) > 2 * 60000) areaBuscarAlertas(); }
+// O que a ficha mostrou vale também para o aviso geral (some o alerta já visto, entra o novo)
+function areaSincronizarAlertas(ref, alertas) {
+  const g = S.areaAlertas; if (!g || !g.lista) return;
+  const naoVistos = alertas.filter(a => !a.vistoEm), p = pacienteBruto(ref);
+  g.lista = g.lista.filter(a => a.ref !== ref).concat(naoVistos.map(a => ({id: a.id, ref, nome: p ? p.nome : '', tipo: a.tipo, criadoEm: a.criadoEm})));
+}
+function bannerArea() {
+  if (!S.chave || !agLigada()) return '';
+  const lista = (S.areaAlertas || {}).lista || []; if (!lista.length) return '';
+  const porRef = new Map();
+  for (const a of lista) { const x = porRef.get(a.ref) || {ref: a.ref, nome: a.nome, tipos: new Set()}; x.tipos.add(a.tipo); porRef.set(a.ref, x); }
+  const pacs = [...porRef.values()], n = pacs.length, risco = lista.some(a => a.tipo === 'phq9_item9');
+  return `<div class="banner ${risco ? 'alerta' : 'info'}" role="status"><span class="grow"><b>Área do paciente: ${n} paciente${n > 1 ? 's' : ''} precisa${n > 1 ? 'm' : ''} de atenção.</b>${risco ? ' Há PHQ-9 com o item 9 positivo.' : ''}</span>
+    <span class="row" style="gap:.4rem">${pacs.slice(0, 6).map(x => { const p = paciente(x.ref); const motivo = [...x.tipos].map(t => t === 'phq9_item9' ? 'item 9 do PHQ-9' : t === 'humor_baixo' ? 'humor baixo' : 'alerta').join(', ');
+      return p ? `<button class="btn sm" data-act="abrir-paciente" data-id="${esc(p.id)}">${esc(p.nome)} <small>(${esc(motivo)})</small></button>` : `<span class="tag ag-neutra" title="Esta ficha não está neste aparelho">${esc(x.nome || 'Paciente')} · ficha não encontrada</span>`; }).join('')}${n > 6 ? `<small>e mais ${n - 6}</small>` : ''}</span></div>`;
+}
+
+/* ---- horários a partir da posologia (só sugestão: na dúvida, nenhum) ---- */
+function areaSugerirHorarios(pos) {
+  const t = semAcento(pos).replace(/\s+/g, ' ');
+  const h = new Set();
+  const seNecessario = /\b(se necessario|quando necessario|se precisar|s\/n|sos|em caso de)/.test(t);
+  if (/\b(manha|cedo|ao acordar|em jejum|cafe)\b/.test(t)) h.add('manha');
+  if (/\balmoco\b/.test(t)) h.add('almoco');
+  if (/\btarde\b/.test(t)) h.add('tarde');
+  if (/\b(noite|jantar|noturno)\b/.test(t)) h.add('noite');
+  if (/\b(ao deitar|antes de deitar|antes de dormir|hora de dormir|para dormir)\b/.test(t)) { h.add('deitar'); h.delete('noite'); }
+  if (!h.size) {
+    if (/\b12 ?(\/|em) ?12(?!\d)|\b(2 ?x|2 vezes|duas vezes) (ao|por) dia\b/.test(t)) { h.add('manha'); h.add('noite'); }
+    else if (/\b8 ?(\/|em) ?8(?!\d)|\b(3 ?x|3 vezes|tres vezes) (ao|por) dia\b/.test(t)) { h.add('manha'); h.add('tarde'); h.add('noite'); }
+  }
+  return {horarios: AREA_HORARIOS.map(x => x[0]).filter(k => h.has(k)), seNecessario};
+}
+
+/* ---- ações ---- */
+function areaMensagem(p, conv) {
+  const primeiro = (p.nome || '').trim().split(/\s+/)[0] || '', ola = primeiro ? `Olá, ${primeiro}.` : 'Olá.';
+  return `${ola} Aqui é o Dr. Pedro. Este é o seu link para a área do paciente do consultório, para acompanharmos o seu tratamento entre as consultas. O link é pessoal (não compartilhe) e vale por 7 dias${conv.expiraEm ? `, até ${fmtData(conv.expiraEm)}` : ''}: ${conv.link}`;
+}
+function areaModalConvite(p, conv) {
+  const tel = agTelNac(p.telefone), msg = areaMensagem(p, conv);
+  modal(`<h2>Convite para a área do paciente</h2>
+    <p style="margin-top:0"><b>${esc(p.nome)}</b>${conv.expiraEm ? ` · o link vale até <b>${esc(fmtDataHora(conv.expiraEm))}</b>` : ''}</p>
+    <p>Envie o link ao paciente. Ao abrir, ele entra na área do paciente no celular. O link é pessoal: não use o mesmo para outra pessoa.</p>
+    <label class="f"><span>Link para o paciente</span><input type="text" id="m-area-link" readonly value="${esc(conv.link)}" spellcheck="false"></label>
+    <label class="f"><span>Mensagem pronta</span><textarea id="m-area-msg" readonly rows="5" spellcheck="false">${esc(msg)}</textarea></label>
+    <p class="ag-suave" id="m-area-copiado" role="status" style="min-height:1.3em;margin:.2rem 0 .6rem"></p>
+    <div class="acoes"><button class="btn" data-m="nao" style="margin-right:auto">Fechar</button><button class="btn" data-m="copiar">Copiar link</button>${tel.length >= 10 ? `<a class="btn pri" target="_blank" rel="noopener noreferrer" href="https://wa.me/55${esc(tel)}?text=${encodeURIComponent(msg)}">Abrir no WhatsApp</a>` : ''}</div>`, (m, fechar) => {
+    m.querySelector('[data-m=nao]').onclick = fechar;
+    m.querySelector('[data-m=copiar]').onclick = async () => {
+      const campo = m.querySelector('#m-area-link'), dito = m.querySelector('#m-area-copiado');
+      let ok = false;
+      try { await navigator.clipboard.writeText(conv.link); ok = true; } catch (e) { try { campo.focus(); campo.select(); ok = document.execCommand('copy'); } catch (e2) {} }
+      dito.textContent = ok ? 'Link copiado.' : 'Não consegui copiar sozinho. Toque no link, selecione tudo e copie.';
+    };
+  });
+}
+async function areaConvidar(pid, el) {
+  const p = paciente(pid); if (!p || !agLigada()) return;
+  if (el) el.disabled = true;
+  try {
+    const j = await areaApi('/pacientes', {metodo: 'POST', corpo: {ref: areaRef(p), nome: String(p.nome || '').trim(), telefone: agTelNac(p.telefone)}});
+    if (!S.chave) return;
+    const c = j && j.convite && typeof j.convite === 'object' ? j.convite : {}, link = areaLinkOk(c.link);
+    if (!link) throw new Error('O app criou o convite, mas o link veio num formato inesperado. Atualize e tente “Novo convite”.');
+    auditar('Área do paciente: convite gerado', p.nome, p.id); await salvar();
+    areaModalConvite(p, {link, expiraEm: areaIso(c.expiraEm)});
+  } catch (e) { if (!S.chave) return; aviso(e.message, 6000); if (el && document.body.contains(el)) el.disabled = false; }
+  areaBuscarPac(areaRef(p), true);
+}
+async function areaRevogar(pid) {
+  const p = paciente(pid); if (!p) return;
+  const ok = await confirmar({titulo: 'Encerrar o acesso à área do paciente?', texto: `<b>${esc(p.nome)}</b> sai da área do paciente em todos os aparelhos, e o convite pendente deixa de valer. Para voltar, é preciso um novo convite.`, ok: 'Encerrar acesso', nao: 'Voltar', perigo: true});
+  if (!ok || !S.chave) return;
+  try {
+    await areaApi('/pacientes/' + encodeURIComponent(areaRef(p)) + '/revogar', {metodo: 'POST'});
+    if (!S.chave) return;
+    auditar('Área do paciente: acesso encerrado', p.nome, p.id); await salvar();
+    aviso('Acesso encerrado.');
+  } catch (e) { if (!S.chave) return; aviso(e.message, 6000); }
+  areaBuscarPac(areaRef(p), true);
+}
+async function areaAlertaVisto(id, el) {
+  if (!areaId(id)) return;
+  if (el) el.disabled = true;
+  const a = S.areaPac, p = a && paciente(a.ref);
+  try {
+    await areaApi('/alertas/' + encodeURIComponent(id) + '/visto', {metodo: 'POST'});
+    if (!S.chave) return;
+    auditar('Área do paciente: alerta marcado como visto', p ? p.nome : '', p ? p.id : null); await salvar();
+    if (S.areaAlertas && S.areaAlertas.lista) S.areaAlertas.lista = S.areaAlertas.lista.filter(x => x.id !== id);
+    aviso('Alerta marcado como visto.');
+  } catch (e) { if (!S.chave) return; aviso(e.message, 6000); if (el && document.body.contains(el)) el.disabled = false; }
+  if (a && a.ref) areaBuscarPac(a.ref, true);
+}
+async function areaRegistrarEscala(id) {
+  const a = S.areaPac, e = a && a.d && a.d.escalas.find(x => x.id === id), p = a && paciente(a.ref);
+  if (!e || !p) return;
+  const regId = 'area-' + e.id;
+  if (S.dados.records.some(r => r.id === regId)) return aviso('Esta escala já está registrada no prontuário.');
+  if (!e.respostas) return aviso('O app não mandou as respostas desta escala. Sem elas não dá para registrar no prontuário.', 6000);
+  const k = AREA_ESC[e.tipo].chave, res = calcularEscala(k, e.respostas);
+  const ok = await confirmar({titulo: 'Registrar no prontuário?', texto: `<b>${esc(ESCALAS[k].sigla)}: ${res.total}/${res.maximo}</b> – ${esc(res.interp)}${res.alerta ? `<br><br><b>⚠ ${esc(res.alerta)}</b>` : ''}<br><br>Respondida por <b>${esc(p.nome)}</b> na área do paciente em ${esc(fmtDataHora(e.respondidaEm))}. O registro entra no prontuário e no gráfico de escalas e não pode ser alterado depois.`, ok: 'Registrar'});
+  if (!ok || !S.chave) return;
+  if (S.dados.records.some(r => r.id === regId)) return aviso('Esta escala já está registrada no prontuário.');
+  const {reg} = await montarRegEscala(p.id, k, e.respostas, preDataLocal(e.respondidaEm), `Respondida pelo paciente na área do paciente do app em ${fmtDataHora(e.respondidaEm)} (escala ${e.id}).`, regId);
+  S.dados.records.push(reg);
+  auditar('Área do paciente: escala registrada no prontuário', p.nome, p.id);
+  await salvar();
+  S.abertos.add(reg.id);
+  const y = $('#main') ? $('#main').scrollTop : 0; render(); if ($('#main')) $('#main').scrollTop = y;
+  aviso(`${ESCALAS[k].sigla} registrada no prontuário.`);
+}
+
+/* ---- prescrição enviada à área ---- */
+// As medicações da ficha mudaram desde o último envio? (suspensa, dose ou nome trocados, ou remédio novo depois do envio)
+function areaPrescMudou(p, presc) {
+  if (!presc || !presc.atualizadaEm) return false;
+  const ativas = (p.medicacoes || []).filter(m => !m.fim), quando = presc.atualizadaEm.slice(0, 10);
+  const porId = new Map(ativas.map(m => [m.id, m]));
+  if (presc.itens.some(i => { const m = porId.get(i.id); return !m || areaTxt(m.nome, 120) !== i.nome || areaTxt(m.dose || '', 60) !== i.dose; })) return true;
+  return ativas.some(m => !presc.itens.some(i => i.id === m.id) && ((m.criadoEm || '') > presc.atualizadaEm || (m.inicio || '') > quando));
+}
+function areaPrescrever(pid, volta) {   // volta: o que o médico já tinha escolhido, ao voltar do resumo
+  const p = paciente(pid); if (!p || !agLigada()) return;
+  const a = S.areaPac && S.areaPac.ref === areaRef(p) ? S.areaPac : null, ant = a && a.d && a.d.prescricao;
+  const ativas = (p.medicacoes || []).filter(m => !m.fim && (m.nome || '').trim());
+  // Cada remédio começa com o que já foi enviado (se for o mesmo); senão, com a sugestão tirada da posologia
+  const itens = volta ? volta.itens : ativas.map(m => {
+    const antes = ant && ant.itens.find(i => i.id === m.id && i.nome === areaTxt(m.nome, 120));
+    const sug = antes ? {horarios: antes.horarios.filter(h => agTem(AREA_ROT_HORA, h) !== undefined), seNecessario: antes.seNecessario} : areaSugerirHorarios(m.posologia || '');
+    return {id: m.id, nome: areaTxt(m.nome, 120), dose: areaTxt(m.dose || '', 60), posologia: m.posologia || '', incluir: true, horarios: new Set(sug.horarios), outros: antes ? antes.horarios.filter(h => /^\d{2}:\d{2}$/.test(h)) : [], seNecessario: sug.seNecessario, orientacao: antes ? antes.orientacao : '', sugerido: !antes && (sug.horarios.length || sug.seNecessario)};
+  });
+  const linha = (it, i) => `<div class="area-rx" data-i="${i}">
+      <label class="area-rx-nome"><input type="checkbox" data-incluir="${i}" ${it.incluir ? 'checked' : ''}> <span><b>${esc(it.nome)}</b> ${esc(it.dose)}${it.posologia ? `<small>Na ficha: ${esc(it.posologia)}</small>` : ''}</span></label>
+      <div class="area-rx-corpo">
+        <div class="area-hs" role="group" aria-label="Horários de ${esc(it.nome)}">${AREA_HORARIOS.map(([k, rot]) => `<button type="button" class="area-h" data-h="${k}" aria-pressed="${it.horarios.has(k)}">${rot}</button>`).join('')}<button type="button" class="area-h" data-h="sn" aria-pressed="${it.seNecessario}">Se necessário</button></div>
+        ${it.outros.length ? `<small class="ag-suave">Também vai no horário já enviado: ${it.outros.map(esc).join(', ')}</small>` : ''}
+        ${it.sugerido ? '<small class="ag-suave">Horários sugeridos pela posologia da ficha. Confira.</small>' : ''}
+        <label class="f" style="margin:.4rem 0 0"><span>Orientação para o paciente (opcional)</span><input type="text" data-ori="${i}" maxlength="300" value="${esc(it.orientacao)}" placeholder="ex.: tomar depois de comer"></label>
+      </div></div>`;
+  modal(`<h2>Enviar prescrição para a área</h2>
+    <p style="margin-top:0">O paciente vê estes remédios na área do paciente e marca, a cada horário, se tomou. ${ant && ant.atualizadaEm ? `Última atualização: <b>${esc(fmtDataHora(ant.atualizadaEm))}</b>.` : 'Ainda não foi enviada nenhuma prescrição.'}</p>
+    ${itens.length ? itens.map(linha).join('') : '<div class="vazio" style="padding:1rem 0">Nenhuma medicação em uso na ficha. Adicione em “Medicações em uso” ou envie só a observação.</div>'}
+    <label class="f"><span>Observação geral (opcional)</span><textarea id="m-area-obs" rows="2" maxlength="600" placeholder="ex.: não pare nenhum remédio por conta própria; fale comigo pelo WhatsApp se tiver efeito incômodo">${esc(volta ? volta.obs : ant ? ant.observacao : '')}</textarea></label>
+    <div class="erro" id="m-erro" role="alert"></div>
+    <div class="acoes"><button class="btn" data-m="nao">Cancelar</button><button class="btn pri" data-m="sim">Revisar e enviar</button></div>`, (m, fechar) => {
+    const er = m.querySelector('#m-erro');
+    const acertar = i => { const box = m.querySelector(`.area-rx[data-i="${i}"]`); box.classList.toggle('fora', !itens[i].incluir); box.querySelectorAll('.area-h,[data-ori]').forEach(x => x.disabled = !itens[i].incluir); };
+    itens.forEach((_, i) => acertar(i));
+    m.addEventListener('click', ev => {
+      const b = ev.target.closest('.area-h'); if (!b) return;
+      const i = Number(b.closest('.area-rx').dataset.i), it = itens[i], k = b.dataset.h;
+      if (k === 'sn') it.seNecessario = !it.seNecessario; else it.horarios.has(k) ? it.horarios.delete(k) : it.horarios.add(k);
+      b.setAttribute('aria-pressed', k === 'sn' ? it.seNecessario : it.horarios.has(k)); er.textContent = '';
+    });
+    m.addEventListener('change', ev => { const i = ev.target.dataset.incluir; if (i !== undefined) { itens[Number(i)].incluir = ev.target.checked; acertar(Number(i)); er.textContent = ''; } });
+    m.addEventListener('input', ev => { const i = ev.target.dataset.ori; if (i !== undefined) itens[Number(i)].orientacao = ev.target.value; });
+    m.querySelector('[data-m=nao]').onclick = fechar;
+    m.querySelector('[data-m=sim]').onclick = async () => {
+      const obsBruta = m.querySelector('#m-area-obs').value, obs = areaTxt(obsBruta, 600), vai = itens.filter(x => x.incluir);
+      const semHora = vai.filter(x => !x.horarios.size && !x.outros.length && !x.seNecessario);
+      if (semHora.length) return er.textContent = `Escolha o horário de ${semHora.map(x => x.nome).join(', ')} (ou “Se necessário”).`;
+      if (!vai.length && !obs) return er.textContent = 'Marque ao menos um remédio ou escreva uma observação.';
+      const corpo = {observacao: obs, itens: vai.map(x => ({id: x.id, nome: x.nome, dose: x.dose, horarios: [...AREA_HORARIOS.map(h => h[0]).filter(k => x.horarios.has(k)), ...x.outros], seNecessario: x.seNecessario, orientacao: areaTxt(x.orientacao, 300)}))};
+      const quando = x => [...x.horarios].length || x.outros.length ? [...AREA_HORARIOS.filter(h => x.horarios.has(h[0])).map(h => h[1]), ...x.outros].join(', ') + (x.seNecessario ? '; e se necessário' : '') : 'Se necessário';
+      fechar();
+      const ok = await confirmar({titulo: 'Enviar esta prescrição?', texto: `Para <b>${esc(p.nome)}</b>, na área do paciente:<br><br>${vai.length ? vai.map(x => `• <b>${esc(x.nome)}</b> ${esc(x.dose)}: ${esc(quando(x))}${x.orientacao.trim() ? ` <small>(${esc(areaTxt(x.orientacao, 300))})</small>` : ''}`).join('<br>') : '<i>Nenhum remédio.</i>'}${obs ? `<br><br><b>Observação:</b> ${esc(obs)}` : ''}<br><br>A prescrição anterior da área é substituída por esta. A receita continua sendo a que você emitir.`, ok: 'Enviar', nao: 'Voltar'});
+      if (!ok) { if (S.chave) areaPrescrever(pid, {itens, obs: obsBruta}); return; }
+      if (!S.chave) return;
+      try {
+        await areaApi('/pacientes/' + encodeURIComponent(areaRef(p)) + '/prescricao', {metodo: 'PUT', corpo});
+        if (!S.chave) return;
+        auditar('Área do paciente: prescrição enviada', p.nome, p.id); await salvar();
+        aviso('Prescrição enviada para a área do paciente.');
+      } catch (e) { if (!S.chave) return; aviso(e.message, 6000); }
+      areaBuscarPac(areaRef(p), true);
+    };
+  });
+}
+
+/* ---- cartão na ficha: desenho ---- */
+const areaPct = (lst) => { const prev = lst.reduce((s, a) => s + a.previstas, 0); return prev ? Math.round(lst.reduce((s, a) => s + a.tomadas, 0) / prev * 100) : null; };
+function areaBlocoAdesao(d) {
+  if (!d.adesao.length) return '<div class="area-sec"><h3>Adesão aos remédios</h3><small class="ag-suave">O paciente ainda não marcou nenhuma dose.</small></div>';
+  const hoje = agHoje(), porDia = new Map(d.adesao.map(a => [a.data, a]));
+  const periodo = n => { const de = somarDias(hoje, -n); return d.adesao.filter(a => a.data >= de && a.data < hoje); };   // até ontem: as doses de hoje ainda podem vir
+  const p7 = areaPct(periodo(7)), p30 = areaPct(periodo(30));
+  const cls = v => v === null ? 'ag-neutra' : v >= 80 ? 'ok' : v >= 50 ? 'pend' : 'ruim';
+  const dias = Array.from({length: 30}, (_, i) => somarDias(hoje, i - 29));
+  return `<div class="area-sec"><h3>Adesão aos remédios</h3>
+    <div class="row" style="gap:.4rem"><span class="tag ${cls(p7)}">7 dias: ${p7 === null ? 'sem doses previstas' : p7 + '%'}</span><span class="tag ${cls(p30)}">30 dias: ${p30 === null ? 'sem doses previstas' : p30 + '%'}</span><small class="ag-suave">doses marcadas como tomadas, até ontem</small></div>
+    <div class="area-faixa" aria-label="Adesão dia a dia nos últimos 30 dias">${dias.map(x => { const a = porDia.get(x); const c = !a || !a.previstas ? 'sem' : a.tomadas >= a.previstas ? 'toda' : a.tomadas > 0 ? 'parte' : 'nada';
+      return `<span class="area-d ${c}${x === hoje ? ' hoje' : ''}" title="${fmtData(x)}: ${a && a.previstas ? `${a.tomadas} de ${a.previstas} dose(s) tomada(s)${a.puladas ? `, ${a.puladas} pulada(s)` : ''}` : 'sem registro'}"></span>`; }).join('')}</div>
+    <small class="ag-suave">${fmtData(dias[0])} a hoje · <span class="area-d toda"></span> todas <span class="area-d parte"></span> parte <span class="area-d nada"></span> nenhuma <span class="area-d sem"></span> sem registro</small></div>`;
+}
+function areaBlocoDiario(d) {
+  const de = somarDias(agHoje(), -29), ult = d.diario.filter(x => x.data >= de);
+  const media = arr => arr.length ? fmtNum(arr.reduce((s, v) => s + v, 0) / arr.length) : '';
+  const humor = ult.filter(x => x.humor !== null).map(x => ({x: x.data, y: x.humor})), sono = ult.filter(x => x.sonoHoras !== null).map(x => ({x: x.data, y: x.sonoHoras}));
+  const notas = [...d.diario].reverse().filter(x => x.nota);
+  if (!d.diario.length) return '<div class="area-sec"><h3>Diário</h3><small class="ag-suave">O paciente ainda não preencheu o diário.</small></div>';
+  const nota = x => `<div class="lit-ex" style="display:block"><small>${fmtData(x.data)}${x.humor !== null ? ` · humor ${x.humor}` : ''}${x.sonoHoras !== null ? ` · sono ${fmtNum(x.sonoHoras)} h` : ''}</small><div style="overflow-wrap:anywhere">${esc(x.nota)}</div></div>`;
+  return `<div class="area-sec"><h3>Diário <small class="ag-suave" style="font-weight:400">últimos 30 dias · ${ult.length} dia(s) preenchido(s)</small></h3>
+    <div class="row" style="justify-content:space-between"><b style="font-size:.9rem">Humor (0 a 10)</b><small class="ag-suave">${humor.length ? 'média ' + media(humor.map(x => x.y)) : 'sem registro'}</small></div>
+    ${humor.length > 1 ? minigrafico(humor, {min: 0, max: 10, cor: v => v <= 3 ? '#a3442f' : v <= 5 ? '#b08d3c' : '#4a5a3c'}) : humor.length ? `<small>${fmtData(humor[0].x)}: ${humor[0].y}</small>` : ''}
+    <div class="row" style="justify-content:space-between;margin-top:.3rem"><b style="font-size:.9rem">Sono (horas)</b><small class="ag-suave">${sono.length ? 'média ' + media(sono.map(x => x.y)) + ' h' : 'sem registro'}</small></div>
+    ${sono.length > 1 ? minigrafico(sono, {min: 0, max: 12, faixa: [7, 9]}) : sono.length ? `<small>${fmtData(sono[0].x)}: ${fmtNum(sono[0].y)} h</small>` : ''}
+    ${notas.length ? `<div style="margin-top:.4rem"><b style="font-size:.9rem">Notas recentes</b>${notas.slice(0, 4).map(nota).join('')}${notas.length > 4 ? `<details><summary style="cursor:pointer;color:var(--suave)">Mais notas (${notas.length - 4})</summary>${notas.slice(4, 40).map(nota).join('')}</details>` : ''}</div>` : ''}</div>`;
+}
+function areaBlocoEscalas(d) {
+  if (!d.escalas.length) return '<div class="area-sec"><h3>Escalas</h3><small class="ag-suave">O paciente ainda não respondeu PHQ-9 nem GAD-7 pela área (o app pede a cada 15 dias).</small></div>';
+  const linha = e => {
+    const k = AREA_ESC[e.tipo].chave, x = ESCALAS[k], fx = faixa(e.total, x.faixas), ja = S.dados.records.some(r => r.id === 'area-' + e.id), i9 = e.item9 > 0;
+    return `<div class="ag-lin${i9 ? ' area-i9' : ''}"><div class="ag-quem"><b>${esc(x.sigla)}: ${e.total}/${AREA_ESC[e.tipo].max} · ${esc(fx)}</b><small>${esc(fmtDataHora(e.respondidaEm))}${i9 ? ' · <span class="tag ruim">⚠ item 9 positivo</span>' : ''}</small></div>
+      <div class="ag-acoes">${ja ? '<span class="tag ok">No prontuário</span>' : e.respostas ? `<button class="btn sm" data-act="area-escala" data-id="${esc(e.id)}">Registrar no prontuário</button>` : '<small class="ag-suave">sem as respostas</small>'}</div></div>`;
+  };
+  return `<div class="area-sec"><h3>Escalas</h3>${d.escalas.slice(0, 4).map(linha).join('')}${d.escalas.length > 4 ? `<details><summary style="cursor:pointer;color:var(--suave)">Anteriores (${d.escalas.length - 4})</summary>${d.escalas.slice(4).map(linha).join('')}</details>` : ''}</div>`;
+}
+function cartaoArea(p) {
+  if (!agLigada()) return '';
+  const ref = areaRef(p), a = S.areaPac && S.areaPac.ref === ref ? S.areaPac : {carregando: true};
+  const cab = `<div class="row" style="justify-content:space-between;margin-bottom:.3rem"><h2 style="margin:0">Área do paciente</h2>${!a.desligada ? `<button class="btn sm link" data-act="area-atualizar" data-pid="${esc(p.id)}" ${a.carregando ? 'disabled' : ''}>${a.carregando ? 'Buscando…' : 'Atualizar'}</button>` : ''}</div>`;
+  const caixa = corpo => `<div class="card area-card" id="area-pac">${cab}${corpo}</div>`;
+  if (a.desligada) return caixa(`<p class="ag-suave" style="margin:0">${AREA_DESLIGADA}</p>`);
+  if (a.erro && !a.d && !a.naoConvidado) return caixa(`<div class="banner alerta" role="alert" style="margin:0"><span class="grow">${esc(a.erro)}</span><button class="btn sm" data-act="area-atualizar" data-pid="${esc(p.id)}">Tentar de novo</button></div>`);
+  if (!a.d && !a.naoConvidado) return caixa('<p class="ag-suave" style="margin:0">Buscando no app…</p>');
+  const erro = a.erro ? `<div class="banner alerta" role="alert" style="margin:.2rem 0 .6rem;padding:.5rem .8rem"><span class="grow">${esc(a.erro)}</span></div>` : '';
+  if (a.naoConvidado) return caixa(`${erro}<p style="margin-top:0">O paciente marca no celular os remédios que tomou, preenche um diário curto (humor e sono), responde PHQ-9 e GAD-7 a cada 15 dias e lê as orientações do consultório. O que ele registrar aparece aqui.</p>
+    <button class="btn pri" data-act="area-convidar" data-pid="${esc(p.id)}">Convidar para a área do paciente</button>${agTelNac(p.telefone).length >= 10 ? '' : '<small class="ag-suave" style="display:block;margin-top:.4rem">A ficha não tem celular com DDD: o link sai para copiar, sem o botão do WhatsApp.</small>'}`);
+  const d = a.d, agora = new Date().toISOString(), pend = d.conviteExpiraEm && d.conviteExpiraEm > agora;
+  const alertas = d.alertas.filter(x => !x.vistoEm), presc = d.prescricao, mudou = areaPrescMudou(p, presc);
+  return caixa(`${erro}
+    ${alertas.length ? `<div class="area-alertas">${alertas.map(x => `<div class="ag-lin"><div class="ag-quem"><b>⚠ ${esc(areaRotAlerta(x.tipo))}</b><small>${x.criadoEm ? esc(fmtDataHora(x.criadoEm)) : ''}</small></div><div class="ag-acoes"><button class="btn sm" data-act="area-visto" data-id="${esc(x.id)}">Marcar como visto</button></div></div>`).join('')}</div>` : ''}
+    <div class="row" style="gap:.4rem;margin-bottom:.3rem"><span class="tag ${d.ativo ? 'ok' : 'ag-neutra'}">${d.ativo ? 'Ativo' : 'Acesso encerrado'}</span>${d.ativo ? `<span class="tag azul">${d.sessoesAtivas} aparelho${d.sessoesAtivas === 1 ? '' : 's'} conectado${d.sessoesAtivas === 1 ? '' : 's'}</span>` : ''}${pend ? `<span class="tag pend">Convite pendente até ${esc(fmtDataHora(d.conviteExpiraEm))}</span>` : ''}</div>
+    <small class="ag-suave" style="display:block">${d.ultimoAcessoEm ? 'Último acesso: ' + esc(fmtDataHora(d.ultimoAcessoEm)) : 'Ainda não entrou na área.'}${d.criadoEm ? ' · Convidado em ' + esc(fmtData(d.criadoEm)) : ''}</small>
+    <div class="row" style="gap:.4rem;margin:.6rem 0 .2rem"><button class="btn sm" data-act="area-convidar" data-pid="${esc(p.id)}">Novo convite</button>${d.ativo ? `<button class="btn sm perigo" data-act="area-revogar" data-pid="${esc(p.id)}">Encerrar acesso</button>` : ''}</div>
+    <div class="area-sec"><h3>Prescrição na área</h3>
+      ${presc && presc.atualizadaEm ? `<small class="ag-suave" style="display:block">Enviada em ${esc(fmtDataHora(presc.atualizadaEm))}: ${presc.itens.length ? presc.itens.map(i => esc(i.nome)).join(', ') : 'sem remédios'}.</small>` : '<small class="ag-suave" style="display:block">Ainda não foi enviada.</small>'}
+      ${mudou ? '<div class="banner alerta" style="margin:.4rem 0 0;padding:.45rem .7rem;font-size:.9rem">As medicações da ficha mudaram desde o último envio. Envie de novo para o paciente ver a prescrição atual.</div>' : ''}
+      <button class="btn sm ${mudou || !presc ? 'pri' : ''}" style="margin-top:.5rem" data-act="area-prescrever" data-pid="${esc(p.id)}">Enviar prescrição para a área</button></div>
+    ${areaBlocoAdesao(d)}${areaBlocoDiario(d)}${areaBlocoEscalas(d)}
+    ${a.em ? `<small class="ag-suave" style="display:block;margin-top:.5rem;font-size:.78rem">Buscado no app às ${agHoraMin(a.em)}. Nada disto fica guardado neste aparelho.</small>` : ''}`);
+}
+const ACOES_AREA = {
+  'area-atualizar': d => { const p = paciente(d.pid); if (p) areaBuscarPac(areaRef(p), false); },
+  'area-convidar': (d, el) => areaConvidar(d.pid, el),
+  'area-revogar': d => areaRevogar(d.pid),
+  'area-prescrever': d => areaPrescrever(d.pid),
+  'area-visto': (d, el) => areaAlertaVisto(d.id, el),
+  'area-escala': d => areaRegistrarEscala(d.id)
+};
+/* ============================================================
+   ÁREA DO PACIENTE — FIM DO BLOCO
    ============================================================ */
 
 /* ---------- monitoramento do lítio ---------- */
@@ -5543,6 +5958,7 @@ Object.assign(ACOES, ACOES_GV);
 Object.assign(ACOES, ACOES_UNIR);
 Object.assign(ACOES, ACOES_PRE);
 Object.assign(ACOES, ACOES_AG);
+Object.assign(ACOES, ACOES_AREA);
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el || !S.chave) return;
   const f = ACOES[el.dataset.act]; if (!f) return;
