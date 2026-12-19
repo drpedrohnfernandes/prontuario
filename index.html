@@ -532,7 +532,7 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
    Dados guardados só neste aparelho, criptografados (AES-256-GCM)
    com chave derivada da senha (PBKDF2-SHA256, 310 mil iterações).
    ============================================================ */
-const APP_VERSAO = '1.28.0';
+const APP_VERSAO = '1.28.1';
 const GOOGLE_CLIENT_ID_PADRAO = '49683390904-f22stdkgad331f0cmudrsj7k5lljum6d.apps.googleusercontent.com';
 const ITERACOES = 310000;
 const NOME_PASTA_DRIVE = 'Prontuário – Backups';
@@ -4345,7 +4345,8 @@ const areaTxt = (v, max) => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u0
 const areaIso = v => typeof v === 'string' && v.length <= 40 && !isNaN(Date.parse(v)) ? new Date(v).toISOString() : null;
 const areaDia = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
 const areaInt = (v, min, max) => Number.isInteger(v) && v >= min && v <= max ? v : null;
-const areaId = v => typeof v === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(v) ? v : '';
+// Ids do app: texto (ref da ficha, ids de escala e alerta) ou inteiro positivo (o banco do app usa INTEGER); sempre vira texto
+const areaId = v => Number.isSafeInteger(v) && v > 0 ? String(v) : typeof v === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(v) ? v : '';
 const areaLista = (v, max) => Array.isArray(v) ? v.slice(0, max) : [];
 // O link do convite: só https (ou localhost em teste), no mesmo endereço do app, sem espaços nem aspas
 function areaLinkOk(v) {
@@ -4380,7 +4381,7 @@ function areaLimparPac(j) {
     adesao: areaLista(j.adesao, 62).map(a => a && typeof a === 'object' && areaDia(a.data) ? {data: a.data, previstas: areaInt(a.previstas, 0, 60) || 0, tomadas: areaInt(a.tomadas, 0, 60) || 0, puladas: areaInt(a.puladas, 0, 60) || 0} : null).filter(Boolean).map(a => ({...a, tomadas: Math.min(a.tomadas, a.previstas)})),
     diario: areaLista(j.diario, 120).map(d => d && typeof d === 'object' && areaDia(d.data) ? {data: d.data, humor: areaInt(d.humor, 0, 10), sonoHoras: typeof d.sonoHoras === 'number' && d.sonoHoras >= 0 && d.sonoHoras <= 24 ? Math.round(d.sonoHoras * 10) / 10 : null, sonoQualidade: areaInt(d.sonoQualidade, 0, 10), tomouRemedio: typeof d.tomouRemedio === 'boolean' ? d.tomouRemedio : null, nota: areaTxt(d.nota, 500)} : null).filter(Boolean).sort((a, b) => a.data.localeCompare(b.data)),
     escalas: areaLista(j.escalas, 100).map(areaLimparEscala).filter(Boolean).sort((a, b) => b.respondidaEm.localeCompare(a.respondidaEm)),
-    alertas: areaLista(j.alertas, 60).map(a => a && typeof a === 'object' && areaId(a.id) ? {id: a.id, tipo: areaTxt(a.tipo, 40), criadoEm: areaIso(a.criadoEm), vistoEm: areaIso(a.vistoEm)} : null).filter(Boolean).sort((a, b) => (b.criadoEm || '').localeCompare(a.criadoEm || ''))
+    alertas: areaLista(j.alertas, 60).map(a => a && typeof a === 'object' && areaId(a.id) ? {id: areaId(a.id), tipo: areaTxt(a.tipo, 40), criadoEm: areaIso(a.criadoEm), vistoEm: areaIso(a.vistoEm)} : null).filter(Boolean).sort((a, b) => (b.criadoEm || '').localeCompare(a.criadoEm || ''))
   };
 }
 
@@ -4426,7 +4427,7 @@ async function areaBuscarAlertas() {
   try {
     const j = await areaApi('/alertas');
     if (!S.chave) return;
-    const lista = areaLista(j.alertas, 200).map(a => a && typeof a === 'object' && areaId(a.id) && areaId(a.ref) ? {id: a.id, ref: a.ref, nome: areaTxt(a.nome, 120), tipo: areaTxt(a.tipo, 40), criadoEm: areaIso(a.criadoEm)} : null).filter(Boolean);
+    const lista = areaLista(j.alertas, 200).map(a => a && typeof a === 'object' && areaId(a.id) && areaId(a.ref) ? {id: areaId(a.id), ref: areaId(a.ref), nome: areaTxt(a.nome, 120), tipo: areaTxt(a.tipo, 40), criadoEm: areaIso(a.criadoEm)} : null).filter(Boolean);
     S.areaAlertas = {lista, em: Date.now(), tentadoEm: Date.now()};
   } catch (e) {
     // Em silêncio: área desligada, app fora do ar ou código errado não podem atrapalhar a tela inicial
