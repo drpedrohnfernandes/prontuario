@@ -512,7 +512,7 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
    Dados guardados só neste aparelho, criptografados (AES-256-GCM)
    com chave derivada da senha (PBKDF2-SHA256, 310 mil iterações).
    ============================================================ */
-const APP_VERSAO = '1.25.0';
+const APP_VERSAO = '1.26.0';
 const GOOGLE_CLIENT_ID_PADRAO = '49683390904-f22stdkgad331f0cmudrsj7k5lljum6d.apps.googleusercontent.com';
 const ITERACOES = 310000;
 const NOME_PASTA_DRIVE = 'Prontuário – Backups';
@@ -3802,7 +3802,10 @@ function agLimpar(o) {
     // Doctoralia: horários que estavam bloqueados lá por esta reserva e precisam ser liberados
     liberar: (Array.isArray(o.liberarDoctoralia) ? o.liberarDoctoralia : []).map(x => t(x, 16)).filter(x => /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(x)).slice(0, 6), liberadaEm: iso(o.liberadaDoctoraliaEm),
     // marcada pelo médico por aqui: link para o paciente e até quando a vaga fica guardada sem pagamento
-    peloMedico: o.origem === 'medico', link: linkOk ? link : '', expiraEm: iso(o.expiraEm)};
+    peloMedico: o.origem === 'medico', link: linkOk ? link : '', expiraEm: iso(o.expiraEm),
+    // "Rever em" (fidelização, 19/12/2026): em quantas semanas rever o paciente e a data que isso dá
+    reverSemanas: Number.isInteger(o.reverSemanas) && o.reverSemanas >= 1 && o.reverSemanas <= 52 ? o.reverSemanas : null,
+    reverEm: /^\d{4}-\d{2}-\d{2}$/.test(t(o.reverEm, 10)) ? t(o.reverEm, 10) : ''};
 }
 const agOrdem = (a, b) => (a.data + a.hora).localeCompare(b.data + b.hora);
 function agRedesenhar() { if (S.chave && S.view.nome === 'agenda-app' && $('#main')) $('#main').innerHTML = telaPrincipal(); }
@@ -3903,6 +3906,30 @@ async function agCancelar(id) {
     if (!S.chave) return;
     auditar('Agenda do app: reserva cancelada'); await salvar();
     aviso('Reserva cancelada.');
+  } catch (e) { if (!S.chave) return; aviso(e.message, 6000); }
+  agBuscar(true);
+}
+
+// "Rever em" (fidelização, 19/12/2026): o médico diz em quantas semanas quer rever o paciente. Uma semana antes,
+// se ele não tiver outra consulta marcada, o robô do WhatsApp oferece os horários (só paciente particular).
+async function agRever(id) {
+  const r = agReserva(id); if (!r || r.status !== 'confirmada') return;
+  const atual = r.reverSemanas || 0, opcoes = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 26, 52];
+  if (atual && !opcoes.includes(atual)) opcoes.push(atual), opcoes.sort((a, b) => a - b);
+  const semanas = await new Promise(resolve => modal(`<h2>Quando rever ${esc(r.nome || 'o paciente')}?</h2>
+    <p style="margin-top:0">Consulta de ${fmtData(r.data)}${r.hora ? ' às ' + esc(r.hora) : ''}. Uma semana antes da data combinada, se ele não tiver outra consulta marcada, o robô do WhatsApp oferece os horários.</p>
+    <label class="f"><span>Rever em</span><select id="m-ag-rever">${opcoes.map(n => `<option value="${n}"${n === (atual || 4) ? ' selected' : ''}>${n} ${n === 1 ? 'semana' : 'semanas'} (por volta de ${fmtData(somarDias(r.data, n * 7))})</option>`).join('')}</select></label>
+    <div class="acoes"><button class="btn" data-m="nao" style="margin-right:auto">Voltar</button>${atual ? '<button class="btn perigo" data-m="tirar">Não combinar</button>' : ''}<button class="btn pri" data-m="ok">Salvar</button></div>`, (m, fechar) => {
+    m.querySelector('[data-m=nao]').onclick = () => { fechar(); resolve(undefined); };
+    const tirar = m.querySelector('[data-m=tirar]'); if (tirar) tirar.onclick = () => { fechar(); resolve(null); };
+    m.querySelector('[data-m=ok]').onclick = () => { const n = parseInt(m.querySelector('#m-ag-rever').value, 10); fechar(); resolve(n >= 1 && n <= 52 ? n : undefined); };
+  }));
+  if (semanas === undefined || !S.chave) return;
+  try {
+    await agApi('/admin/reservas/' + encodeURIComponent(id) + '/rever', {metodo: 'POST', corpo: {semanas}});
+    if (!S.chave) return;
+    auditar('Agenda do app: combinado quando rever o paciente'); await salvar();
+    aviso(semanas === null ? 'Tirei a data de rever.' : `Anotado: rever por volta de ${fmtData(somarDias(r.data, semanas * 7))}.`);
   } catch (e) { if (!S.chave) return; aviso(e.message, 6000); }
   agBuscar(true);
 }
@@ -4103,8 +4130,8 @@ function agLinha(r) {
   return `<div class="ag-lin${['cancelada', 'expirada'].includes(r.status) ? ' ag-apagada' : ''}">
     <div class="ag-hora">${esc(r.hora || '–')}</div>
     <div class="ag-quem"><b>${esc(r.nome || 'Sem nome')}</b><small>${esc(r.localNome || r.local)}${r.telefone ? ' · ' + esc(agFmtTel(r.telefone)) : ''}</small></div>
-    <div class="ag-tags"><span class="tag ${cls}">${esc(rot)}</span><span class="tag ${r.pago ? 'ok' : 'ag-neutra'}">${r.pago ? 'Pago' : r.peloMedico && r.status === 'confirmada' ? 'Sem cobrança pelo app' : 'Não pago'}</span>${r.peloMedico ? '<span class="tag azul">Marcada por você</span>' : ''}${r.peloMedico && r.status === 'aguardando_pagamento' && r.expiraEm ? `<span class="tag pend">Link vale até ${esc(fmtDataHora(r.expiraEm))}</span>` : ''}${r.bloqueadaEm ? '<span class="tag azul">Bloqueada na Doctoralia</span>' : ''}</div>
-    <div class="ag-acoes">${r.peloMedico && r.link && ['aguardando_pagamento', 'confirmada'].includes(r.status) ? `<button class="btn sm" data-act="ag-link" data-id="${esc(r.id)}" aria-label="Link para enviar a ${quem}">${r.status === 'confirmada' ? 'Link da consulta' : 'Link de pagamento'}</button>` : ''}${p ? `<button class="btn sm" data-act="abrir-paciente" data-id="${esc(p.id)}" aria-label="Abrir ficha de ${esc(p.nome)}">Abrir ficha</button>${falta.length ? `<button class="btn sm" data-act="ag-completar" data-id="${esc(r.id)}" aria-label="Completar ficha de ${esc(p.nome)}">Completar ficha</button>` : ''}` : `<button class="btn sm" data-act="ag-criar" data-id="${esc(r.id)}" aria-label="Criar ficha de ${quem}">Criar ficha</button>`}</div>
+    <div class="ag-tags"><span class="tag ${cls}">${esc(rot)}</span><span class="tag ${r.pago ? 'ok' : 'ag-neutra'}">${r.pago ? 'Pago' : r.peloMedico && r.status === 'confirmada' ? 'Sem cobrança pelo app' : 'Não pago'}</span>${r.peloMedico ? '<span class="tag azul">Marcada por você</span>' : ''}${r.peloMedico && r.status === 'aguardando_pagamento' && r.expiraEm ? `<span class="tag pend">Link vale até ${esc(fmtDataHora(r.expiraEm))}</span>` : ''}${r.bloqueadaEm ? '<span class="tag azul">Bloqueada na Doctoralia</span>' : ''}${r.status === 'confirmada' && r.reverEm ? `<span class="tag ok">Rever por volta de ${fmtData(r.reverEm)}</span>` : ''}</div>
+    <div class="ag-acoes">${r.status === 'confirmada' ? `<button class="btn sm" data-act="ag-rever" data-id="${esc(r.id)}" aria-label="Quando rever ${quem}">${r.reverEm ? 'Mudar o rever' : 'Rever em…'}</button>` : ''}${r.peloMedico && r.link && ['aguardando_pagamento', 'confirmada'].includes(r.status) ? `<button class="btn sm" data-act="ag-link" data-id="${esc(r.id)}" aria-label="Link para enviar a ${quem}">${r.status === 'confirmada' ? 'Link da consulta' : 'Link de pagamento'}</button>` : ''}${p ? `<button class="btn sm" data-act="abrir-paciente" data-id="${esc(p.id)}" aria-label="Abrir ficha de ${esc(p.nome)}">Abrir ficha</button>${falta.length ? `<button class="btn sm" data-act="ag-completar" data-id="${esc(r.id)}" aria-label="Completar ficha de ${esc(p.nome)}">Completar ficha</button>` : ''}` : `<button class="btn sm" data-act="ag-criar" data-id="${esc(r.id)}" aria-label="Criar ficha de ${quem}">Criar ficha</button>`}</div>
   </div>`;
 }
 function telaAgendaApp() {
@@ -4149,7 +4176,8 @@ const ACOES_AG = {
   'ag-devolvida': d => agMarcarDevolvida(d.id),
   'ag-liberada': (d, el) => agMarcarLiberada(d.id, el),
   'ag-criar': d => agCriarFicha(d.id),
-  'ag-completar': d => agCompletarFicha(d.id)
+  'ag-completar': d => agCompletarFicha(d.id),
+  'ag-rever': d => agRever(d.id)
 };
 /* ============================================================
    AGENDA DO APP — FIM DO BLOCO
