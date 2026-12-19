@@ -532,7 +532,7 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
    Dados guardados só neste aparelho, criptografados (AES-256-GCM)
    com chave derivada da senha (PBKDF2-SHA256, 310 mil iterações).
    ============================================================ */
-const APP_VERSAO = '1.28.2';
+const APP_VERSAO = '1.28.3';
 const GOOGLE_CLIENT_ID_PADRAO = '49683390904-f22stdkgad331f0cmudrsj7k5lljum6d.apps.googleusercontent.com';
 const ITERACOES = 310000;
 const NOME_PASTA_DRIVE = 'Prontuário – Backups';
@@ -3475,11 +3475,14 @@ async function preGerar() {
   const token = [...crypto.getRandomValues(new Uint8Array(24))].map(x => x.toString(16).padStart(2, '0')).join('');
   return {v: 1, priv, pub, kid: (await sha256(pub.x + '.' + pub.y)).slice(0, 16), token, url: '', em: agoraISO(), antigas: []};
 }
+// O formulário (pre.html) só aceita caixas do próprio consultório: Workers da conta peu-neves198 ou domínios
+// drpedrohnfernandes.com.br (o endereço vem no link e não pode ser trocado por outro). Igual aqui.
+const PRE_CAIXAS_PERMITIDAS = [/^[a-z0-9-]+\.peu-neves198\.workers\.dev$/, /^([a-z0-9-]+\.)*drpedrohnfernandes\.com\.br$/];
 function preNormUrl(v) {
   v = String(v || '').trim().replace(/\/+$/, '');
   if (/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(v) && ['localhost', '127.0.0.1'].includes(location.hostname)) return v;
   v = v.replace(/^https:\/\//i, '').toLowerCase();
-  return /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(v) ? 'https://' + v : '';
+  return /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(v) && PRE_CAIXAS_PERMITIDAS.some(re => re.test(v)) ? 'https://' + v : '';
 }
 async function preApi(caminho, {metodo = 'GET', corpo, url} = {}) {
   const c = preCfg(), ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 20000);
@@ -3698,7 +3701,7 @@ async function preConfigurar() {
       <li style="margin-bottom:.7rem"><b>Crie um segredo</b> chamado <code>SEGREDO</code> com o valor abaixo.<br><button class="btn sm" data-m="segredo" style="margin-top:.3rem">Copiar segredo</button> <span class="hash">${esc(c.token.slice(0, 6))}…${esc(c.token.slice(-4))}</span></li>
       <li><b>Cole aqui o endereço do Worker</b> (termina em <i>workers.dev</i>).</li>
     </ol>
-    <label class="f"><span>Endereço da caixa de entrada</span><input type="text" id="m-url" value="${esc(c.url)}" placeholder="pre-consulta.seu-nome.workers.dev" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <label class="f"><span>Endereço da caixa de entrada</span><input type="text" id="m-url" value="${esc(c.url)}" placeholder="pre-consulta.peu-neves198.workers.dev" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
     <div class="erro" id="m-erro"></div>
     <div class="acoes"><button class="btn" data-m="nao">Fechar</button><button class="btn pri" data-m="sim">${c.conectadaEm ? 'Conectar de novo' : 'Conectar'}</button></div>`, (m, fechar) => {
     const er = m.querySelector('#m-erro');
@@ -3707,7 +3710,7 @@ async function preConfigurar() {
     m.querySelector('[data-m=segredo]').onclick = () => navigator.clipboard.writeText(c.token).then(() => aviso('Segredo copiado. Cole na Cloudflare, no segredo SEGREDO.', 5000), () => { er.textContent = 'O navegador não deixou copiar o segredo.'; });
     m.querySelector('[data-m=sim]').onclick = async () => {
       const url = preNormUrl(m.querySelector('#m-url').value);
-      if (!url) return er.textContent = 'Esse endereço não parece válido. Exemplo: pre-consulta.seu-nome.workers.dev';
+      if (!url) return er.textContent = 'Esse endereço não serve. Use o Worker da sua conta (termina em peu-neves198.workers.dev) ou um endereço drpedrohnfernandes.com.br.';
       er.textContent = 'Conectando…';
       try {
         const s = S.dados.settings;
