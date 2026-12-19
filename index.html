@@ -554,6 +554,8 @@ const hojeStr = () => { const d = new Date(); return d.getFullYear() + '-' + Str
 const fmtData = s => { if (!s) return ''; const [a,m,d] = s.slice(0,10).split('-'); return `${d}/${m}/${a}`; };
 const fmtDataHora = iso => { if (!iso) return ''; const d = new Date(iso); return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); };
 const idade = nasc => { if (!nasc) return ''; const n = new Date(nasc + 'T12:00'); const h = new Date(); let i = h.getFullYear() - n.getFullYear(); const m = h.getMonth() - n.getMonth(); if (m < 0 || (m === 0 && h.getDate() < n.getDate())) i--; return i >= 0 ? i + ' anos' : ''; };
+// Plural certo: pl(1, 'registro', 'registros') → "1 registro"; pl(3, ...) → "3 registros"
+const pl = (n, um, varios) => n + ' ' + (Number(n) === 1 ? um : varios);
 const iniciais = nome => (nome || '?').split(/\s+/).filter(Boolean).slice(0,2).map(p => p[0].toUpperCase()).join('');
 const semAcento = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 // Busca de paciente: cada palavra digitada precisa estar no nome (ou nome social), em qualquer ordem, sem acento nem maiúscula ("joao souza" acha "João da Silva Souza").
@@ -776,7 +778,7 @@ function resumoRegistro(r) {
   const c = r.campos || {};
   if (r.tipo === 'escala') return c.resultado || '';
   if (r.tipo === 'litemia') return `${c.valor} mEq/L · ${(c.interp || '').split('\n')[0]}`;
-  if (r.tipo === 'monitor') return [c.peso && `Peso ${c.peso} kg`, c.imc && `IMC ${c.imc}`, c.pa && `PA ${c.pa}`, c.glicemia && `Glicemia ${c.glicemia}`, c.hba1c && `HbA1c ${c.hba1c}%`, c.ldl && `LDL ${c.ldl}`, c.tg && `TG ${c.tg}`, c.neutro && `Neutrófilos ${c.neutro}`, c.valp && `Valproato ${c.valp}`].filter(Boolean).join(' · ') + (c.alertas ? ' · ⚠ ' + c.alertas.split('\n').length + ' alerta(s)' : '');
+  if (r.tipo === 'monitor') return [c.peso && `Peso ${c.peso} kg`, c.imc && `IMC ${c.imc}`, c.pa && `PA ${c.pa}`, c.glicemia && `Glicemia ${c.glicemia}`, c.hba1c && `HbA1c ${c.hba1c}%`, c.ldl && `LDL ${c.ldl}`, c.tg && `TG ${c.tg}`, c.neutro && `Neutrófilos ${c.neutro}`, c.valp && `Valproato ${c.valp}`].filter(Boolean).join(' · ') + (c.alertas ? ' · ⚠ ' + pl(c.alertas.split('\n').length, 'alerta', 'alertas') : '');
   const t = (c.titulo ? c.titulo + ': ' : '') + (c.queixa || c.subjetivo || c.texto || c.avaliacao || c.hda || c.medicamentos || c.itens || c.detalhes || '');
   return t.length > 160 ? t.slice(0,160) + '…' : t;
 }
@@ -1019,7 +1021,7 @@ function listaPacientes() {
   else ps.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   if (!ps.length) return `<div class="vazio">${!S.dados.patients.length ? 'Nenhum paciente ainda.<br>Toque em “+ Novo paciente”.' : recentes ? 'Nenhum atendimento registrado ainda.' : 'Nenhum paciente encontrado.'}</div>`;
   const atual = S.view.pid;
-  const cab = recentes ? `<div class="plist-cab">Últimos ${ps.length} pacientes atendidos</div>` : q ? `<div class="plist-cab">${ps.length} encontrado(s) entre todos os pacientes</div>` : `<div class="plist-cab"><button class="btn sm link" style="padding:0;min-height:0" data-act="unir-lista">Procurar cadastros repetidos</button></div>`;
+  const cab = recentes ? `<div class="plist-cab">Últimos ${ps.length} pacientes atendidos</div>` : q ? `<div class="plist-cab">${pl(ps.length, 'encontrado', 'encontrados')} entre todos os pacientes</div>` : `<div class="plist-cab"><button class="btn sm link" style="padding:0;min-height:0" data-act="unir-lista">Procurar cadastros repetidos</button></div>`;
   return cab + ps.map(p => {
     const ult = ultimoAtendimento(p.id);
     return `<button class="pitem ${p.id === atual ? 'on' : ''}" data-act="abrir-paciente" data-id="${p.id}"><b>${esc(p.nome)}</b><small>${p.nascimento ? esc(idade(p.nascimento)) + ' · ' : ''}${ult ? 'Último atendimento ' + fmtData(ult.data) : 'Sem atendimentos'}</small></button>`;
@@ -1118,7 +1120,7 @@ function telaPaciente() {
   </div>
   <div class="cols">
     <div>${principais.length ? principais.map(r => cartaoRegistro(r, regs)).join('') : '<div class="card vazio">Nenhum atendimento registrado ainda.</div>'}
-      ${nAnul ? `<div style="text-align:center;margin:.4rem 0 1rem"><button class="btn sm link" style="color:var(--suave);font-size:.8rem" data-act="ver-anulados" data-pid="${p.id}">${S.mostrarAnulados === p.id ? 'Ocultar registros anulados' : `${nAnul} registro(s) anulado(s) guardado(s) · ver`}</button></div>` : ''}</div>
+      ${nAnul ? `<div style="text-align:center;margin:.4rem 0 1rem"><button class="btn sm link" style="color:var(--suave);font-size:.8rem" data-act="ver-anulados" data-pid="${p.id}">${S.mostrarAnulados === p.id ? 'Ocultar registros anulados' : `${nAnul === 1 ? '1 registro anulado guardado' : nAnul + ' registros anulados guardados'} · ver`}</button></div>` : ''}</div>
     <div>
       <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:.3rem"><h2 style="margin:0">Medicações em uso</h2><button class="btn sm" data-act="nova-med" data-pid="${p.id}">+ Adicionar</button></div>
         ${ativas.length ? ativas.map(m => `<div class="med"><div><b>${esc(m.nome)}</b> ${esc(m.dose || '')}<small>${esc(m.posologia || '')}${m.qtd ? ' · ' + esc(m.qtd) : ''}${m.inicio ? ' · desde ' + fmtData(m.inicio) : ''}</small></div><button class="btn sm link" data-act="suspender-med" data-pid="${p.id}" data-id="${m.id}">Suspender</button></div>`).join('') : '<div class="vazio" style="padding:1rem 0">Nenhuma medicação em uso.</div>'}
@@ -1498,12 +1500,12 @@ function cartaoRegistro(r, todos) {
   return `<div class="card${anul ? ' anulado' : ''}" id="reg-${r.id}"><div class="reg ${r.tipo}">
     <div class="rtop" data-act="alternar" data-id="${r.id}">
       <div><div class="rtit">${esc(r.tipo === 'escala' ? 'Escala ' + String(r.campos.nome || '').split(' – ')[0] : nomeTipo(r.tipo))} · ${fmtData(r.data)}</div>
-      <div class="rmeta">${(r.cid || []).length ? esc(r.cid.join('; ')) + ' · ' : ''}${adendos.length ? adendos.length + ' adendo(s) · ' : ''}registrado ${fmtDataHora(r.criadoEm)}${nv ? ' · editado ' + fmtDataHora(r.editadoEm) : ''}</div></div>
+      <div class="rmeta">${(r.cid || []).length ? esc(r.cid.join('; ')) + ' · ' : ''}${adendos.length ? pl(adendos.length, 'adendo', 'adendos') + ' · ' : ''}registrado ${fmtDataHora(r.criadoEm)}${nv ? ' · editado ' + fmtDataHora(r.editadoEm) : ''}</div></div>
       <div class="row">${tagUni}${tagInteg}${tagEdit}${anul ? '<span class="tag ruim">Anulado</span>' : tagVidaas || assin}<span style="color:var(--suave)">${aberto ? '▲' : '▼'}</span></div>
     </div>
     ${aberto ? `${anul ? `<div class="banner aviso-anul"><b>Registro anulado em ${fmtDataHora(anul.criadoEm)}.</b> Motivo: ${esc(anul.campos.motivo)}<br><small>Continua guardado no prontuário, mas sem validade.</small></div>` : ''}${camposHTML(r, ficha)}
       ${adendos.length ? `<div class="adendos">${adendos.map(a => `<div class="campo"><div class="k">Adendo · ${fmtDataHora(a.criadoEm)}</div><div class="v">${esc(a.campos.texto)}</div></div>`).join('')}</div>` : ''}
-      ${nv ? `<details class="versoes"><summary>${nv} versão(ões) anterior(es) guardada(s)</summary>${r.versoes.slice().reverse().map((v, i) => `<div class="versao"><div class="vt">Versão ${nv - i} · válida até ${fmtDataHora(v.ate)} · data ${fmtData(v.data)}${(v.cid || []).length ? ' · ' + esc(v.cid.join('; ')) : ''}</div>${camposHTML(Object.assign({}, r, {campos: v.campos}), ficha)}<div class="hash">SHA-256: ${esc(v.hash)}</div></div>`).join('')}</details>` : ''}
+      ${nv ? `<details class="versoes"><summary>${nv === 1 ? '1 versão anterior guardada' : nv + ' versões anteriores guardadas'}</summary>${r.versoes.slice().reverse().map((v, i) => `<div class="versao"><div class="vt">Versão ${nv - i} · válida até ${fmtDataHora(v.ate)} · data ${fmtData(v.data)}${(v.cid || []).length ? ' · ' + esc(v.cid.join('; ')) : ''}</div>${camposHTML(Object.assign({}, r, {campos: v.campos}), ficha)}<div class="hash">SHA-256: ${esc(v.hash)}</div></div>`).join('')}</details>` : ''}
       <div class="hash" style="margin-top:.7rem">SHA-256: ${esc(r.hash)}</div>
       <div class="row" style="margin-top:.8rem">
         ${editavel(r) ? `<button class="btn sm pri" data-act="editar-registro" data-id="${r.id}">Editar</button>` : ''}
@@ -1740,7 +1742,7 @@ async function verificarIntegridade(pid) {
   for (const r of registrosDe(pid)) { const ok = (await hashRegistro(r)) === r.hash; S.integridade[r.id] = ok; if (!ok) ruins++; }
   auditar('Verificação de integridade', ruins ? ruins + ' registro(s) com divergência' : 'todos íntegros', pid);
   await salvar(); render();
-  aviso(ruins ? `Atenção: ${ruins} registro(s) com divergência.` : 'Todos os registros estão íntegros.');
+  aviso(ruins ? `Atenção: ${pl(ruins, 'registro', 'registros')} com divergência.` : 'Todos os registros estão íntegros.');
 }
 
 /* ---------- medicações ---------- */
@@ -1899,7 +1901,7 @@ function telaReceita() {
   <h1 style="font-size:1.5rem;margin:.3rem 0 .2rem">${r.editId ? 'Editar receita' : 'Nova receita'}</h1>
   ${bannerEdicao(r)}
   <div class="meta" style="margin-bottom:1rem"><span><b>${esc(p.nome)}</b></span>${p.nascimento ? `<span>${esc(idade(p.nascimento))}</span>` : ''}</div>
-  ${r.hoje && r.hoje.length ? `<div class="banner info" style="font-size:.92rem"><b>Hoje você já fez ${r.hoje.length} receita(s) para este paciente.</b> ${r.hoje.map(x => `<button type="button" class="btn sm" style="margin:.3rem .3rem 0 0" data-act="rx-repetir" data-id="${x.id}">Repetir a de ${new Date(x.criadoEm).toTimeString().slice(0, 5)} (${esc(x.campos.tipoReceita.split(' (')[0])})</button>`).join('')}</div>` : ''}
+  ${r.hoje && r.hoje.length ? `<div class="banner info" style="font-size:.92rem"><b>Hoje você já fez ${pl(r.hoje.length, 'receita', 'receitas')} para este paciente.</b> ${r.hoje.map(x => `<button type="button" class="btn sm" style="margin:.3rem .3rem 0 0" data-act="rx-repetir" data-id="${x.id}">Repetir a de ${new Date(x.criadoEm).toTimeString().slice(0, 5)} (${esc(x.campos.tipoReceita.split(' (')[0])})</button>`).join('')}</div>` : ''}
   <div class="form-sec"><div class="grid2">
     <label class="f"><span>Tipo de receita</span><select id="rx-tipo">
       <option value="simples" ${r.tipo === 'simples' ? 'selected' : ''}>Receita simples</option>
@@ -2068,7 +2070,7 @@ async function gerarReceita(carimbo) {
   auditar(r.editId ? 'Receita editada' : 'Receita gerada', `${reg.campos.tipoReceita} – ${p.nome}`, p.id);
   const mu = atualizarMedsDaReceita(p, itens, r.data);
   await salvar();
-  if (mu.novos || mu.atual) setTimeout(() => aviso(`Medicações em uso: ${mu.novos ? mu.novos + ' adicionada(s)' : ''}${mu.novos && mu.atual ? ', ' : ''}${mu.atual ? mu.atual + ' atualizada(s)' : ''}.`, 5000), 1500);
+  if (mu.novos || mu.atual) setTimeout(() => aviso(`Medicações em uso: ${mu.novos ? pl(mu.novos, 'adicionada', 'adicionadas') : ''}${mu.novos && mu.atual ? ', ' : ''}${mu.atual ? pl(mu.atual, 'atualizada', 'atualizadas') : ''}.`, 5000), 1500);
   S.receitaRasc = null; S.abertos.add(salvo.id);
   abrirPaciente(p.id);
   imprimirReceita(dados, p, `${reg.campos.tipoReceita} – ${p.nome}`);
@@ -2651,11 +2653,11 @@ async function importarObjeto(obj, origem) {
   const c = mesclar(inc);
   auditar('Backup importado', `${origem}: +${c.pacientes} paciente(s), +${c.registros} registro(s), ${c.atualizados} atualizado(s)`);
   await salvar(); render();
-  aviso(`Importado: ${c.pacientes} paciente(s) novo(s), ${c.registros} registro(s) novo(s), ${c.atualizados} cadastro(s) atualizado(s).`, 6000);
+  aviso(`Importado: ${pl(c.pacientes, 'paciente novo', 'pacientes novos')}, ${pl(c.registros, 'registro novo', 'registros novos')}, ${pl(c.atualizados, 'cadastro atualizado', 'cadastros atualizados')}.`, 6000);
 }
 async function importarLista(obj, nomeArq) {
   const pats = obj.patients || [], regs = obj.records || [];
-  const ok = await confirmar({titulo:'Importar pacientes?', texto:`O arquivo traz <b>${pats.length}</b> paciente(s) e <b>${regs.length}</b> documento(s) de “${esc(obj.origem || 'outra fonte')}”. Pacientes e documentos que já estiverem no app não se repetem, e nada daqui é apagado.`, ok:'Importar'});
+  const ok = await confirmar({titulo:'Importar pacientes?', texto:`O arquivo traz <b>${pats.length}</b> ${pats.length === 1 ? 'paciente' : 'pacientes'} e <b>${regs.length}</b> ${regs.length === 1 ? 'documento' : 'documentos'} de “${esc(obj.origem || 'outra fonte')}”. Pacientes e documentos que já estiverem no app não se repetem, e nada daqui é apagado.`, ok:'Importar'});
   if (!ok) return;
   aviso('Importando…', 20000);
   // Casa com pacientes que já existem no app (mesmo CPF ou mesmo nome), para não duplicar
@@ -2677,7 +2679,7 @@ async function importarLista(obj, nomeArq) {
   c.casados = casados;
   auditar('Lista de pacientes importada', `${obj.origem || ''} (${nomeArq}): +${c.pacientes} paciente(s), ${c.casados} juntado(s), +${c.registros} registro(s)`);
   await salvar(); S.view = {nome:'inicio'}; render();
-  aviso(`Importado: ${c.pacientes} paciente(s) novo(s), ${c.casados} juntado(s) a cadastros que já existiam e ${c.registros} registro(s) novo(s). Agora apague o arquivo de importação.`, 9000);
+  aviso(`Importado: ${pl(c.pacientes, 'paciente novo', 'pacientes novos')}, ${pl(c.casados, 'juntado', 'juntados')} a cadastros que já existiam e ${pl(c.registros, 'registro novo', 'registros novos')}. Agora apague o arquivo de importação.`, 9000);
 }
 function escolherArquivo() {
   const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.prontuario,.json,application/json,application/octet-stream';
@@ -3208,7 +3210,7 @@ function escolherOutroU(id) {
 function itemPacU(q, s, botao) {
   const r = resumoUniao(q);
   return `<div class="ret-item"><div style="flex:1"><b>${esc(q.nome)}</b>
-    <small style="display:block;color:var(--suave)">${[q.nascimento ? fmtData(q.nascimento) : '', q.cpf ? 'CPF ' + esc(q.cpf) : '', r.n ? `${r.n} registro(s), último ${fmtData(r.ate)}` : 'sem registros'].filter(Boolean).join(' · ')}</small>
+    <small style="display:block;color:var(--suave)">${[q.nascimento ? fmtData(q.nascimento) : '', q.cpf ? 'CPF ' + esc(q.cpf) : '', r.n ? `${pl(r.n, 'registro', 'registros')}, último ${fmtData(r.ate)}` : 'sem registros'].filter(Boolean).join(' · ')}</small>
     ${s ? `<small style="display:block">${s.motivos.map(m => `<span class="tag azul" style="margin:.15rem .25rem 0 0">${esc(m)}</span>`).join('')}${s.alertas.map(m => `<span class="tag ruim" style="margin:.15rem .25rem 0 0">${esc(m)}</span>`).join('')}</small>` : ''}</div>${botao}</div>`;
 }
 function telaUnir() {
@@ -3225,12 +3227,12 @@ function telaDuplicados() {
   <p style="color:var(--suave);margin-top:0">Pacientes com nomes parecidos, mesmo CPF ou mesma data de nascimento. Toque em “Comparar” para ver os dois lado a lado e decidir se une.</p>
   ${pares.length ? `<div class="card">${pares.slice(0, 80).map(x => `<div class="ret-item" style="display:block;padding:.6rem 0">
       <div class="row" style="justify-content:space-between;align-items:flex-start"><div style="flex:1;min-width:14rem">
-        ${[x.a, x.b].map(p => { const r = resumoUniao(p); return `<div><b>${esc(p.nome)}</b> <small style="color:var(--suave)">${[p.nascimento ? fmtData(p.nascimento) : '', p.cpf ? 'CPF ' + esc(p.cpf) : '', r.n ? r.n + ' registro(s)' : 'sem registros'].filter(Boolean).join(' · ')}</small></div>`; }).join('')}
+        ${[x.a, x.b].map(p => { const r = resumoUniao(p); return `<div><b>${esc(p.nome)}</b> <small style="color:var(--suave)">${[p.nascimento ? fmtData(p.nascimento) : '', p.cpf ? 'CPF ' + esc(p.cpf) : '', r.n ? pl(r.n, 'registro', 'registros') : 'sem registros'].filter(Boolean).join(' · ')}</small></div>`; }).join('')}
         <small>${x.s.motivos.map(m => `<span class="tag azul" style="margin:.2rem .25rem 0 0">${esc(m)}</span>`).join('')}${x.s.alertas.map(m => `<span class="tag ruim" style="margin:.2rem .25rem 0 0">${esc(m)}</span>`).join('')}</small></div>
         <div class="row"><button class="btn sm pri" data-act="uni-comparar-par" data-a="${x.a.id}" data-b="${x.b.id}">Comparar</button><button class="btn sm link" data-act="uni-nao-dup" data-a="${x.a.id}" data-b="${x.b.id}">Não são a mesma pessoa</button></div></div></div>`).join('')}
       ${pares.length > 80 ? `<p style="color:var(--suave)">Mostrando 80 de ${pares.length}.</p>` : ''}</div>`
     : '<div class="card vazio">Nenhum par de cadastros parecido encontrado.</div>'}
-  ${naoDup().length ? `<p style="text-align:center"><button class="btn sm link" style="color:var(--suave)" data-act="uni-limpar-nao-dup">Mostrar de novo os ${naoDup().length} par(es) marcados como “não são a mesma pessoa”</button></p>` : ''}`;
+  ${naoDup().length ? `<p style="text-align:center"><button class="btn sm link" style="color:var(--suave)" data-act="uni-limpar-nao-dup">Mostrar de novo ${naoDup().length === 1 ? 'o par marcado' : `os ${naoDup().length} pares marcados`} como “não são a mesma pessoa”</button></p>` : ''}`;
 }
 function telaEscolherUniao(A) {
   const u = S.uni, par = parecidosCom(A.id);
@@ -3266,7 +3268,7 @@ function telaCompararUniao(A, B) {
     return `<tr${conflito ? ' style="background:#fbf3e6"' : ''}><th style="text-align:left;font-weight:600;padding:.4rem;vertical-align:top">${rot}</th><td style="padding:.4rem;vertical-align:top">${cel('a', va)}</td><td style="padding:.4rem;vertical-align:top">${cel('b', vb)}</td>
       <td style="padding:.4rem;vertical-align:top;color:var(--suave);font-size:.85rem">${somar ? 'junta os dois' : conflito ? 'escolha um' : ''}</td></tr>`;
   }).join('');
-  const resumoCel = r => `${r.n ? `<b>${r.n}</b> registro(s)<br><small>${esc(r.partes.join(', '))}</small><br><small>${fmtData(r.de)} a ${fmtData(r.ate)}</small>` : 'Nenhum registro'}${r.assinados ? `<br><small>${r.assinados} assinado(s) com VIDaaS</small>` : ''}${r.pags ? `<br><small>${r.pags} pagamento(s)</small>` : ''}`;
+  const resumoCel = r => `${r.n ? `<b>${r.n}</b> ${r.n === 1 ? 'registro' : 'registros'}<br><small>${esc(r.partes.join(', '))}</small><br><small>${fmtData(r.de)} a ${fmtData(r.ate)}</small>` : 'Nenhum registro'}${r.assinados ? `<br><small>${pl(r.assinados, 'assinado', 'assinados')} com VIDaaS</small>` : ''}${r.pags ? `<br><small>${pl(r.pags, 'pagamento', 'pagamentos')}</small>` : ''}`;
   const medsCel = r => r.meds.length ? r.meds.map(m => `${esc(m.nome)} ${esc(m.dose || '')}`).join('<br>') : '<span style="color:var(--suave)">—</span>';
   const nomeMed = m => semAcento(m.nome).replace(/\s+/g, ' ').trim();
   const ativasP = new Set((P.medicacoes || []).filter(m => !m.fim).map(nomeMed));
@@ -3508,7 +3510,7 @@ function telaEscala() {
   ${e.itens.map((_, i) => { const it = itemEsc(e, i); return `<div class="form-sec esc-item"><div class="esc-q">${typeof e.itens[i] === 'string' ? (i + 1) + '. ' : ''}${esc(it.t)}</div>
     <div class="esc-ops">${it.op.map(([rot, v]) => `<label class="esc-op ${r.resp[i] === v ? 'on' : ''}"><input type="radio" name="q${i}" data-q="${i}" value="${v}" ${r.resp[i] === v ? 'checked' : ''}><span class="v">${v}</span><span>${esc(rot)}</span></label>`).join('')}</div></div>`; }).join('')}
   <div class="form-sec"><label class="f"><span>Observações (opcional)</span><textarea id="esc-obs" rows="2">${esc(r.obs)}</textarea></label></div>
-  <div class="barra-acoes esc-barra"><span class="salvo" id="esc-res"><b>${res.total}</b>/${res.maximo} · ${esc(res.interp)}${faltam ? ` · faltam ${faltam} item(ns)` : ''}</span>
+  <div class="barra-acoes esc-barra"><span class="salvo" id="esc-res"><b>${res.total}</b>/${res.maximo} · ${esc(res.interp)}${faltam ? ` · ${faltam === 1 ? 'falta 1 item' : `faltam ${faltam} itens`}` : ''}</span>
     ${e.aplicacao === 'Autoaplicável' ? '<button type="button" class="btn" data-act="esc-branco">Imprimir em branco</button>' : ''}
     <button type="button" class="btn" data-act="esc-trocar">Outra escala</button>
     <button type="button" class="btn pri" data-act="esc-salvar">Salvar resultado</button></div>`;
@@ -3521,7 +3523,7 @@ function ligarEscala() {
       r.resp[Number(el.dataset.q)] = Number(el.value);
       el.closest('.esc-ops').querySelectorAll('.esc-op').forEach(x => x.classList.toggle('on', x.contains(el)));
       const e = ESCALAS[r.chave], res = calcularEscala(r.chave, r.resp), faltam = e.itens.length - r.resp.filter(v => v !== undefined && v !== null).length;
-      $('#esc-res').innerHTML = `<b>${res.total}</b>/${res.maximo} · ${esc(res.interp)}${faltam ? ` · faltam ${faltam} item(ns)` : ''}`;
+      $('#esc-res').innerHTML = `<b>${res.total}</b>/${res.maximo} · ${esc(res.interp)}${faltam ? ` · ${faltam === 1 ? 'falta 1 item' : `faltam ${faltam} itens`}` : ''}`;
     }
   });
   m.addEventListener('input', ev => { if (ev.target.id === 'esc-obs') r.obs = ev.target.value; if (ev.target.id === 'esc-data') r.data = ev.target.value; });
@@ -3529,7 +3531,7 @@ function ligarEscala() {
 async function salvarEscala() {
   const r = S.escRasc, p = paciente(r.patientId), e = ESCALAS[r.chave], s = S.dados.settings;
   const faltam = e.itens.map((_, i) => i).filter(i => r.resp[i] === undefined || r.resp[i] === null);
-  if (faltam.length) return aviso(`Faltam ${faltam.length} item(ns): ${faltam.slice(0, 8).map(i => i + 1).join(', ')}${faltam.length > 8 ? '…' : ''}.`);
+  if (faltam.length) return aviso(`${faltam.length === 1 ? 'Falta 1 item' : `Faltam ${faltam.length} itens`}: ${faltam.slice(0, 8).map(i => i + 1).join(', ')}${faltam.length > 8 ? '…' : ''}.`);
   const res = calcularEscala(r.chave, r.resp);
   const ok = await confirmar({titulo: 'Salvar resultado?', texto: `<b>${esc(e.sigla)}: ${res.total}/${res.maximo}</b> – ${esc(res.interp)}${res.alerta ? `<br><br><b>⚠ ${esc(res.alerta)}</b>` : ''}<br><br>O resultado fica registrado no prontuário e não pode ser alterado depois.`, ok: 'Salvar'});
   if (!ok) return;
@@ -3723,7 +3725,7 @@ function telaPreCaixa() {
   <div class="row" style="margin-bottom:1rem"><button class="btn" data-act="pre-buscar">Verificar agora</button><button class="btn" data-act="pre-copiar-link">Copiar link do paciente</button><button class="btn" data-act="pre-copiar-convite">Copiar mensagem de convite</button></div>
   ${S.preErro ? `<div class="banner alerta">${esc(S.preErro)}</div>` : ''}
   ${bons.map(cartaoPre).join('')}
-  ${ruins.length ? `<div class="card"><h3>${ruins.length} envio(s) que não consegui abrir</h3><p style="margin:.3rem 0 .8rem;color:var(--suave)">Não foram feitos pelo formulário ou usam uma chave que este aparelho não tem. Se a pré-consulta foi configurada em outro aparelho, atualize pelo Backup antes de apagar.</p><button class="btn sm perigo" data-act="pre-apagar-ruins">Apagar da caixa</button></div>` : ''}
+  ${ruins.length ? `<div class="card"><h3>${ruins.length === 1 ? '1 envio que não consegui abrir' : ruins.length + ' envios que não consegui abrir'}</h3><p style="margin:.3rem 0 .8rem;color:var(--suave)">Não foram feitos pelo formulário ou usam uma chave que este aparelho não tem. Se a pré-consulta foi configurada em outro aparelho, atualize pelo Backup antes de apagar.</p><button class="btn sm perigo" data-act="pre-apagar-ruins">Apagar da caixa</button></div>` : ''}
   ${itens.length ? '' : `<div class="card vazio">Nenhuma pré-consulta aguardando.${S.preEm ? ' Verificado às ' + new Date(S.preEm).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}) + '.' : ''}</div>`}`;
 }
 function cartaoPre(it) {
@@ -3799,7 +3801,7 @@ async function preDescartar(id) {
 }
 async function preApagarRuins() {
   const ruins = (S.preCaixa || []).filter(x => x.erro); if (!ruins.length) return;
-  if (!await confirmar({titulo: 'Apagar envios ilegíveis?', texto: `${ruins.length} envio(s) que este aparelho não consegue abrir serão apagados da caixa de entrada. Isso não pode ser desfeito.`, ok: 'Apagar', perigo: true})) return;
+  if (!await confirmar({titulo: 'Apagar envios ilegíveis?', texto: `${pl(ruins.length, 'envio', 'envios')} que este aparelho não consegue abrir serão apagados da caixa de entrada. Isso não pode ser desfeito.`, ok: 'Apagar', perigo: true})) return;
   for (const x of ruins) { try { await preApi('/caixa/' + x.id, {metodo: 'DELETE'}); S.preCaixa = S.preCaixa.filter(y => y.id !== x.id); } catch (e) { aviso(e.message, 6000); break; } }
   auditar('Envios ilegíveis da pré-consulta apagados', String(ruins.length)); await salvar(); render();
 }
@@ -4759,7 +4761,7 @@ function areaBlocoAdesao(d) {
   return `<div class="area-sec"><h3>Adesão aos remédios</h3>
     <div class="row" style="gap:.4rem"><span class="tag ${cls(p7)}">7 dias: ${p7 === null ? 'sem doses previstas' : p7 + '%'}</span><span class="tag ${cls(p30)}">30 dias: ${p30 === null ? 'sem doses previstas' : p30 + '%'}</span><small class="ag-suave">doses marcadas como tomadas, até ontem</small></div>
     <div class="area-faixa" aria-label="Adesão dia a dia nos últimos 30 dias">${dias.map(x => { const a = porDia.get(x); const c = !a || !a.previstas ? 'sem' : a.tomadas >= a.previstas ? 'toda' : a.tomadas > 0 ? 'parte' : 'nada';
-      return `<span class="area-d ${c}${x === hoje ? ' hoje' : ''}" title="${fmtData(x)}: ${a && a.previstas ? `${a.tomadas} de ${a.previstas} dose(s) tomada(s)${a.puladas ? `, ${a.puladas} pulada(s)` : ''}` : 'sem registro'}"></span>`; }).join('')}</div>
+      return `<span class="area-d ${c}${x === hoje ? ' hoje' : ''}" title="${fmtData(x)}: ${a && a.previstas ? `${a.tomadas} de ${a.previstas === 1 ? '1 dose tomada' : a.previstas + ' doses tomadas'}${a.puladas ? `, ${pl(a.puladas, 'pulada', 'puladas')}` : ''}` : 'sem registro'}"></span>`; }).join('')}</div>
     <small class="ag-suave">${fmtData(dias[0])} a hoje · <span class="area-d toda"></span> todas <span class="area-d parte"></span> parte <span class="area-d nada"></span> nenhuma <span class="area-d sem"></span> sem registro</small></div>`;
 }
 function areaBlocoDiario(d) {
@@ -4772,7 +4774,7 @@ function areaBlocoDiario(d) {
   const tomou = {sim: 0, parte: 0, nao: 0}; for (const x of ult) if (x.tomouRemedio) tomou[x.tomouRemedio]++;
   const nTomou = tomou.sim + tomou.parte + tomou.nao;
   const nota = x => `<div class="lit-ex" style="display:block"><small>${fmtData(x.data)}${x.humor !== null ? ` · humor ${x.humor}` : ''}${x.sonoHoras !== null ? ` · sono ${fmtNum(x.sonoHoras)} h` : ''}${x.sonoQualidade !== null ? ` · qualidade ${x.sonoQualidade}/5` : ''}${x.tomouRemedio ? ` · remédios: ${AREA_TOMOU[x.tomouRemedio]}` : ''}</small><div style="overflow-wrap:anywhere">${esc(x.nota)}</div></div>`;
-  return `<div class="area-sec"><h3>Diário <small class="ag-suave" style="font-weight:400">últimos 30 dias · ${ult.length} dia(s) preenchido(s)</small></h3>
+  return `<div class="area-sec"><h3>Diário <small class="ag-suave" style="font-weight:400">últimos 30 dias · ${ult.length === 1 ? '1 dia preenchido' : ult.length + ' dias preenchidos'}</small></h3>
     <div class="row" style="justify-content:space-between"><b style="font-size:.9rem">Humor (0 a 10)</b><small class="ag-suave">${humor.length ? 'média ' + media(humor.map(x => x.y)) : 'sem registro'}</small></div>
     ${humor.length > 1 ? minigrafico(humor, {min: 0, max: 10, cor: v => v <= 3 ? '#a3442f' : v <= 5 ? '#b08d3c' : '#4a5a3c'}) : humor.length ? `<small>${fmtData(humor[0].x)}: ${humor[0].y}</small>` : ''}
     <div class="row" style="justify-content:space-between;margin-top:.3rem"><b style="font-size:.9rem">Sono (horas)</b><small class="ag-suave">${sono.length ? 'média ' + media(sono.map(x => x.y)) + ' h' : 'sem registro'}</small></div>
@@ -4924,6 +4926,10 @@ const somarDias = (iso, n) => { const d = new Date(iso + 'T12:00'); d.setDate(d.
 const diasEntre = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 86400000);
 const fmtNum = (n, cas = 1) => n === null || n === undefined || isNaN(n) ? '' : Number(n).toLocaleString('pt-BR', {maximumFractionDigits: cas});
 const fmtReal = v => (Number(v) || 0).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+// Dinheiro como se escreve no Brasil: "1.200", "1.200,50", "R$ 500,00", "450" (antes "1.200" virava R$ 1,20)
+const numReal = x => { let t = String(x || '').replace(/[^\d.,-]/g, ''); if (!t) return null;
+  if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+  const n = parseFloat(t); return isNaN(n) ? null : n; };
 const RE_ANTIPSI = /quetiapina|olanzapina|risperidona|aripiprazol|clozapina|paliperidona|ziprasidona|lurasidona|asenapina|brexpiprazol|cariprazina|haloperidol|clorpromazina|levomepromazina|periciazina|pimozida|sulpirida|amissulprida|zuclopentixol|flufenazina|tioridazina|penfluridol|seroquel|zyprexa|risperdal|abilify|aristab|leponex|invega|geodon|latuda|rexulti|vraylar/i;
 const RE_METAB = new RegExp(RE_ANTIPSI.source + '|valpro|divalpro|depakote|depakene|valpakine|epilenil|torval|l[ií]tio|carbolit|mirtazapina', 'i');
 const RE_CLOZ = /clozapina|leponex/i;
@@ -5042,7 +5048,7 @@ async function salvarMonitor() {
   await salvar();
   S.monRasc = null;
   abrirPaciente(p.id);
-  aviso(alertas.length ? `Salvo, com ${alertas.length} alerta(s).` : 'Sinais e exames salvos.', 5000);
+  aviso(alertas.length ? `Salvo, com ${pl(alertas.length, 'alerta', 'alertas')}.` : 'Sinais e exames salvos.', 5000);
 }
 function linhaPrazo(rot, ult, meses, unidade = '', k = null, p = null) {
   const venc = ult ? somarMeses(ult.x, meses) : null, atras = !ult || venc < hojeStr();
@@ -5308,7 +5314,7 @@ function painelLMEs() {
   const lst = lmesARenovar(); if (!lst.length) return '';
   const hoje = hojeStr();
   return `<div class="card"><h2>LMEs a renovar (${lst.length})</h2>${lst.map(x => { const d = diasEntre(hoje, x.venc); return `<div class="ret-item"><div><button class="btn link" style="padding:0;min-height:0;font-weight:600" data-act="abrir-paciente" data-id="${x.p.id}">${esc(x.p.nome)}</button>
-    <small style="display:block;color:var(--suave)">LME de ${fmtData(x.l.data)}${x.meds ? ' · ' + esc(x.meds.slice(0, 80)) : ''} · ${d < 0 ? `<b style="color:var(--terracota)">venceu há ${-d} dia(s)</b>` : d === 0 ? '<b>vence hoje</b>' : `vence em ${d} dia(s) (${fmtData(x.venc)})`}</small></div>
+    <small style="display:block;color:var(--suave)">LME de ${fmtData(x.l.data)}${x.meds ? ' · ' + esc(x.meds.slice(0, 80)) : ''} · ${d < 0 ? `<b style="color:var(--terracota)">venceu há ${pl(-d, 'dia', 'dias')}</b>` : d === 0 ? '<b>vence hoje</b>' : `vence em ${pl(d, 'dia', 'dias')} (${fmtData(x.venc)})`}</small></div>
     <div class="row" style="gap:.3rem;flex-wrap:nowrap"><button class="btn sm" data-act="nova-lme" data-pid="${x.p.id}">Renovar</button><button class="btn sm link" data-act="lme-dispensar" data-pid="${x.p.id}" data-r="${x.l.id}" title="Não renovar">✕</button></div></div>`; }).join('')}
     <p style="color:var(--suave);font-size:.8rem;margin:.5rem 0 0">Considera 90 dias (3 competências) a partir da data da última LME de cada paciente. Mostra as que vencem nos próximos 20 dias.</p></div>`;
 }
@@ -5317,7 +5323,7 @@ function painelLMEs() {
 const pags = () => (S.dados.pagamentos = S.dados.pagamentos || []);
 const pagsDe = pid => pags().filter(x => pidDe(x) === raizId(pid) && !x.excluido).sort((a, b) => (b.data + b.criadoEm).localeCompare(a.data + a.criadoEm));
 const FORMAS_PAG = ['Pix', 'Dinheiro', 'Cartão de débito', 'Cartão de crédito', 'Transferência', 'Outro'];
-function valorPadrao(p) { return numBR(p.valorConsulta) || numBR(S.dados.settings.valorConsulta) || 0; }
+function valorPadrao(p) { return numReal(p.valorConsulta) || numReal(S.dados.settings.valorConsulta) || 0; }
 function lancarPagamentoAuto(reg) {
   const p = paciente(reg.patientId), s = S.dados.settings;
   if (s.pagAuto === 'nao' || !p || p.tipoAtend === 'Convênio' || !['primeira', 'evolucao'].includes(reg.tipo)) return false;
@@ -5342,7 +5348,7 @@ function modalPagamento(pid, id) {
     m.querySelector('[data-m=nao]').onclick = fechar;
     if (ex) m.querySelector('[data-m=del]').onclick = async () => { fechar(); if (!await confirmar({titulo: 'Excluir pagamento?', texto: `${fmtReal(ex.valor)} de ${fmtData(ex.data)}.`, ok: 'Excluir', perigo: true})) return; ex.excluido = true; ex.atualizadoEm = agoraISO(); auditar('Pagamento excluído', `${p.nome}: ${fmtReal(ex.valor)} de ${fmtData(ex.data)}`, pid); await salvar(); render(); };
     m.querySelector('[data-m=sim]').onclick = async () => {
-      const g = s => m.querySelector(s).value.trim(), valor = numBR(g('#pg-valor'));
+      const g = s => m.querySelector(s).value.trim(), valor = numReal(g('#pg-valor'));
       if (valor === null || valor < 0) return aviso('Informe o valor.');
       const dados = {data: g('#pg-data') || hojeStr(), valor, status: g('#pg-status'), forma: g('#pg-forma'), obs: g('#pg-obs'), pagador: g('#pg-pagador'), pagadorCpf: g('#pg-pcpf'), recibo: m.querySelector('#pg-recibo').checked, atualizadoEm: agoraISO()};
       if (ex) Object.assign(ex, dados); else pags().push({id: uid(), patientId: pid, refId: null, criadoEm: agoraISO(), ...dados});
@@ -5370,8 +5376,8 @@ function cartaoPagamentos(p) {
   if (p.tipoAtend === 'Convênio' && !lst.length) return '';
   const pend = lst.filter(x => x.status === 'pendente'), semRec = lst.filter(x => x.status === 'pago' && !x.recibo);
   return `<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:.3rem"><h2 style="margin:0">Pagamentos</h2><button class="btn sm" data-act="pag-novo" data-pid="${p.id}">+ Lançar</button></div>
-    ${pend.length ? `<div style="margin-bottom:.3rem"><span class="tag pend">${pend.length} pendente(s): ${fmtReal(pend.reduce((a, x) => a + x.valor, 0))}</span></div>` : ''}
-    ${semRec.length ? `<div style="margin-bottom:.3rem"><span class="tag ruim">${semRec.length} recibo(s) a emitir</span></div>` : ''}
+    ${pend.length ? `<div style="margin-bottom:.3rem"><span class="tag pend">${pl(pend.length, 'pendente', 'pendentes')}: ${fmtReal(pend.reduce((a, x) => a + x.valor, 0))}</span></div>` : ''}
+    ${semRec.length ? `<div style="margin-bottom:.3rem"><span class="tag ruim">${pl(semRec.length, 'recibo', 'recibos')} a emitir</span></div>` : ''}
     ${lst.length ? lst.slice(0, 6).map(x => linhaPag(x, false)).join('') + (lst.length > 6 ? `<details><summary style="cursor:pointer;color:var(--suave);padding:.3rem 0">mais ${lst.length - 6}</summary>${lst.slice(6).map(x => linhaPag(x, false)).join('')}</details>` : '') : '<div class="vazio" style="padding:.6rem 0">Nenhum pagamento lançado.</div>'}
   </div>`;
 }
@@ -5382,7 +5388,7 @@ function painelFinanceiro() {
   return `<div class="card"><h2>Financeiro</h2>
     <div class="kpis" style="margin-bottom:.6rem"><div class="kpi" style="box-shadow:none;border:1px solid #eee3d1"><div class="n" style="font-size:1.3rem">${fmtReal(rec.reduce((a, x) => a + x.valor, 0))}</div><div class="l">recebido em ${['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'][+mes.slice(5) - 1]} (${rec.length})</div></div>
     <div class="kpi" style="box-shadow:none;border:1px solid #eee3d1"><div class="n" style="font-size:1.3rem">${fmtReal(pend.reduce((a, x) => a + x.valor, 0))}</div><div class="l">pendente (${pend.length})</div></div>
-    <div class="kpi" style="box-shadow:none;border:1px solid #eee3d1"><div class="n" style="font-size:1.3rem;${semRec.length ? 'color:var(--terracota)' : ''}">${semRec.length}</div><div class="l">recibo(s) a emitir no Receita Saúde</div></div></div>
+    <div class="kpi" style="box-shadow:none;border:1px solid #eee3d1"><div class="n" style="font-size:1.3rem;${semRec.length ? 'color:var(--terracota)' : ''}">${semRec.length}</div><div class="l">${semRec.length === 1 ? 'recibo' : 'recibos'} a emitir no Receita Saúde</div></div></div>
     ${semRec.length ? `<h3 style="margin:.2rem 0">Recibos a emitir</h3>${semRec.slice(0, 8).map(x => linhaPag(x, true)).join('')}${semRec.length > 8 ? `<p style="color:var(--suave);font-size:.85rem">e mais ${semRec.length - 8}.</p>` : ''}
       <p style="color:var(--suave);font-size:.8rem;margin:.5rem 0 0">Emita pelo Receita Saúde (app Receita Federal ou Carnê-Leão Web, no e-CAC), de preferência no dia do pagamento. “Copiar” leva CPF do pagador e do paciente, valor e data.</p>` : ''}
     ${pend.length ? `<details style="margin-top:.5rem"><summary style="cursor:pointer;color:var(--suave)">Pagamentos pendentes (${pend.length})</summary>${pend.sort((a, b) => a.data.localeCompare(b.data)).map(x => linhaPag(x, true)).join('')}</details>` : ''}
@@ -5472,7 +5478,7 @@ function htmlResumo(p) {
       ${p.responsavel ? `<br>Responsável / emergência: ${esc(p.responsavel)}` : ''}
       ${p.alergias || (prim && prim.campos.alergias) ? `<br><b style="color:#a3442f">Alergias: ${esc(p.alergias || prim.campos.alergias)}</b>` : ''}</div>
     <div class="res-grid"><div>
-      ${sec('Acompanhamento', li([ats.length ? `${ats.length} atendimento(s): de ${fmtData(ats[ats.length - 1].data)} a ${fmtData(ats[0].data)}` : 'Sem atendimentos registrados', ret && ret.prev ? `Retorno previsto: <b>${fmtData(ret.prev)}</b>${ret.prev < hojeStr() ? ' (atrasado)' : ''}` : '', lme ? `LME de ${fmtData(lme.data)} · renovar até ${fmtData(somarDias(lme.data, 90))}` : '']))}
+      ${sec('Acompanhamento', li([ats.length ? `${pl(ats.length, 'atendimento', 'atendimentos')}: de ${fmtData(ats[ats.length - 1].data)} a ${fmtData(ats[0].data)}` : 'Sem atendimentos registrados', ret && ret.prev ? `Retorno previsto: <b>${fmtData(ret.prev)}</b>${ret.prev < hojeStr() ? ' (atrasado)' : ''}` : '', lme ? `LME de ${fmtData(lme.data)} · renovar até ${fmtData(somarDias(lme.data, 90))}` : '']))}
       ${sec('Diagnósticos (CID-10)', li([...cids.values()].slice(0, 6).map(x => `${esc(x.c)} <span class="res-d">${fmtData(x.data)}</span>`)))}
       ${sec('Medicações em uso', ativas.length ? li(ativas.map(m => `<b>${esc(m.nome)}</b> ${esc(m.dose || '')}${m.posologia ? ' – ' + esc(m.posologia) : ''}${m.inicio ? ` <span class="res-d">desde ${fmtData(m.inicio)}</span>` : ''}`)) : '<p>Nenhuma.</p>')}
       ${sec('Já usou', li(susp.slice(0, 8).map(m => `${esc(m.nome)} ${esc(m.dose || '')} <span class="res-d">${m.inicio ? fmtData(m.inicio) : '?'}–${fmtData(m.fim)}${m.motivo ? ' · ' + esc(corta(m.motivo, 60)) : ''}</span>`).concat(prim && prim.campos.med_previas ? [esc(corta(prim.campos.med_previas, 260))] : [])))}
