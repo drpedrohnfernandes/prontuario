@@ -56,7 +56,7 @@ h1{font-style:italic;font-weight:500;color:var(--musgo)}
 /* Campos */
 label.f{display:block;margin-bottom:.9rem}
 label.f > span{display:block;font-size:.88rem;font-weight:600;color:#465046;margin-bottom:.3rem}
-input[type=text],input[type=password],input[type=date],input[type=tel],input[type=email],input[type=number],select,textarea{width:100%;padding:.65em .75em;border:1px solid var(--linha);border-radius:10px;background:#fff;font-size:16px;min-height:44px}
+input[type=text],input[type=search],input[type=password],input[type=date],input[type=tel],input[type=email],input[type=number],select,textarea{width:100%;padding:.65em .75em;border:1px solid var(--linha);border-radius:10px;background:#fff;font-size:16px;min-height:44px}
 textarea{resize:vertical;line-height:1.5}
 input:focus,select:focus,textarea:focus{outline:2px solid #9fb08d;outline-offset:0;border-color:#9fb08d}
 .erro{color:var(--terracota);font-size:.9rem;min-height:1.2em;margin:.2rem 0 .6rem}
@@ -540,7 +540,7 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
    Dados guardados só neste aparelho, criptografados (AES-256-GCM)
    com chave derivada da senha (PBKDF2-SHA256, 310 mil iterações).
    ============================================================ */
-const APP_VERSAO = '1.28.3';
+const APP_VERSAO = '1.28.4';
 const GOOGLE_CLIENT_ID_PADRAO = '49683390904-f22stdkgad331f0cmudrsj7k5lljum6d.apps.googleusercontent.com';
 const ITERACOES = 310000;
 const NOME_PASTA_DRIVE = 'Prontuário – Backups';
@@ -553,7 +553,7 @@ const agoraISO = () => new Date().toISOString();
 const hojeStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
 const fmtData = s => { if (!s) return ''; const [a,m,d] = s.slice(0,10).split('-'); return `${d}/${m}/${a}`; };
 const fmtDataHora = iso => { if (!iso) return ''; const d = new Date(iso); return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); };
-const idade = nasc => { if (!nasc) return ''; const n = new Date(nasc + 'T12:00'); const h = new Date(); let i = h.getFullYear() - n.getFullYear(); const m = h.getMonth() - n.getMonth(); if (m < 0 || (m === 0 && h.getDate() < n.getDate())) i--; return i >= 0 ? i + ' anos' : ''; };
+const idade = nasc => { if (!nasc) return ''; const n = new Date(nasc + 'T12:00'); const h = new Date(); let i = h.getFullYear() - n.getFullYear(); const m = h.getMonth() - n.getMonth(); if (m < 0 || (m === 0 && h.getDate() < n.getDate())) i--; return i >= 0 ? i + (i === 1 ? ' ano' : ' anos') : ''; };
 // Plural certo: pl(1, 'registro', 'registros') → "1 registro"; pl(3, ...) → "3 registros"
 const pl = (n, um, varios) => n + ' ' + (Number(n) === 1 ? um : varios);
 const iniciais = nome => (nome || '?').split(/\s+/).filter(Boolean).slice(0,2).map(p => p[0].toUpperCase()).join('');
@@ -966,7 +966,7 @@ function render() {
     <div class="body">
       <aside class="sidebar">
         <div class="busca">
-          <input type="text" id="busca" placeholder="Buscar paciente…" value="${esc(S.busca)}" autocomplete="off">
+          <input type="search" id="busca" placeholder="Nome, CPF ou telefone…" aria-label="Buscar paciente" value="${esc(S.busca)}" autocomplete="off" enterkeyhint="search" spellcheck="false">
           <button class="btn pri" data-act="novo-paciente">+ Novo paciente</button>
         </div>
         <div class="abas-lista" id="abas-lista">${abasLista()}</div>
@@ -1533,7 +1533,7 @@ function telaFormPaciente() {
       <label class="f"><span>Nome completo *</span><input type="text" name="nome" value="${v('nome')}" required></label>
       <div class="grid3">
         <label class="f"><span>Data de nascimento</span><input type="text" name="nascimento" value="${esc(/^\d{4}-\d{2}-\d{2}$/.test(p.nascimento || '') ? fmtData(p.nascimento) : (p.nascimento || ''))}" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" data-masc="data" autocomplete="off"></label>
-        <label class="f"><span>Sexo</span><select name="sexo">${['','Feminino','Masculino','Outro'].map(o => `<option ${p.sexo === o ? 'selected' : ''}>${o}</option>`).join('')}</select></label>
+        <label class="f"><span>Sexo</span><select name="sexo">${['','Feminino','Masculino','Outro'].map(o => `<option value="${o}" ${(p.sexo || '') === o ? 'selected' : ''}>${o || 'Selecione…'}</option>`).join('')}</select></label>
         <label class="f"><span>CPF</span><input type="text" name="cpf" value="${v('cpf')}" inputmode="numeric" data-masc="cpf" placeholder="000.000.000-00"></label>
       </div>
       <div class="grid2">
