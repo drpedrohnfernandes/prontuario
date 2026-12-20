@@ -712,7 +712,7 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
    Dados guardados só neste aparelho, criptografados (AES-256-GCM)
    com chave derivada da senha (PBKDF2-SHA256, 310 mil iterações).
    ============================================================ */
-const APP_VERSAO = '1.35.0';
+const APP_VERSAO = '1.35.1';
 const GOOGLE_CLIENT_ID_PADRAO = '49683390904-f22stdkgad331f0cmudrsj7k5lljum6d.apps.googleusercontent.com';
 const ITERACOES = 310000;
 const NOME_PASTA_DRIVE = 'Prontuário – Backups';
@@ -4433,6 +4433,7 @@ async function agBuscar(silencioso) {
 }
 // Chamado pelo render() ao mostrar a área: busca se ainda não buscou ou se a última tentativa tem mais de 2 minutos
 function agAoEntrar() {
+  if (S.agTab === undefined) { S.agTab = 'calendario'; agRedesenhar(true); } // 1.35.1: o Calendário é a primeira tela da Agenda do app
   if (agLigada() && !S._agBuscando && Date.now() - ((S.agApp || {}).tentadoEm || 0) > 2 * 60000) agBuscar(true);
   if (agLigada() && S.agTab === 'agenda' && !(S.agc && (S.agc.d || S.agc.carregando))) agcBuscar(true);
   if (agLigada() && S.agTab === 'calendario') calBuscar(false);
