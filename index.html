@@ -522,6 +522,90 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
 .ag-modo [hidden]{display:none}
 .ag-modo .ag-forma{padding:0 0 .4rem 1.9rem;min-height:0}
 .ag-modo .ag-forma select{width:100%}
+/* Calendário da Agenda do app (1.35.0) */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cal-barra{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;justify-content:space-between;margin-bottom:.6rem}
+.cal-nav{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.cal-nav .btn.sm{min-height:44px;min-width:44px}
+.cal-nav .btn.cal-seta{font-size:1.5rem;line-height:1;padding:0 .6em}
+.cal-titulo{font-size:1.15rem;margin:0 .3rem;font-style:normal;color:var(--texto);min-width:12ch}
+.cal-data input{min-height:44px;width:auto;padding:.4em .6em}
+.cal-vistas{display:inline-flex;border:1px solid var(--linha);border-radius:999px;overflow:hidden;background:var(--branco)}
+.cal-vistas button{border:0;background:none;min-height:44px;padding:.4rem 1.1rem;font-weight:600;cursor:pointer;color:var(--texto)}
+.cal-vistas button+button{border-left:1px solid var(--linha)}
+.cal-vistas button.on{background:var(--musgo);color:#fff}
+.cal-filtros{display:flex;flex-wrap:wrap;gap:.4rem .5rem;align-items:center;margin-bottom:.7rem}
+.cal-chip{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--linha);background:var(--branco);border-radius:999px;min-height:40px;padding:.3rem .85rem;cursor:pointer;font-weight:500;color:var(--suave)}
+.cal-chip .cal-bola{width:.8rem;height:.8rem;border-radius:50%;border:2px solid var(--c);background:transparent}
+.cal-chip.on{color:var(--texto);border-color:var(--c,var(--musgo));background:color-mix(in srgb,var(--c,var(--musgo)) 10%,#fff)}
+.cal-chip.on .cal-bola{background:var(--c)}
+.cal-todos.on{background:var(--musgo-claro);border-color:var(--musgo)}
+.cal-canc{display:inline-flex;align-items:center;gap:.35rem;min-height:40px;font-size:.92rem;cursor:pointer}
+.cal-canc input{width:20px;height:20px}
+.cal-rolar{position:relative;overflow:auto;max-height:max(440px,calc(100vh - 290px));max-height:max(440px,calc(100dvh - 290px));border:1px solid var(--linha);border-radius:12px;background:var(--branco);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.cal-cab{position:sticky;top:0;z-index:4;display:grid;grid-template-columns:52px repeat(var(--n),minmax(88px,1fr));background:var(--branco);border-bottom:1px solid var(--linha);min-width:calc(52px + var(--n) * 88px)}
+.cal-canto{border-right:1px solid var(--linha)}
+.cal-dcab{border:0;border-left:1px solid var(--linha);background:none;cursor:pointer;padding:.35rem .2rem .4rem;display:flex;flex-direction:column;align-items:center;gap:.05rem;min-height:58px;color:var(--texto)}
+.cal-dcab small{font-size:.72rem;letter-spacing:.06em;color:var(--suave);font-weight:600}
+.cal-dcab b{font-size:1.25rem;line-height:1.6rem;width:1.9rem;height:1.9rem;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+.cal-dcab.hoje b{background:var(--musgo);color:#fff}
+.cal-dcab.hoje small{color:var(--musgo)}
+.cal-fer{font-size:.68rem;line-height:1.15;color:var(--terracota);font-weight:600;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 .2rem}
+.cal-fdia{font-size:.66rem;background:#f1e3df;color:#7a3b2a;border-radius:6px;padding:0 .3rem}
+.cal-corpo{position:relative;display:grid;grid-template-columns:52px 1fr;min-width:calc(52px + var(--n) * 88px)}
+.cal-horas{position:relative;border-right:1px solid var(--linha)}
+.cal-hora{position:absolute;right:6px;transform:translateY(-.55em);font-size:.72rem;color:var(--suave);font-variant-numeric:tabular-nums}
+.cal-hora:first-child{transform:none}
+.cal-dias{display:grid;grid-template-columns:repeat(var(--n),minmax(88px,1fr));background-image:repeating-linear-gradient(to bottom,#e6dfd0 0,#e6dfd0 1px,transparent 1px,transparent 30px)}
+.cal-col{position:relative;border-left:1px solid var(--linha)}
+.cal-col.fds{background:rgba(233,225,210,.28)}
+.cal-col.fer{background:repeating-linear-gradient(135deg,rgba(180,88,58,.05) 0 8px,transparent 8px 16px)}
+.cal-col.hoje{background:rgba(74,90,60,.045)}
+.cal-ev,.cal-livre,.cal-fech,.cal-ocup{position:absolute;box-sizing:border-box;border-radius:7px;overflow:hidden;text-align:left;font:inherit;line-height:1.2}
+.cal-ev{z-index:2;cursor:pointer;border:1px solid color-mix(in srgb,var(--c) 45%,#fff);border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 17%,#fff);color:var(--texto);padding:.2rem .35rem;display:flex;flex-direction:column;gap:.05rem;box-shadow:0 1px 2px rgba(40,40,30,.12)}
+.cal-ev:hover,.cal-ev:focus-visible{background:color-mix(in srgb,var(--c) 26%,#fff);outline:2px solid var(--c);outline-offset:1px}
+.cal-ev-h{display:flex;justify-content:space-between;gap:.2rem;font-size:.72rem;color:#3d453b;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cal-ev b{font-size:.84rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cal-ev.alto b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cal-ev small{font-size:.72rem;color:#525a50;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cal-ev.curto{flex-direction:row;align-items:center;gap:.35rem}
+.cal-ev.canc{opacity:.6;border-style:dashed;border-left-style:solid;background:#f4f1eb}
+.cal-ev.canc b{text-decoration:line-through}
+.cal-ic{display:inline-flex;gap:.15rem}
+.cal-ic i,.cal-legenda i{font-style:normal;font-weight:700}
+.cal-p-ok{color:#2f7a3e}.cal-p-pend{color:#9a6a14}.cal-p-canc{color:#9a3b2a}.cal-p-neutro{color:#5f665c}
+.cal-livre{z-index:1;cursor:pointer;border:1px dashed color-mix(in srgb,var(--c) 55%,#fff);background:color-mix(in srgb,var(--c) 7%,#fff);color:color-mix(in srgb,var(--c) 75%,#222);padding:.15rem .35rem;display:flex;flex-direction:column}
+.cal-livre span{font-size:.75rem;font-weight:600;font-variant-numeric:tabular-nums}
+.cal-livre small{font-size:.68rem;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cal-livre:hover,.cal-livre:focus-visible{background:color-mix(in srgb,var(--c) 16%,#fff);border-style:solid}
+.cal-livre.so-voce{opacity:.75}
+.cal-fech{z-index:1;border:1px solid #e3cfc7;background:repeating-linear-gradient(135deg,#f6ebe7 0 6px,#fbf5f2 6px 12px);color:#7a3b2a;padding:.15rem .35rem}
+.cal-ocup{z-index:1;border:1px solid #dcd8cf;background:repeating-linear-gradient(135deg,#eeebe4 0 6px,#f7f5f0 6px 12px);color:#6b7268;padding:.15rem .35rem}
+.cal-fech small,.cal-ocup small{font-size:.68rem;white-space:nowrap}
+.cal-agora{position:absolute;left:-1px;right:0;height:2px;background:#c0392b;z-index:3;pointer-events:none}
+.cal-agora::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:#c0392b}
+.cal-rolar.um-dia .cal-cab,.cal-rolar.um-dia .cal-corpo{min-width:0}
+.cal-nada{margin:.2rem 0 .5rem;font-size:.92rem}
+.cal-legenda{display:flex;flex-wrap:wrap;gap:.3rem 1rem;font-size:.82rem;margin:.6rem 0 0}
+.cal-amostra{display:inline-block;width:1.1rem;height:.8rem;border-radius:3px;vertical-align:-1px}
+.cal-amostra.livre{border:1px dashed #7d9a6a;background:#f1f5ec}
+.cal-amostra.fechado{background:repeating-linear-gradient(135deg,#f0dcd4 0 3px,#fbf5f2 3px 6px);border:1px solid #e3cfc7}
+.cal-amostra.ocup{background:repeating-linear-gradient(135deg,#e4e0d8 0 3px,#f7f5f0 3px 6px);border:1px solid #dcd8cf}
+.cal-mes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--linha);border-radius:12px;overflow:hidden;background:var(--branco)}
+.cal-mcab{font-size:.72rem;letter-spacing:.06em;font-weight:600;color:var(--suave);text-align:center;padding:.45rem 0;border-bottom:1px solid var(--linha)}
+.cal-mdia{border:0;border-top:1px solid var(--linha);border-left:1px solid var(--linha);background:none;min-height:96px;padding:.35rem .4rem;display:flex;flex-direction:column;align-items:flex-start;gap:.15rem;cursor:pointer;text-align:left;color:var(--texto);min-width:0}
+.cal-mdia:nth-child(7n+8){border-left:0}
+.cal-mdia.fora{color:#a3a89f;background:#faf7f1}
+.cal-mdia.fds:not(.fora){background:rgba(233,225,210,.28)}
+.cal-mdia:hover,.cal-mdia:focus-visible{background:var(--musgo-claro)}
+.cal-mnum{font-weight:600;width:1.8rem;height:1.8rem;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+.cal-mdia.hoje .cal-mnum{background:var(--musgo);color:#fff}
+.cal-mqtd{font-size:.8rem;font-weight:600;color:var(--musgo)}
+.cal-pontos{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+.cal-ponto{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.cal-ponto.canc{background:transparent;border:1.5px dashed var(--c)}
+.cal-pontos small{font-size:.7rem;color:var(--suave)}
+@media (max-width:700px){.cal-mdia{min-height:70px;padding:.25rem}.cal-mqtd{font-size:.7rem}.cal-mdia .cal-fer{display:none}.cal-titulo{font-size:1rem}}
 /* Agenda: aba de configuração (1.30.0) */
 .ag-abas{display:flex;gap:.4rem;margin:.2rem 0 1rem;flex-wrap:wrap}
 .rel-nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem}
@@ -628,7 +712,7 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
    Dados guardados só neste aparelho, criptografados (AES-256-GCM)
    com chave derivada da senha (PBKDF2-SHA256, 310 mil iterações).
    ============================================================ */
-const APP_VERSAO = '1.34.0';
+const APP_VERSAO = '1.35.0';
 const GOOGLE_CLIENT_ID_PADRAO = '49683390904-f22stdkgad331f0cmudrsj7k5lljum6d.apps.googleusercontent.com';
 const ITERACOES = 310000;
 const NOME_PASTA_DRIVE = 'Prontuário – Backups';
@@ -1041,7 +1125,7 @@ function aposEntrar() {
 function bloquear(motivo) {
   gravarRascunhoJa();
   guardarOndeEstava();
-  S.chave = null; S.senha = null; S.dados = null; S.rascunho = null; S.abertos.clear(); S.preCaixa = null; S.preEm = 0; S.preErro = null; S.agApp = null; S.agc = null; S.areaPac = null; S.areaAlertas = null; S._areaVez = (S._areaVez || 0) + 1;
+  S.chave = null; S.senha = null; S.dados = null; S.rascunho = null; S.abertos.clear(); S.preCaixa = null; S.preEm = 0; S.preErro = null; S.agApp = null; S.agc = null; S.agCal = null; S.areaPac = null; S.areaAlertas = null; S._areaVez = (S._areaVez || 0) + 1;
   $('#modal-root').innerHTML = '';
   telaBloqueio();
   if (motivo) setTimeout(() => aviso(motivo), 100);
@@ -4321,7 +4405,7 @@ function agLimparPendenciaCrc(p) {
 }
 const agOrdem = (a, b) => (a.data + a.hora).localeCompare(b.data + b.hora);
 // Na aba "Agenda" (configuração) a lista de reservas não aparece: chegar a busca dela não redesenha (não tira o foco de quem digita)
-function agRedesenhar(forcar) { if (S.chave && S.view.nome === 'agenda-app' && $('#main') && (forcar === true || (S.agTab !== 'agenda' && S.agTab !== 'relatorio'))) $('#main').innerHTML = telaPrincipal(); }
+function agRedesenhar(forcar) { if (S.chave && S.view.nome === 'agenda-app' && $('#main') && (forcar === true || (S.agTab !== 'agenda' && S.agTab !== 'relatorio' && S.agTab !== 'calendario'))) { $('#main').innerHTML = telaPrincipal(); if (S.agTab === 'calendario') calRedesenhar(); } }
 async function agBuscar(silencioso) {
   if (!S.chave || !agLigada()) return;
   if (S._agBuscando) { S._agDeNovo = true; return; }
@@ -4343,7 +4427,7 @@ async function agBuscar(silencioso) {
     if (!S.chave) return;
     S.agApp = e.ag401 ? {erro: e.message, tentadoEm: Date.now(), carregando: false} : {...ant, erro: e.message, tentadoEm: Date.now(), carregando: false};
   } finally {
-    S._agBuscando = false; agRedesenhar();
+    S._agBuscando = false; agRedesenhar(); if (!S._agDeNovo && S.agApp && S.agApp.em && !S.agApp.erro) calInvalidar();
     if (S._agDeNovo) { S._agDeNovo = false; agBuscar(true); }
   }
 }
@@ -4351,6 +4435,7 @@ async function agBuscar(silencioso) {
 function agAoEntrar() {
   if (agLigada() && !S._agBuscando && Date.now() - ((S.agApp || {}).tentadoEm || 0) > 2 * 60000) agBuscar(true);
   if (agLigada() && S.agTab === 'agenda' && !(S.agc && (S.agc.d || S.agc.carregando))) agcBuscar(true);
+  if (agLigada() && S.agTab === 'calendario') calBuscar(false);
   if (agLigada() && S.agTab === 'relatorio' && !(S.agRel && (S.agRel.d || S.agRel.carregando || S.agRel.erro))) relBuscar();
   if (S.agc) agcAcertarSujo();
 }
@@ -4376,7 +4461,7 @@ function agFichaDe(r) {
 const agCamposDe = r => [['nome', 'Nome', r.nome], ['telefone', 'Telefone / WhatsApp', agFmtTel(r.telefone)], ['email', 'E-mail', r.email], ['cpf', 'CPF', agFmtCpf(r.cadastro && r.cadastro.cpf)], ['endereco', 'Endereço', agEndereco(r.cadastro)]].filter(x => x[2]);
 const agFaltando = (p, r) => agCamposDe(r).filter(([k]) => k !== 'nome' && !String(p[k] || '').trim());
 const agListaCampos = cs => cs.map(([, rot, v]) => `<b>${esc(rot)}:</b> ${esc(v)}`).join('<br>');
-const agReserva = id => ((S.agApp || {}).reservas || []).find(x => x.id === id);
+const agReserva = id => ((S.agApp || {}).reservas || []).find(x => x.id === id) || calReservas().find(x => x.id === id);
 async function agCriarFicha(id) {
   const r = agReserva(id); if (!r) return;
   if (!r.nome) return aviso('Esta reserva veio sem nome. Cadastre o paciente pelo botão “+ Novo paciente”.', 6000);
@@ -4589,7 +4674,8 @@ function agModalLink(r) {
     };
   });
 }
-function agNovo() {
+function agNovo(pre) {
+  pre = pre && /^\d{4}-\d{2}-\d{2}$/.test(pre.data || '') && agcHora(pre.hora) ? pre : null;
   if (!agLigada()) return agConfigurar();
   const fichas = S.dados.patients.filter(x => ativo(x) && x.nome).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   modal(`<h2>Novo agendamento</h2>
@@ -4659,6 +4745,13 @@ function agNovo() {
         dias = (Array.isArray(j.dias) ? j.dias : []).filter(d => d && /^\d{4}-\d{2}-\d{2}$/.test(d.data) && Array.isArray(d.horas)).map(d => ({data: d.data, horas: d.horas.filter(h => /^\d{2}:\d{2}$/.test(h)).sort()})).filter(d => d.horas.length).slice(0, 120);
         opcoes(selDia, dias.map(d => [d.data, `${agDiaSemana(d.data)}, ${fmtData(d.data)}`]), 'Sem horário livre nos próximos dias');
         mostrarHoras();
+        // Vindo do calendário: escolhe o dia e a hora tocados; se não estiverem na lista, vira encaixe com a data e a hora
+        if (pre && !pre.usado && (!pre.local || pre.local === id)) {
+          pre.usado = true;
+          const dd = dias.find(x => x.data === pre.data);
+          if (dd && dd.horas.includes(pre.hora)) { selDia.value = pre.data; mostrarHoras(); selHora.value = pre.hora; pronto(); nota.textContent = `Horário escolhido no calendário: ${agDiaSemana(pre.data).toLowerCase()}, ${fmtData(pre.data)}, às ${pre.hora}.`; }
+          else if (pre.data >= agHoje()) { const cx = q('#m-ag-encaixe'); cx.checked = true; cx.dispatchEvent(new Event('change')); q('#m-ag-enc-data').value = fmtData(pre.data); q('#m-ag-enc-hora').value = pre.hora; pronto(); nota.textContent = 'Este horário não está entre os que o app oferece agora: ficou como encaixe (lançar à mão na Doctoralia). Confira antes de marcar.'; }
+        }
       } catch (e) { if (!vivo()) return; opcoes(selDia, [], 'Não consegui buscar'); er.textContent = e.message; }
     };
     const acertarServicos = () => { const l = localAtual(), ss = l ? l.servicos : []; q('#m-ag-servico-rot').hidden = ss.length < 2; selServ.innerHTML = ss.map(x => `<option value="${esc(x.id)}">${esc(x.nome)} (${x.duracaoMin} min${x.interno ? ', só o consultório' : ''})</option>`).join(''); };
@@ -4710,6 +4803,7 @@ function agNovo() {
         locais = (Array.isArray(j) ? j : []).filter(l => l && typeof l.id === 'string' && /^[a-z0-9-]{1,30}$/.test(l.id) && typeof l.nome === 'string').map(l => ({id: l.id, nome: l.nome.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 80), pagamentoNoApp: l.pagamentoNoApp === true, valorCentavos: Number.isInteger(l.valorCentavos) && l.valorCentavos >= 0 && l.valorCentavos <= 500000 ? l.valorCentavos : null,
           servicos: (Array.isArray(l.servicos) ? l.servicos : []).slice(0, 20).map(x => x && /^[a-z0-9][a-z0-9-]{0,29}$/.test(x.id || '') && typeof x.nome === 'string' ? {id: x.id, nome: x.nome.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 60), duracaoMin: Number.isInteger(x.duracaoMin) ? x.duracaoMin : 60, valorCentavos: Number.isInteger(x.valorCentavos) && x.valorCentavos >= 0 && x.valorCentavos <= 500000 ? x.valorCentavos : null} : null).filter(Boolean)})).slice(0, 20);
         opcoes(selLocal, locais.map(l => [l.id, l.nome]), 'Nenhum local no app');
+        if (pre && pre.local && locais.some(l => l.id === pre.local)) selLocal.value = pre.local;
         acertarServicos();
         if (locais.length) carregarDias();
       } catch (e) { if (!vivo()) return; opcoes(selLocal, [], 'Não consegui buscar'); er.textContent = e.message; }
@@ -4783,8 +4877,9 @@ function telaAgendaApp() {
   if (!agLigada()) return `${cab0}<div class="card"><p style="margin-top:0">Aqui aparece o que os pacientes marcaram no app do consultório. Para começar, informe o código de acesso do app.</p><button class="btn pri" data-act="ag-config">Configurar</button></div>`;
   // Duas abas (1.30.0): as reservas e a configuração da agenda (locais, serviços, grade, exceções e prévia)
   const naAgenda = S.agTab === 'agenda';
-  const cab = `${cab0}<div class="ag-abas" role="tablist" aria-label="Agenda do app"><button class="aba${naAgenda || S.agTab === 'relatorio' ? '' : ' on'}" role="tab" aria-selected="${!naAgenda && S.agTab !== 'relatorio'}" data-act="agc-aba" data-v="reservas">Reservas</button><button class="aba${naAgenda ? ' on' : ''}" role="tab" aria-selected="${naAgenda}" data-act="agc-aba" data-v="agenda">Agenda (horários e locais)${S.agc && agcPendentes().length ? ' <span class="agc-ponto" title="Mudanças não salvas"></span>' : ''}</button><button class="aba${S.agTab === 'relatorio' ? ' on' : ''}" role="tab" aria-selected="${S.agTab === 'relatorio'}" data-act="agc-aba" data-v="relatorio">Relatório</button></div>`;
+  const cab = `${cab0}<div class="ag-abas" role="tablist" aria-label="Agenda do app"><button class="aba${naAgenda || S.agTab === 'relatorio' || S.agTab === 'calendario' ? '' : ' on'}" role="tab" aria-selected="${!naAgenda && S.agTab !== 'relatorio' && S.agTab !== 'calendario'}" data-act="agc-aba" data-v="reservas">Reservas</button><button class="aba${S.agTab === 'calendario' ? ' on' : ''}" role="tab" aria-selected="${S.agTab === 'calendario'}" data-act="agc-aba" data-v="calendario">Calendário</button><button class="aba${naAgenda ? ' on' : ''}" role="tab" aria-selected="${naAgenda}" data-act="agc-aba" data-v="agenda">Agenda (horários e locais)${S.agc && agcPendentes().length ? ' <span class="agc-ponto" title="Mudanças não salvas"></span>' : ''}</button><button class="aba${S.agTab === 'relatorio' ? ' on' : ''}" role="tab" aria-selected="${S.agTab === 'relatorio'}" data-act="agc-aba" data-v="relatorio">Relatório</button></div>`;
   if (S.agTab === 'relatorio') return `${cab}<div id="agrel">${relConteudo()}</div>`;
+  if (S.agTab === 'calendario') return `${cab}<div id="agcal">${calConteudo()}</div>`;
   if (naAgenda) return `${cab}<p class="ag-suave" style="margin-top:0">Locais, serviços e horários que o app oferece aos pacientes — inclusive horários que não existem na Doctoralia. Nada muda para os pacientes até você tocar em “Salvar”.</p><div id="agc">${agcConteudo()}</div>`;
   const a = S.agApp || {carregando: true}, hoje = agHoje(), ate = a.ate || somarDias(hoje, AG_DIAS), amanha = somarDias(hoje, 1);
   const reservas = a.reservas || [], conflitos = a.conflitos || [], devolucoes = a.devolucoes || [], liberar = a.liberar || [];
@@ -4844,6 +4939,294 @@ const ACOES_AG = {
 };
 /* ============================================================
    AGENDA DO APP — FIM DO BLOCO
+   ============================================================ */
+
+/* ============================================================
+   CALENDÁRIO — INÍCIO DO BLOCO (1.35.0, 20/12/2026)
+   Aba "Calendário" da Agenda do app: Dia · Semana · Mês, como uma agenda de papel.
+   • Lê só o intervalo que está na tela: GET /admin/reservas?de=&ate= e, para Dia e Semana, a prévia de cada local
+     (POST /admin/agenda/previa: livre, ocupado, fechado; nenhum dado de paciente). Cache curto (60 s) na memória
+     (S.agCal), nada vai para o cofre.
+   • Tocar numa consulta abre a ficha "Consulta" (agFicha); tocar num horário livre abre o "Novo agendamento"
+     já com local, data e hora.
+   • Datas e horas são da Bahia (America/Bahia). Toda exibição passa por esc().
+   ============================================================ */
+const CAL_H_INI = 7, CAL_H_FIM = 22, CAL_HH = 60;   // grade das 7h às 22h; altura de uma hora (px)
+const CAL_TTL = 60000;
+const CAL_CORES_FIXAS = {tele: '#2f6f9f', barnard: '#557a3e', apice: '#a2643a'};
+const CAL_CORES = ['#7a5ea8', '#2f8a84', '#b08a2e', '#b5577a', '#5a6b8c', '#8a6d3b', '#4f7f6a'];
+const CAL_DIAS_CAB = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB', 'DOM'];
+const CAL_MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const calEstado = () => S.agCal || (S.agCal = {vista: 'semana', data: agHoje(), off: [], canc: false, cache: {}, locais: null, locaisEm: 0});
+const calDow = d => (new Date(d + 'T12:00').getDay() + 6) % 7;   // 0 = segunda
+const calSegunda = d => somarDias(d, -calDow(d));
+const calDifDias = (a, b) => Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 864e5);
+function calIntervalo(e = calEstado()) {
+  if (e.vista === 'dia') return {ini: e.data, fim: e.data};
+  if (e.vista === 'mes') { const ini = calSegunda(e.data.slice(0, 8) + '01'); return {ini, fim: somarDias(ini, 41)}; }
+  const ini = calSegunda(e.data); return {ini, fim: somarDias(ini, 6)};
+}
+// Agora na Bahia: data e minuto do dia
+function calAgora() {
+  try {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Bahia', hourCycle: 'h23', hour: '2-digit', minute: '2-digit'}).formatToParts(new Date()).map(x => [x.type, x.value]));
+    return {data: agHoje(), min: Number(p.hour) * 60 + Number(p.minute)};
+  } catch (er) { const d = new Date(); return {data: agHoje(), min: d.getHours() * 60 + d.getMinutes()}; }
+}
+// Feriados: nacionais, da Bahia (2 de Julho) e de Salvador (São João e Conceição da Praia); Carnaval como ponto facultativo
+const _calFer = {};
+function calFeriados(ano) {
+  if (_calFer[ano]) return _calFer[ano];
+  const a = ano % 19, b = Math.floor(ano / 100), c = ano % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const mes = Math.floor((h + l - 7 * m + 114) / 31), dia = ((h + l - 7 * m + 114) % 31) + 1;
+  const pascoa = `${ano}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`, x = {};
+  const fixo = (md, nome) => { x[`${ano}-${md}`] = nome; };
+  fixo('01-01', 'Confraternização Universal'); fixo('04-21', 'Tiradentes'); fixo('05-01', 'Dia do Trabalho'); fixo('06-24', 'São João');
+  fixo('07-02', 'Independência da Bahia'); fixo('09-07', 'Independência do Brasil'); fixo('10-12', 'Nossa Senhora Aparecida'); fixo('11-02', 'Finados');
+  fixo('11-15', 'Proclamação da República'); fixo('11-20', 'Consciência Negra'); fixo('12-08', 'Conceição da Praia'); fixo('12-25', 'Natal');
+  x[somarDias(pascoa, -48)] = 'Carnaval'; x[somarDias(pascoa, -47)] = 'Carnaval'; x[somarDias(pascoa, -2)] = 'Sexta-feira Santa'; x[somarDias(pascoa, 60)] = 'Corpus Christi';
+  return (_calFer[ano] = x);
+}
+const calFeriado = d => calFeriados(Number(d.slice(0, 4)))[d] || '';
+// Locais: cor fixa para os três de sempre; os novos recebem a próxima cor da paleta, pela ordem
+function calLocais() {
+  const e = calEstado(), ls = e.locais || [];
+  let i = 0;
+  return ls.map(l => ({...l, cor: CAL_CORES_FIXAS[l.id] || CAL_CORES[(i++) % CAL_CORES.length]}));
+}
+const calLocal = id => calLocais().find(l => l.id === id) || {id, nome: id || 'Local', cor: '#7d8579', ativo: true};
+const calVisivel = id => !calEstado().off.includes(id);
+// Ícone de pagamento da consulta
+function calPag(r) {
+  if (['cancelada', 'expirada'].includes(r.status)) return ['✕', r.status === 'cancelada' ? 'Cancelada' : 'Expirada', 'cal-p-canc'];
+  const s = r.situacaoCobranca;
+  if (r.pago || s === 'paga' || s === 'pago_fora') return ['✓', s === 'pago_fora' ? 'Pago por fora' : 'Pago', 'cal-p-ok'];
+  if (s === 'cortesia') return ['🎁', 'Cortesia', 'cal-p-neutro'];
+  if (s === 'no_dia' || (!s && AG_LOCAIS_CRC.includes(r.local) && r.status === 'confirmada')) return ['💵', 'Paga no dia', 'cal-p-neutro'];
+  if (s === 'aguardando' || s === 'agendada' || r.status === 'aguardando_pagamento') return ['⏳', s === 'agendada' ? 'Cobrança agendada (48 h antes)' : 'Aguardando pagamento', 'cal-p-pend'];
+  return ['–', r.peloMedico ? 'Sem cobrança pelo app' : 'Não pago', 'cal-p-neutro'];
+}
+const calAtivaRes = r => !['cancelada', 'expirada'].includes(r.status);
+const calMinDe = h => agcMin(h);
+
+/* ---- busca (só o intervalo visível, com cache curto) ---- */
+async function calBuscarLocais() {
+  const e = calEstado();
+  if (e.locais && Date.now() - e.locaisEm < 5 * 60000) return;
+  try {
+    const j = await agApi('/admin/agenda');
+    e.locais = agcLimparDados(j).locais.sort((a, b) => a.ordem - b.ordem || a.nome.localeCompare(b.nome, 'pt-BR')).map(l => ({id: l.id, nome: l.nome, ativo: l.ativo}));
+  } catch (er) {
+    if (er.ag401) throw er;
+    const j = await agApi('/locais');   // app sem a agenda configurável: só os locais ativos
+    e.locais = agLocaisDoApp(j).map(l => ({id: l.id, nome: l.nome, ativo: true}));
+  }
+  e.locaisEm = Date.now();
+}
+async function calBuscar(forcar) {
+  const e = calEstado();
+  if (!S.chave || !agLigada()) return;
+  const {ini, fim} = calIntervalo(e), chave = `${e.vista === 'mes' ? 'm' : 'g'}|${ini}|${fim}`;
+  const c = e.cache[chave];
+  if (!forcar && c && Date.now() - c.em < CAL_TTL) { e.chave = chave; return calRedesenhar(); }
+  if (e.buscando) { e.deNovo = true; return; }
+  e.buscando = chave; e.chave = chave; e.erro = null; calRedesenhar();
+  try {
+    await calBuscarLocais();
+    const hoje = agHoje(), deP = ini < hoje ? hoje : ini;
+    const prev = e.vista === 'mes' || deP > fim || deP > somarDias(hoje, 365) ? [] : calLocais().filter(l => l.ativo);
+    const [jr, ...jp] = await Promise.all([agApi(`/admin/reservas?de=${ini}&ate=${fim}`),
+      ...prev.map(l => agApi('/admin/agenda/previa', {metodo: 'POST', corpo: {local: l.id, de: deP, dias: Math.min(28, calDifDias(deP, fim) + 1)}}).then(agcLimparPrevia).catch(er => { if (er.ag401) throw er; return null; }))]);
+    if (!S.chave) return;
+    const previas = {};
+    prev.forEach((l, i) => { if (jp[i]) previas[l.id] = jp[i].dias; });
+    e.cache[chave] = {em: Date.now(), reservas: (Array.isArray(jr.reservas) ? jr.reservas : []).map(agLimpar).filter(Boolean).sort(agOrdem), previas, semPrevia: prev.filter((l, i) => !jp[i]).map(l => l.nome)};
+    // guarda poucas visões no cache
+    const ks = Object.keys(e.cache); if (ks.length > 12) for (const k of ks.sort((a, b) => e.cache[a].em - e.cache[b].em).slice(0, ks.length - 12)) delete e.cache[k];
+  } catch (er) {
+    if (!S.chave) return;
+    e.erro = er.message;
+  } finally {
+    e.buscando = null;
+    calRedesenhar();
+    if (e.deNovo) { e.deNovo = false; calBuscar(true); }
+  }
+}
+// Depois de marcar, editar, remarcar ou cancelar (agBuscar), o calendário busca de novo
+function calInvalidar() { const e = S.agCal; if (!e) return; e.cache = {}; if (S.view.nome === 'agenda-app' && S.agTab === 'calendario') calBuscar(true); }
+const calReservas = () => { const e = S.agCal; if (!e) return []; return Object.values(e.cache).flatMap(c => c.reservas); };
+
+/* ---- tela ---- */
+function calRedesenhar() {
+  if (!S.chave || S.view.nome !== 'agenda-app' || S.agTab !== 'calendario') return;
+  const alvo = $('#agcal'); if (!alvo) return;
+  const rol = $('#cal-rolar'), topo = rol ? rol.scrollTop : null, antes = alvo.dataset.chave;
+  alvo.innerHTML = calConteudo();
+  const e = calEstado(), novo = $('#cal-rolar'), k = e.vista + '|' + (e.chave || '');
+  alvo.dataset.chave = k;
+  if (!novo) return;
+  if (topo !== null && antes === k) novo.scrollTop = topo;
+  else if (novo.dataset.rolarPara) novo.scrollTop = Number(novo.dataset.rolarPara);
+}
+function calTitulo(e, ini, fim) {
+  const [a1, m1, d1] = ini.split('-').map(Number), [a2, m2, d2] = fim.split('-').map(Number);
+  if (e.vista === 'dia') return `${agDiaSemana(ini)}, ${d1} de ${CAL_MESES[m1 - 1]} de ${a1}`;
+  if (e.vista === 'mes') { const [a, m] = e.data.split('-').map(Number); return `${CAL_MESES[m - 1].charAt(0).toUpperCase() + CAL_MESES[m - 1].slice(1)} de ${a}`; }
+  const curto = m => CAL_MESES[m - 1].slice(0, 3) + '.';
+  if (a1 !== a2) return `${d1} de ${curto(m1)} de ${a1} – ${d2} de ${curto(m2)} de ${a2}`;
+  if (m1 !== m2) return `${d1} de ${curto(m1)} – ${d2} de ${curto(m2)} de ${a2}`;
+  return `${d1} – ${d2} de ${CAL_MESES[m1 - 1]} de ${a1}`;
+}
+function calConteudo() {
+  const e = calEstado(), {ini, fim} = calIntervalo(e), c = e.cache[e.chave] && e.chave === `${e.vista === 'mes' ? 'm' : 'g'}|${ini}|${fim}` ? e.cache[e.chave] : null;
+  const ls = calLocais(), carregando = !!e.buscando;
+  const vistaBtn = (v, rot) => `<button class="${e.vista === v ? 'on' : ''}" data-act="cal-vista" data-v="${v}" aria-pressed="${e.vista === v}">${rot}</button>`;
+  const chips = ls.filter(l => l.ativo || (c && c.reservas.some(r => r.local === l.id))).map(l => `<button class="cal-chip${calVisivel(l.id) ? ' on' : ''}" data-act="cal-local" data-v="${esc(l.id)}" aria-pressed="${calVisivel(l.id)}" style="--c:${l.cor}"><span class="cal-bola" aria-hidden="true"></span>${esc(l.nome)}</button>`).join('');
+  const barra = `<div class="cal-barra">
+      <div class="cal-nav"><button class="btn sm" data-act="cal-hoje">Hoje</button><button class="btn sm cal-seta" data-act="cal-mover" data-v="-1" aria-label="${e.vista === 'dia' ? 'Dia anterior' : e.vista === 'mes' ? 'Mês anterior' : 'Semana anterior'}">&lsaquo;</button><button class="btn sm cal-seta" data-act="cal-mover" data-v="1" aria-label="${e.vista === 'dia' ? 'Próximo dia' : e.vista === 'mes' ? 'Próximo mês' : 'Próxima semana'}">&rsaquo;</button>
+        <h2 class="cal-titulo" aria-live="polite">${esc(calTitulo(e, ini, fim))}</h2>
+        <label class="cal-data"><span class="sr">Ir para a data</span><input type="date" data-cal="data" value="${esc(e.data)}" aria-label="Ir para a data"></label></div>
+      <div class="cal-vistas" role="group" aria-label="Visão">${vistaBtn('dia', 'Dia')}${vistaBtn('semana', 'Semana')}${vistaBtn('mes', 'Mês')}</div>
+    </div>
+    <div class="cal-filtros">${ls.length > 1 ? `<button class="cal-chip cal-todos${e.off.length ? '' : ' on'}" data-act="cal-todos" aria-pressed="${!e.off.length}">Todos</button>` : ''}${chips}
+      <label class="cal-canc"><input type="checkbox" data-cal="canc"${e.canc ? ' checked' : ''}> Mostrar canceladas</label>
+      <span class="grow"></span><small role="status" class="ag-suave">${carregando ? 'Atualizando…' : c ? 'Atualizado às ' + agHoraMin(c.em) : ''}</small>
+      <button class="btn sm" data-act="cal-atualizar" ${carregando ? 'disabled' : ''}>Atualizar</button><button class="btn sm pri" data-act="ag-novo">Novo agendamento</button></div>`;
+  const erro = e.erro ? `<div class="banner alerta" role="alert"><span class="grow">${esc(e.erro)}</span><button class="btn sm" data-act="cal-atualizar">Tentar de novo</button></div>` : '';
+  if (!c) return `${barra}${erro}${carregando ? '<div class="card vazio">Buscando a agenda…</div>' : ''}`;
+  const legenda = `<div class="cal-legenda ag-suave"><span><i class="cal-p-ok">✓</i> pago</span><span><i class="cal-p-pend">⏳</i> aguardando</span><span><i>💵</i> paga no dia</span><span><i>🎁</i> cortesia</span><span><i>✍</i> lançar à mão na Doctoralia</span>${e.vista !== 'mes' ? '<span><span class="cal-amostra livre"></span> horário livre (toque para marcar)</span><span><span class="cal-amostra fechado"></span> fechado</span><span><span class="cal-amostra ocup"></span> ocupado na Doctoralia</span>' : ''}</div>`;
+  const aviso2 = c.semPrevia && c.semPrevia.length && e.vista !== 'mes' ? `<p class="ag-suave" style="font-size:.88rem;margin:.2rem 0">Não consegui ver os horários livres de: ${esc(c.semPrevia.join(', '))}.</p>` : '';
+  return `${barra}${erro}${e.vista === 'mes' ? calMes(e, c, ini) : calGrade(e, c, ini, fim)}${aviso2}${legenda}`;
+}
+const calResVisiveis = (c, e) => c.reservas.filter(r => calVisivel(r.local) && (e.canc || calAtivaRes(r)));
+
+// Itens de um dia na grade: consultas, horários livres, fechados e ocupados na Doctoralia
+function calItensDoDia(e, c, data, agora) {
+  const res = calResVisiveis(c, e).filter(r => r.data === data && r.hora), itens = [];
+  const ativasDoDia = c.reservas.filter(r => r.data === data && r.hora && calAtivaRes(r)).map(r => { const i = calMinDe(r.hora); return {ini: i, fim: i + (r.duracaoMin || 60)}; });
+  const cobre = (a, b) => ativasDoDia.some(x => a < x.fim && x.ini < b);
+  for (const r of res) { const i = calMinDe(r.hora); itens.push({tipo: 'res', ini: i, fim: i + (r.duracaoMin || 60), r, local: r.local}); }
+  const vistosOcup = new Set();
+  for (const [lid, dias] of Object.entries(c.previas || {})) {
+    const dd = dias.find(x => x.data === data); if (!dd) continue;
+    for (const h of dd.horarios) {
+      const ini = calMinDe(h.hora), fim = h.fim ? calMinDe(h.fim) : ini + 60;
+      if (!(fim > ini)) continue;
+      if (h.estado === 'livre' || h.estado === 'fora_do_prazo') {
+        if (data < agora.data || (data === agora.data && ini <= agora.min) || cobre(ini, fim) || !calVisivel(lid)) continue;
+        itens.push({tipo: 'livre', ini, fim, local: lid, hora: h.hora, soVoce: h.estado === 'fora_do_prazo', app: h.fonte === 'app'});
+      } else if (h.estado === 'fechado') {
+        if (cobre(ini, fim) || !calVisivel(lid)) continue;
+        itens.push({tipo: 'fechado', ini, fim, local: lid, motivo: h.motivo});
+      } else if (h.estado === 'ocupado' && /doctoralia/i.test(h.motivo) && h.fonte !== 'fora_da_grade') {
+        if (cobre(ini, fim) || vistosOcup.has(ini + '-' + fim) || !calVisivel(lid)) continue;
+        vistosOcup.add(ini + '-' + fim); itens.push({tipo: 'ocup', ini, fim, local: ''});
+      }
+    }
+  }
+  // fechado do mesmo local e mesmo horário vindo duas vezes: um só
+  const unicos = [], vistos = new Set();
+  for (const it of itens) { const k = it.tipo === 'res' ? 'r' + it.r.id : `${it.tipo}|${it.local}|${it.ini}|${it.fim}`; if (!vistos.has(k)) { vistos.add(k); unicos.push(it); } }
+  // Colunas lado a lado quando os itens se sobrepõem (como numa agenda de papel)
+  unicos.sort((a, b) => a.ini - b.ini || (a.tipo === 'res' ? -1 : 1) || b.fim - a.fim);
+  let grupo = [], fimGrupo = -1;
+  const fechar = () => { const n = Math.max(1, ...grupo.map(x => x.col + 1)); grupo.forEach(x => { x.ncol = n; }); grupo = []; };
+  for (const it of unicos) {
+    if (it.ini >= fimGrupo && grupo.length) fechar();
+    const usadas = grupo.filter(x => x.fim > it.ini).map(x => x.col);
+    let col = 0; while (usadas.includes(col)) col++;
+    it.col = col; grupo.push(it); fimGrupo = Math.max(fimGrupo, it.fim);
+  }
+  if (grupo.length) fechar();
+  return unicos;
+}
+function calGrade(e, c, ini, fim) {
+  const n = calDifDias(ini, fim) + 1, dias = Array.from({length: n}, (_, i) => somarDias(ini, i)), agora = calAgora();
+  const porDia = dias.map(d => calItensDoDia(e, c, d, agora));
+  const todos = porDia.flat();
+  const hIni = Math.min(CAL_H_INI, ...todos.map(x => Math.floor(x.ini / 60))), hFim = Math.max(CAL_H_FIM, ...todos.map(x => Math.ceil(x.fim / 60)));
+  const hFimOk = Math.min(24, hFim), alt = (hFimOk - hIni) * CAL_HH, px = m => (m - hIni * 60) * CAL_HH / 60;
+  const horas = Array.from({length: hFimOk - hIni}, (_, i) => `<div class="cal-hora" style="top:${i * CAL_HH}px">${String(hIni + i).padStart(2, '0')}:00</div>`).join('');
+  const cab = dias.map(d => {
+    const fer = calFeriado(d), hoje = d === agora.data, dow = calDow(d), dd = Number(d.slice(8));
+    const nRes = calResVisiveis(c, e).filter(r => r.data === d && calAtivaRes(r)).length;
+    const fechadoDia = Object.entries(c.previas || {}).filter(([lid]) => calVisivel(lid)).map(([lid, ds]) => { const x = ds.find(y => y.data === d); return x && x.diaFechado ? calLocal(lid).nome + (x.motivoFechado ? ': ' + x.motivoFechado : '') : ''; }).filter(Boolean);
+    return `<button type="button" class="cal-dcab${hoje ? ' hoje' : ''}${fer ? ' fer' : ''}" data-act="cal-dia" data-v="${d}" aria-label="${esc(agDiaSemana(d))}, ${fmtData(d)}${fer ? ', feriado: ' + esc(fer) : ''}${nRes ? `, ${nRes} consulta${nRes > 1 ? 's' : ''}` : ''}. Abrir o dia"><small>${CAL_DIAS_CAB[dow]}</small><b>${dd}</b>${fer ? `<span class="cal-fer" title="Feriado">${esc(fer)}</span>` : ''}${fechadoDia.length ? `<span class="cal-fdia" title="${esc(fechadoDia.join(' · '))}">Fechado</span>` : ''}</button>`;
+  }).join('');
+  const cols = dias.map((d, i) => {
+    const itens = porDia[i].map(it => {
+      const l = calLocal(it.local), top = px(it.ini), h = Math.max(18, px(it.fim) - top - 2), w = 100 / it.ncol;
+      const pos = `top:${top}px;height:${h}px;left:calc(${it.col * w}% + 2px);width:calc(${w}% - 4px);--c:${l.cor}`;
+      const faixa = `${it.hora || (String(Math.floor(it.ini / 60)).padStart(2, '0') + ':' + String(it.ini % 60).padStart(2, '0'))}–${String(Math.floor(it.fim / 60) % 24).padStart(2, '0')}:${String(it.fim % 60).padStart(2, '0')}`;
+      if (it.tipo === 'res') {
+        const r = it.r, [ic, rot, cls] = calPag(r), canc = !calAtivaRes(r), curto = h < 44, alto = h >= 90;
+        return `<button type="button" class="cal-ev${canc ? ' canc' : ''}${curto ? ' curto' : alto ? ' alto' : ''}" style="${pos}" data-act="ag-ficha" data-id="${esc(r.id)}" aria-label="${esc(r.nome || 'Paciente sem nome')}, ${faixa}, ${esc(l.nome)}. ${esc(rot)}${r.lancarAMao && !canc ? '. Lançar à mão na Doctoralia' : ''}. Abrir a consulta"><span class="cal-ev-h">${faixa}<span class="cal-ic"><i class="${cls}" title="${esc(rot)}">${ic}</i>${r.lancarAMao && !canc ? '<i title="Lançar à mão na Doctoralia">✍</i>' : ''}</span></span><b>${esc(r.nome || 'Sem nome')}</b>${curto ? '' : `<small>${esc(l.nome)}${r.servicoNome && r.servicoNome !== 'Consulta' ? ' · ' + esc(r.servicoNome) : ''}</small>`}</button>`;
+      }
+      if (it.tipo === 'livre') return `<button type="button" class="cal-livre${it.soVoce ? ' so-voce' : ''}" style="${pos}" data-act="cal-marcar" data-local="${esc(it.local)}" data-data="${d}" data-hora="${esc(it.hora)}" title="${esc(`${faixa} livre · ${l.nome}${it.soVoce ? ' · fora do prazo do paciente: só você marca' : ''}${it.app ? ' · horário só do app' : ''}`)}" aria-label="Marcar ${esc(l.nome)} em ${fmtData(d)} às ${esc(it.hora)}"><span>${esc(it.hora)}</span><small>${it.ncol > 2 ? '' : 'livre · '}${esc(l.nome)}</small></button>`;
+      if (it.tipo === 'fechado') return `<div class="cal-fech" style="${pos}" title="${esc(`${faixa} fechado · ${l.nome}${it.motivo ? ' · ' + it.motivo : ''}`)}"><small>Fechado${it.ncol > 2 ? '' : ' · ' + esc(l.nome)}</small></div>`;
+      return `<div class="cal-ocup" style="${pos}" title="${esc(faixa)} ocupado na Doctoralia"><small>Doctoralia</small></div>`;
+    }).join('');
+    const linha = d === agora.data && agora.min >= hIni * 60 && agora.min <= hFimOk * 60 ? `<div class="cal-agora" style="top:${px(agora.min)}px" aria-hidden="true"></div>` : '';
+    return `<div class="cal-col${calFeriado(d) ? ' fer' : ''}${calDow(d) > 4 ? ' fds' : ''}${d === agora.data ? ' hoje' : ''}" data-data="${d}" style="height:${alt}px">${itens}${linha}</div>`;
+  }).join('');
+  // Abre perto do que interessa: a hora atual (se hoje está na tela) ou a primeira consulta/horário
+  const alvoMin = dias.includes(agora.data) ? agora.min - 60 : todos.length ? Math.min(...todos.map(x => x.ini)) - 30 : 8 * 60;
+  const vazio = !todos.length ? `<p class="ag-suave cal-nada">${e.off.length ? 'Nada nos locais escolhidos neste período.' : 'Nenhuma consulta nem horário de atendimento neste período.'}</p>` : '';
+  return `${vazio}<div class="cal-rolar${n === 1 ? ' um-dia' : ''}" id="cal-rolar" data-rolar-para="${Math.max(0, px(alvoMin))}" style="--n:${n}">
+    <div class="cal-cab"><div class="cal-canto"></div>${cab}</div>
+    <div class="cal-corpo" style="height:${alt}px"><div class="cal-horas">${horas}</div><div class="cal-dias" style="background-size:100% ${CAL_HH / 2}px">${cols}</div></div>
+  </div>`;
+}
+function calMes(e, c, ini) {
+  const mes = e.data.slice(0, 7), hoje = agHoje(), res = calResVisiveis(c, e);
+  const cab = CAL_DIAS_CAB.map(x => `<div class="cal-mcab">${x}</div>`).join('');
+  const cel = Array.from({length: 42}, (_, i) => {
+    const d = somarDias(ini, i), doDia = res.filter(r => r.data === d), ativas = doDia.filter(calAtivaRes), fer = calFeriado(d);
+    const pontos = doDia.slice(0, 8).map(r => `<span class="cal-ponto${calAtivaRes(r) ? '' : ' canc'}" style="--c:${calLocal(r.local).cor}" title="${esc(calLocal(r.local).nome)}"></span>`).join('') + (doDia.length > 8 ? `<small>+${doDia.length - 8}</small>` : '');
+    return `<button type="button" class="cal-mdia${d.slice(0, 7) !== mes ? ' fora' : ''}${d === hoje ? ' hoje' : ''}${fer ? ' fer' : ''}${calDow(d) > 4 ? ' fds' : ''}" data-act="cal-dia" data-v="${d}" aria-label="${esc(agDiaSemana(d))}, ${fmtData(d)}${fer ? ', ' + esc(fer) : ''}: ${ativas.length ? ativas.length + ' consulta' + (ativas.length > 1 ? 's' : '') : 'nenhuma consulta'}. Abrir o dia">
+      <span class="cal-mnum">${Number(d.slice(8))}</span>${fer ? `<span class="cal-fer">${esc(fer)}</span>` : ''}
+      ${ativas.length ? `<span class="cal-mqtd">${ativas.length} consulta${ativas.length > 1 ? 's' : ''}</span>` : ''}<span class="cal-pontos">${pontos}</span></button>`;
+  }).join('');
+  return `<div class="cal-mes">${cab}${cel}</div>`;
+}
+
+/* ---- ações ---- */
+function calIr(mudar) { const e = calEstado(); mudar(e); calBuscar(false); }
+const ACOES_CAL = {
+  'cal-vista': d => calIr(e => { e.vista = ['dia', 'semana', 'mes'].includes(d.v) ? d.v : 'semana'; }),
+  'cal-hoje': () => calIr(e => { e.data = agHoje(); }),
+  'cal-mover': d => calIr(e => {
+    const s = d.v === '-1' ? -1 : 1;
+    if (e.vista === 'dia') e.data = somarDias(e.data, s);
+    else if (e.vista === 'semana') e.data = somarDias(e.data, 7 * s);
+    else { let [a, m] = e.data.split('-').map(Number); m += s; if (m < 1) { m = 12; a--; } if (m > 12) { m = 1; a++; } e.data = `${a}-${String(m).padStart(2, '0')}-01`; }
+  }),
+  'cal-dia': d => { if (/^\d{4}-\d{2}-\d{2}$/.test(d.v || '')) calIr(e => { e.vista = 'dia'; e.data = d.v; }); },
+  'cal-local': d => { const e = calEstado(), ls = calLocais().map(l => l.id); if (!e.off.length) e.off = ls.filter(x => x !== d.v); else if (e.off.includes(d.v)) e.off = e.off.filter(x => x !== d.v); else e.off = [...e.off, d.v]; if (ls.length && ls.every(x => e.off.includes(x))) e.off = []; calRedesenhar(); },
+  'cal-todos': () => { calEstado().off = []; calRedesenhar(); },
+  'cal-atualizar': () => calBuscar(true),
+  'cal-marcar': d => agNovo({local: d.local, data: d.data, hora: d.hora})
+};
+function calAoMudar(ev) {
+  const el = ev.target; if (!el || !el.dataset || !el.dataset.cal || !S.chave || S.view.nome !== 'agenda-app') return;
+  const e = calEstado();
+  if (el.dataset.cal === 'canc' && ev.type === 'change') { e.canc = el.checked; calRedesenhar(); }
+  if (el.dataset.cal === 'data' && ev.type === 'change' && /^\d{4}-\d{2}-\d{2}$/.test(el.value)) calIr(x => { x.data = el.value; });
+  agcAcertarSujo();   // filtros e datas não são "algo digitado" para o "Sair sem salvar?"
+}
+document.addEventListener('input', calAoMudar);
+document.addEventListener('change', calAoMudar);
+// Atualiza a cada 2 minutos e ao voltar para a aba (se a última busca tem mais de 30 s)
+setInterval(() => { if (S.chave && agLigada() && document.visibilityState === 'visible' && S.view.nome === 'agenda-app' && S.agTab === 'calendario') calBuscar(true); }, 2 * 60000);
+setInterval(() => { if (S.chave && S.view.nome === 'agenda-app' && S.agTab === 'calendario' && document.visibilityState === 'visible' && !$('#modal-root .modal') && $('.cal-agora')) calRedesenhar(); }, 60000);   // a linha da hora atual anda
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !S.chave || !agLigada() || S.view.nome !== 'agenda-app' || S.agTab !== 'calendario') return;
+  const e = calEstado(), c = e.cache[e.chave];
+  if (!c || Date.now() - c.em > 30000) calBuscar(true);
+});
+/* ============================================================
+   CALENDÁRIO — FIM DO BLOCO
    ============================================================ */
 
 /* ============================================================
@@ -5345,7 +5728,7 @@ document.addEventListener('input', agcAoDigitar);
 document.addEventListener('change', agcAoDigitar);
 
 const ACOES_AGC = {
-  'agc-aba': d => { S.agTab = d.v === 'agenda' || d.v === 'relatorio' ? d.v : 'reservas'; if (S.agTab === 'agenda' && !agcEstado().d) agcBuscar(true); agRedesenhar(true); if (S.agTab === 'relatorio' && !(S.agRel && (S.agRel.d || S.agRel.carregando))) relBuscar(); },
+  'agc-aba': d => { S.agTab = ['agenda', 'relatorio', 'calendario'].includes(d.v) ? d.v : 'reservas'; if (S.agTab === 'calendario') calBuscar(false); if (S.agTab === 'agenda' && !agcEstado().d) agcBuscar(true); agRedesenhar(true); if (S.agTab === 'relatorio' && !(S.agRel && (S.agRel.d || S.agRel.carregando))) relBuscar(); },
   'agc-buscar': () => agcBuscar(false),
   'agc-sub': d => { agcEstado().sub = AGC_SUBS.some(([k]) => k === d.v) ? d.v : 'locais'; agcRedesenhar(); if (d.v === 'previa' && !agcEstado().previa) agcPrevia(); },
   'agc-ir-grade': d => { const e = agcEstado(); e.local = d.id; e.sub = 'grade'; agcRedesenhar(); },
@@ -7754,6 +8137,7 @@ Object.assign(ACOES, ACOES_UNIR);
 Object.assign(ACOES, ACOES_PRE);
 Object.assign(ACOES, ACOES_AG);
 Object.assign(ACOES, ACOES_AGC);
+Object.assign(ACOES, ACOES_CAL);
 Object.assign(ACOES, ACOES_AREA);
 Object.assign(ACOES, ACOES_REL);
 // Telas que não guardam rascunho sozinhas: se algo foi digitado e a pessoa toca para sair, confirma antes de perder
