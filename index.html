@@ -636,6 +636,8 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
 .agc-faixa input{width:5.2rem;text-align:center;font-variant-numeric:tabular-nums;padding:.45em .4em}
 .agc-x{min-width:40px;color:var(--terracota)}
 .agc-mais{margin-left:auto}
+.agc-mais-doc{opacity:.8;font-weight:400}
+.agc-separa{margin:.8rem 0 0}
 .agc-folga{font-size:.88rem;align-self:center}
 .agc-rodape{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem;align-items:center}
 .agc-nova{border-top:1px dashed var(--linha);margin-top:.8rem;padding-top:.3rem}
@@ -714,7 +716,7 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
    Dados guardados só neste aparelho, criptografados (AES-256-GCM)
    com chave derivada da senha (PBKDF2-SHA256, 310 mil iterações).
    ============================================================ */
-const APP_VERSAO = '1.35.2';
+const APP_VERSAO = '1.35.3';
 const GOOGLE_CLIENT_ID_PADRAO = '49683390904-f22stdkgad331f0cmudrsj7k5lljum6d.apps.googleusercontent.com';
 const ITERACOES = 310000;
 const NOME_PASTA_DRIVE = 'Prontuário – Backups';
@@ -5417,7 +5419,10 @@ function agcTelaServicos() {
       <div class="ag-acoes"><button class="btn sm pri" data-act="agc-servico-editar" data-id="${esc(s.id)}" aria-label="Editar ${esc(s.nome)}">Editar</button></div></div>`).join('') : '<p class="vazio">Nenhum serviço. Sem serviço, cada local usa o próprio valor padrão e consultas de 1 hora.</p>'}</div>`;
 }
 
+// 1.35.3: na origem "Doctoralia", acrescentar na parte da Doctoralia pergunta antes (armadilha de 20/12/2026:
+// faixa posta lá que não existe na Doctoralia vira "ocupado" na leitura e some do app); o normal é "só do app".
 function agcLinhasDias(id, lista, g) {
+  const naDocParte = g.origem === 'doctoralia' && lista === 'faixas';
   return AGC_ORDEM_DIAS.map(dia => {
     const itens = g[lista].map((f, i) => ({f, i})).filter(x => x.f.dia === dia);
     return `<div class="agc-dia"><div class="agc-dia-nome">${AGC_DIAS[dia]}</div><div class="agc-faixas">${itens.length ? itens.map(({f, i}) => `<span class="agc-faixa">
@@ -5425,7 +5430,7 @@ function agcLinhasDias(id, lista, g) {
       <span aria-hidden="true">–</span>
       <input type="text" inputmode="numeric" data-masc="hora" maxlength="5" placeholder="12:00" value="${esc(f.fim)}" data-agc="faixa" data-lista="${lista}" data-i="${i}" data-campo="fim" aria-label="${AGC_DIAS[dia]}: fim">
       <button class="btn sm agc-x" data-act="agc-faixa-menos" data-lista="${lista}" data-i="${i}" aria-label="Tirar a faixa ${esc(f.inicio || '')}–${esc(f.fim || '')} de ${AGC_DIAS[dia]}">✕</button></span>`).join('') : '<span class="ag-suave agc-folga">Sem atendimento</span>'}</div>
-      <button class="btn sm agc-mais" data-act="agc-faixa-mais" data-lista="${lista}" data-dia="${dia}" aria-label="Pôr uma faixa em ${AGC_DIAS[dia]}">+ faixa</button></div>`;
+      ${naDocParte ? `<button class="btn sm agc-mais agc-mais-doc" data-act="agc-faixa-mais-doc" data-dia="${dia}" aria-label="Pôr uma faixa na Doctoralia em ${AGC_DIAS[dia]}">+ na Doctoralia…</button>` : `<button class="btn sm agc-mais" data-act="agc-faixa-mais" data-lista="${lista}" data-dia="${dia}" aria-label="Pôr uma faixa ${lista === 'extras' ? 'só do app ' : ''}em ${AGC_DIAS[dia]}">+ faixa</button>`}</div>`;
   }).join('');
 }
 function agcTelaGrade() {
@@ -5445,9 +5450,10 @@ function agcTelaGrade() {
       <label class="f"><span>Janela para agendar (dias)</span><input type="text" inputmode="numeric" data-agc="param" data-campo="janelaDias" value="${esc(g.janelaDias)}" placeholder="padrão: ${d.padroes.janelaDias} dias" maxlength="3"></label>
     </div>
     <p class="ag-suave agc-nota">${g.origem === 'doctoralia' ? 'Os horários da Doctoralia seguem a duração de lá. Nos extras do app, um horário começa a cada (duração do serviço + intervalo).' : 'Um horário começa a cada (duração do serviço + intervalo), dentro de cada faixa.'} Antecedência e janela em branco usam o padrão do app.</p>
-    <h3 class="agc-h3">${g.origem === 'doctoralia' ? 'Grade da Doctoralia <small class="ag-suave">(mantenha igual à de lá)</small>' : 'Grade do app'}</h3>
+    ${g.origem === 'doctoralia' ? `<div class="banner info agc-separa" role="note"><span class="grow"><b>Horário novo vai em “Horários só do app”.</b> A parte da Doctoralia é só o espelho da agenda de lá: um horário posto nela que não esteja aberto na Doctoralia aparece ocupado e some do app.</span></div>
+    <h3 class="agc-h3">Horários da Doctoralia <small class="ag-suave">(espelho da agenda de lá — mantenha igual)</small></h3>` : '<h3 class="agc-h3">Grade do app</h3>'}
     <div class="agc-semana">${agcLinhasDias(l.id, 'faixas', g)}</div>
-    ${g.origem === 'doctoralia' ? `<h3 class="agc-h3">Horários extras do app <small class="ag-suave">(não existem na Doctoralia: a consulta marcada neles fica para você lançar à mão lá)</small></h3><div class="agc-semana">${agcLinhasDias(l.id, 'extras', g)}</div>` : ''}
+    ${g.origem === 'doctoralia' ? `<h3 class="agc-h3">Horários só do app <small class="ag-suave">(extras: não existem na Doctoralia; a consulta marcada neles fica para você lançar à mão lá)</small></h3><div class="agc-semana">${agcLinhasDias(l.id, 'extras', g)}</div>` : ''}
     <div class="erro" id="agc-erro-grade" role="alert"></div>
     <div class="acoes agc-rodape">${sujo ? '<button class="btn" data-act="agc-desfazer" data-tipo="grade">Desfazer mudanças</button>' : ''}<span class="grow"></span><button class="btn" data-act="agc-ver-previa">Ver prévia</button><button class="btn pri" data-act="agc-salvar-grade" ${sujo ? '' : 'disabled'}>Salvar grade</button></div>
   </div>`;
@@ -5522,24 +5528,59 @@ async function agcPrevia() {
   agcRedesenhar();
 }
 
+function agcFaixaMais(lista, dia) {
+  const l = agcLocalSel(); if (!l || !(dia >= 0 && dia <= 6)) return;
+  const g = agcGradeRasc(l.id), doDia = g[lista].filter(f => f.dia === dia).sort((a, b) => a.fim.localeCompare(b.fim)), ult = doDia[doDia.length - 1];
+  g[lista].push({dia, inicio: ult && agcHora(ult.fim) ? ult.fim : '', fim: ''}); agcAcertarSujo(); agcRedesenhar();
+  const ins = $('#agc').querySelectorAll(`[data-lista="${lista}"][data-campo="${ult && agcHora(ult.fim) ? 'fim' : 'inicio'}"][data-i="${g[lista].length - 1}"]`); if (ins[0] && !ehToque) ins[0].focus();
+}
+// "+ na Doctoralia…": o botão principal põe em "Horários só do app"; na Doctoralia só de propósito, depois do aviso.
+function agcPerguntaParteDoc(dia) {
+  return new Promise(res => {
+    modal(`<h2>Onde pôr o horário de ${esc(AGC_DIAS[dia].toLowerCase())}?</h2><p><b>Use só se este horário também estiver aberto na Doctoralia; senão ele aparecerá ocupado.</b></p><p class="ag-suave">Horário que existe só no app vai em “Horários só do app”.</p><div class="acoes"><button class="btn" data-m="nao">Cancelar</button><button class="btn" data-m="doc">Pôr na Doctoralia mesmo</button><button class="btn pri" data-m="app">Pôr em “Horários só do app”</button></div>`, (m, fechar) => {
+      m.querySelector('[data-m=nao]').onclick = () => { fechar(); res(null); };
+      m.querySelector('[data-m=doc]').onclick = () => { fechar(); res('faixas'); };
+      m.querySelector('[data-m=app]').onclick = () => { fechar(); res('extras'); };
+    });
+  });
+}
+// Faixas da parte da Doctoralia que não estavam salvas (para o aviso antes de salvar)
+function agcFaixasNovasDoc(v, antes) {
+  if (v.origem !== 'doctoralia') return [];
+  const ja = new Set((antes.origem === 'doctoralia' ? antes.faixas : []).map(f => `${f.dia}|${f.inicio}|${f.fim}`));
+  return v.faixas.filter(f => !ja.has(`${f.dia}|${f.inicio}|${f.fim}`));
+}
+
 /* ---- gravar ---- */
 async function agcSalvarGrade() {
   const e = agcEstado(), l = agcLocalSel(); if (!l || !e.rasc.grade[l.id]) return;
   const g = agcGradeParaApp(e.rasc.grade[l.id]), er = $('#agc-erro-grade');
   if (g.erros.length) { if (er) er.textContent = g.erros.slice(0, 4).join(' '); return; }
-  const v = g.valor, antes = agcGradeSalva(l);
+  const v = g.valor, antes = agcGradeSalva(l), novasDoc = agcFaixasNovasDoc(v, antes);
   const linhas = [`<b>${esc(l.nome)}</b>: ${v.origem === 'app' ? 'grade só do app' : 'grade da Doctoralia + extras do app'}${antes.origem !== v.origem ? ` (antes: ${antes.origem === 'app' ? 'só app' : 'Doctoralia'})` : ''}.`,
     `${v.origem === 'app' ? 'Grade' : 'Doctoralia'}: ${esc(agcResumoFaixas(v.faixas))}.`, v.origem === 'app' ? '' : `Extras do app: ${esc(agcResumoFaixas(v.extras))}.`,
     `Intervalo ${v.intervaloMin} min · antecedência ${v.antecedenciaMin === null ? 'padrão' : esc(fmtNum(v.antecedenciaMin / 60, 2)) + ' h'} · janela ${v.janelaDias === null ? 'padrão' : v.janelaDias + ' dias'}.`,
+    novasDoc.length ? `<b>Atenção — faixa nova nos Horários da Doctoralia: ${esc(agcResumoFaixas(novasDoc))}.</b> Use só se este horário também estiver aberto na Doctoralia; senão ele aparecerá ocupado. Se for só do app, desfaça e ponha em “Horários só do app”.` : '',
     'Vale para os pacientes assim que salvar. Consultas já marcadas não mudam.'].filter(Boolean);
   if (!await confirmar({titulo: 'Salvar a grade?', texto: linhas.join('<br>'), ok: 'Salvar grade'})) return;
   try {
-    await agApi(`/admin/agenda/locais/${encodeURIComponent(l.id)}/grade`, {metodo: 'PUT', corpo: v});
+    const j = await agApi(`/admin/agenda/locais/${encodeURIComponent(l.id)}/grade`, {metodo: 'PUT', corpo: v});
     if (!S.chave) return;
     delete e.rasc.grade[l.id]; e.previa = null;
     auditar('Agenda do app: grade semanal alterada', l.nome); await salvar();
     aviso('Grade salva.'); await agcBuscar(true); agcAcertarSujo();
+    agcAvisoDaGrade(j, l.nome);
   } catch (x) { e.erro = x.agStatus === 503 ? AGC_MIGRACAO : x.message; agcRedesenhar(); }
+}
+// O app confere a última leitura da Doctoralia e devolve um aviso (não impede de salvar). Texto de fora: só texto simples.
+function agcAvisoDaGrade(j, nome) {
+  const a = j && j.aviso;
+  if (!a || a.codigo !== 'fora_da_doctoralia' || !Array.isArray(a.horarios)) return;
+  const hs = a.horarios.filter(h => typeof h === 'string' && /^[a-zà-ú]{3} \d{2}:\d{2}$/.test(h)).slice(0, 20);
+  if (!hs.length) return;
+  modal(`<h2>Confira na Doctoralia</h2><p>Grade de <b>${esc(nome)}</b> salva, mas na última leitura a Doctoralia <b>não mostrou livre em nenhuma semana</b>: ${esc(hs.join(', '))}.</p><p>Se ${hs.length > 1 ? 'esses horários não estiverem abertos' : 'esse horário não estiver aberto'} lá, a leitura vai marcar como ocupado e ${hs.length > 1 ? 'eles somem' : 'ele some'} do app. Nesse caso, tire da parte “Horários da Doctoralia” e ponha em “Horários só do app”.</p><div class="acoes"><button class="btn pri" data-m="ok">Entendi</button></div>`, (m, fechar) => {
+    m.querySelector('[data-m=ok]').onclick = () => fechar();
+  });
 }
 async function agcSalvarExc() {
   const e = agcEstado(), l = agcLocalSel(); if (!l || !e.rasc.exc[l.id]) return;
@@ -5740,9 +5781,8 @@ const ACOES_AGC = {
   'agc-local-editar': d => agcModalLocal(d.id),
   'agc-servico-novo': () => agcModalServico(null),
   'agc-servico-editar': d => agcModalServico(d.id),
-  'agc-faixa-mais': d => { const l = agcLocalSel(); if (!l) return; const g = agcGradeRasc(l.id), dia = Number(d.dia), doDia = g[d.lista].filter(f => f.dia === dia).sort((a, b) => a.fim.localeCompare(b.fim)), ult = doDia[doDia.length - 1];
-    g[d.lista].push({dia, inicio: ult && agcHora(ult.fim) ? ult.fim : '', fim: ''}); agcAcertarSujo(); agcRedesenhar();
-    const ins = $('#agc').querySelectorAll(`[data-lista="${d.lista}"][data-campo="${ult && agcHora(ult.fim) ? 'fim' : 'inicio'}"][data-i="${g[d.lista].length - 1}"]`); if (ins[0] && !ehToque) ins[0].focus(); },
+  'agc-faixa-mais': d => agcFaixaMais(d.lista === 'extras' ? 'extras' : 'faixas', Number(d.dia)),
+  'agc-faixa-mais-doc': async d => { const dia = Number(d.dia), onde = await agcPerguntaParteDoc(dia); if (onde) agcFaixaMais(onde, dia); },
   'agc-faixa-menos': d => { const l = agcLocalSel(); if (!l) return; agcGradeRasc(l.id)[d.lista].splice(Number(d.i), 1); agcAcertarSujo(); agcRedesenhar(); },
   'agc-desfazer': async d => { const e = agcEstado(), l = agcLocalSel(); if (!l) return;
     if (!await confirmar({titulo: 'Desfazer as mudanças?', texto: `O que você mudou ${d.tipo === 'grade' ? 'na grade' : 'nas exceções'} de ${esc(l.nome)} e ainda não salvou será perdido.`, ok: 'Desfazer', perigo: true})) return;
