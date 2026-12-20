@@ -509,6 +509,12 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
 .ag-modo .ag-forma select{width:100%}
 /* Agenda: aba de configuração (1.30.0) */
 .ag-abas{display:flex;gap:.4rem;margin:.2rem 0 1rem;flex-wrap:wrap}
+.rel-nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem}
+.rel-num{border:1px solid var(--linha);border-radius:10px;padding:.6rem .7rem;background:var(--branco);display:flex;flex-direction:column;gap:.1rem}
+.rel-num b{font-size:1.35rem;color:var(--musgo)}.rel-num span{font-weight:600}.rel-num small{color:#5f665c}
+.rel-graf{overflow-x:auto;padding:.2rem 0}
+.rel-leg{display:inline-block;width:.8rem;height:.8rem;border-radius:2px;vertical-align:-1px}
+.rel-tab{overflow-x:auto}.rel-tab table{border-collapse:collapse;width:100%;font-size:.92rem}.rel-tab th,.rel-tab td{padding:.35rem .5rem;border-bottom:1px solid var(--linha);text-align:right;white-space:nowrap}.rel-tab th:first-child,.rel-tab td:first-child{text-align:left;white-space:normal}
 .ag-abas .aba,.agc-subs .aba{border:1px solid var(--linha);background:var(--branco);border-radius:999px;padding:.5rem 1.05rem;font-weight:600;cursor:pointer;min-height:44px;color:var(--texto)}
 .ag-abas .aba.on,.agc-subs .aba.on{background:var(--musgo);border-color:var(--musgo);color:#fff}
 .agc-subs{display:flex;gap:.35rem;flex-wrap:wrap;margin:0 0 1rem;padding:.45rem;background:#f3ead9;border:1px solid var(--linha);border-radius:14px}
@@ -605,7 +611,7 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
    Dados guardados só neste aparelho, criptografados (AES-256-GCM)
    com chave derivada da senha (PBKDF2-SHA256, 310 mil iterações).
    ============================================================ */
-const APP_VERSAO = '1.31.2';
+const APP_VERSAO = '1.32.0';
 const GOOGLE_CLIENT_ID_PADRAO = '49683390904-f22stdkgad331f0cmudrsj7k5lljum6d.apps.googleusercontent.com';
 const ITERACOES = 310000;
 const NOME_PASTA_DRIVE = 'Prontuário – Backups';
@@ -4295,7 +4301,7 @@ function agLimparPendenciaCrc(p) {
 }
 const agOrdem = (a, b) => (a.data + a.hora).localeCompare(b.data + b.hora);
 // Na aba "Agenda" (configuração) a lista de reservas não aparece: chegar a busca dela não redesenha (não tira o foco de quem digita)
-function agRedesenhar(forcar) { if (S.chave && S.view.nome === 'agenda-app' && $('#main') && (forcar === true || S.agTab !== 'agenda')) $('#main').innerHTML = telaPrincipal(); }
+function agRedesenhar(forcar) { if (S.chave && S.view.nome === 'agenda-app' && $('#main') && (forcar === true || (S.agTab !== 'agenda' && S.agTab !== 'relatorio'))) $('#main').innerHTML = telaPrincipal(); }
 async function agBuscar(silencioso) {
   if (!S.chave || !agLigada()) return;
   if (S._agBuscando) { S._agDeNovo = true; return; }
@@ -4325,6 +4331,7 @@ async function agBuscar(silencioso) {
 function agAoEntrar() {
   if (agLigada() && !S._agBuscando && Date.now() - ((S.agApp || {}).tentadoEm || 0) > 2 * 60000) agBuscar(true);
   if (agLigada() && S.agTab === 'agenda' && !(S.agc && (S.agc.d || S.agc.carregando))) agcBuscar(true);
+  if (agLigada() && S.agTab === 'relatorio' && !(S.agRel && (S.agRel.d || S.agRel.carregando || S.agRel.erro))) relBuscar();
   if (S.agc) agcAcertarSujo();
 }
 
@@ -4756,7 +4763,8 @@ function telaAgendaApp() {
   if (!agLigada()) return `${cab0}<div class="card"><p style="margin-top:0">Aqui aparece o que os pacientes marcaram no app do consultório. Para começar, informe o código de acesso do app.</p><button class="btn pri" data-act="ag-config">Configurar</button></div>`;
   // Duas abas (1.30.0): as reservas e a configuração da agenda (locais, serviços, grade, exceções e prévia)
   const naAgenda = S.agTab === 'agenda';
-  const cab = `${cab0}<div class="ag-abas" role="tablist" aria-label="Agenda do app"><button class="aba${naAgenda ? '' : ' on'}" role="tab" aria-selected="${!naAgenda}" data-act="agc-aba" data-v="reservas">Reservas</button><button class="aba${naAgenda ? ' on' : ''}" role="tab" aria-selected="${naAgenda}" data-act="agc-aba" data-v="agenda">Agenda (horários e locais)${S.agc && agcPendentes().length ? ' <span class="agc-ponto" title="Mudanças não salvas"></span>' : ''}</button></div>`;
+  const cab = `${cab0}<div class="ag-abas" role="tablist" aria-label="Agenda do app"><button class="aba${naAgenda || S.agTab === 'relatorio' ? '' : ' on'}" role="tab" aria-selected="${!naAgenda && S.agTab !== 'relatorio'}" data-act="agc-aba" data-v="reservas">Reservas</button><button class="aba${naAgenda ? ' on' : ''}" role="tab" aria-selected="${naAgenda}" data-act="agc-aba" data-v="agenda">Agenda (horários e locais)${S.agc && agcPendentes().length ? ' <span class="agc-ponto" title="Mudanças não salvas"></span>' : ''}</button><button class="aba${S.agTab === 'relatorio' ? ' on' : ''}" role="tab" aria-selected="${S.agTab === 'relatorio'}" data-act="agc-aba" data-v="relatorio">Relatório</button></div>`;
+  if (S.agTab === 'relatorio') return `${cab}<div id="agrel">${relConteudo()}</div>`;
   if (naAgenda) return `${cab}<p class="ag-suave" style="margin-top:0">Locais, serviços e horários que o app oferece aos pacientes — inclusive horários que não existem na Doctoralia. Nada muda para os pacientes até você tocar em “Salvar”.</p><div id="agc">${agcConteudo()}</div>`;
   const a = S.agApp || {carregando: true}, hoje = agHoje(), ate = a.ate || somarDias(hoje, AG_DIAS), amanha = somarDias(hoje, 1);
   const reservas = a.reservas || [], conflitos = a.conflitos || [], devolucoes = a.devolucoes || [], liberar = a.liberar || [];
@@ -4774,7 +4782,7 @@ function telaAgendaApp() {
   const porque = r => r.status === 'cancelada' ? (r.canceladaPeloMedico ? 'Consulta cancelada pelo consultório' : 'Consulta cancelada pelo paciente') : `Consulta remarcada para ${fmtData(r.data)}${r.hora ? ' às ' + esc(r.hora) : ''}`;
   return `${cab}<div id="area-banner">${bannerArea()}</div>
   <p class="ag-suave" style="margin-top:0">Reservas feitas pelos pacientes no app e as que você marcar por aqui, de hoje até ${fmtData(ate)}. A lista é buscada na hora e não fica guardada neste aparelho.</p>
-  <div class="row" style="margin-bottom:1rem"><button class="btn pri" data-act="ag-novo">Novo agendamento</button><button class="btn" data-act="ag-buscar" ${a.carregando ? 'disabled' : ''}>Atualizar</button><button class="btn sm link" data-act="ag-config">Configurações</button><span class="grow"></span><small role="status" class="ag-suave">${a.carregando ? 'Buscando as reservas…' : a.em ? 'Atualizado às ' + agHoraMin(a.em) : ''}</small></div>
+  <div class="row" style="margin-bottom:1rem"><button class="btn pri" data-act="ag-novo">Novo agendamento</button><button class="btn" data-act="ag-buscar" ${a.carregando ? 'disabled' : ''}>Atualizar</button><button class="btn" data-act="ag-google">Ver endereço para o Google Agenda</button><button class="btn sm link" data-act="ag-config">Configurações</button><span class="grow"></span><small role="status" class="ag-suave">${a.carregando ? 'Buscando as reservas…' : a.em ? 'Atualizado às ' + agHoraMin(a.em) : ''}</small></div>
   ${a.erro ? `<div class="banner alerta" role="alert"><span class="grow">${esc(a.erro)}</span>${a.erro === AG_ERRO_401 ? '<button class="btn sm" data-act="ag-config">Abrir configurações</button>' : '<button class="btn sm" data-act="ag-buscar">Tentar de novo</button>'}</div>` : ''}
   ${devolucoes.length ? `<div class="card ag-atencao ag-devolucao"><h2>Devolução pendente <span class="tag ag-ruim">${devolucoes.length}</span></h2>
     <p style="margin-top:0">Consultas pagas pelo app que foram canceladas. Quando o paciente cancela, volta o valor inteiro se pagou no cartão e o valor menos a taxa do Pix se pagou por Pix; quando o cancelamento é seu, volta o valor inteiro. <b>Faça o estorno na página do Asaas antes de marcar.</b> O app não devolve o dinheiro sozinho.</p>
@@ -5316,7 +5324,7 @@ document.addEventListener('input', agcAoDigitar);
 document.addEventListener('change', agcAoDigitar);
 
 const ACOES_AGC = {
-  'agc-aba': d => { S.agTab = d.v === 'agenda' ? 'agenda' : 'reservas'; if (S.agTab === 'agenda' && !agcEstado().d) agcBuscar(true); agRedesenhar(true); },
+  'agc-aba': d => { S.agTab = d.v === 'agenda' || d.v === 'relatorio' ? d.v : 'reservas'; if (S.agTab === 'agenda' && !agcEstado().d) agcBuscar(true); agRedesenhar(true); if (S.agTab === 'relatorio' && !(S.agRel && (S.agRel.d || S.agRel.carregando))) relBuscar(); },
   'agc-buscar': () => agcBuscar(false),
   'agc-sub': d => { agcEstado().sub = AGC_SUBS.some(([k]) => k === d.v) ? d.v : 'locais'; agcRedesenhar(); if (d.v === 'previa' && !agcEstado().previa) agcPrevia(); },
   'agc-ir-grade': d => { const e = agcEstado(); e.local = d.id; e.sub = 'grade'; agcRedesenhar(); },
@@ -5568,6 +5576,148 @@ function agcModalBloqueio() {
 
 /* ============================================================
    AGENDA (CONFIGURAR) — FIM DO BLOCO
+   ============================================================ */
+
+/* ============================================================
+   RELATÓRIO E GOOGLE AGENDA — INÍCIO DO BLOCO (1.32.0, 20/12/2026)
+   • Relatório (aba "Relatório" da Agenda do app): só números, vindos de GET /api/admin/relatorio
+     (o app nunca manda nome de paciente nessa rota). Fica só na memória (S.agRel).
+   • Google Agenda: o app gera um endereço .ics secreto (com os nomes das consultas, decisão de 20/12/2026).
+     O endereço só aparece na tela quando o médico pede; não é gravado no cofre nem em lugar nenhum daqui.
+   ============================================================ */
+const REL_PERIODOS = [['este', 'Este mês'], ['passado', 'Mês passado'], ['outro', 'Personalizado']];
+const relUltimoDia = (a, m) => new Date(Date.UTC(a, m, 0)).getUTCDate();
+function relPeriodo(tipo) {
+  const h = agHoje(), a = Number(h.slice(0, 4)), m = Number(h.slice(5, 7));
+  const [aa, mm] = tipo === 'passado' ? (m === 1 ? [a - 1, 12] : [a, m - 1]) : [a, m];
+  const p = `${aa}-${String(mm).padStart(2, '0')}`;
+  return {de: `${p}-01`, ate: `${p}-${String(relUltimoDia(aa, mm)).padStart(2, '0')}`};
+}
+function relEstado() { if (!S.agRel) S.agRel = {tipo: 'este', ...relPeriodo('este')}; return S.agRel; }
+const relN = v => Number.isInteger(v) && v >= 0 && v < 1e9 ? v : 0;
+const relDia = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
+// O que vem do app: só os campos esperados, números inteiros e textos curtos
+function relLimpar(j) {
+  if (!j || typeof j !== 'object') return null;
+  const t = v => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 60) : '';
+  const o = v => v && typeof v === 'object' ? v : {};
+  const g = x => ({nome: t(o(x).nome) || '—', agendamentos: relN(o(x).agendamentos), confirmadas: relN(o(x).confirmadas), canceladas: relN(o(x).canceladas), remarcadas: relN(o(x).remarcadas), recebido: relN(o(x).recebidoCentavos)});
+  const v = o(j.valores), ar = o(v.aReceber), dv = o(v.devolucoes);
+  return {de: relDia(j.de), ate: relDia(j.ate), agendamentos: relN(j.agendamentos), confirmadas: relN(j.confirmadas), aguardando: relN(j.aguardandoPagamento), pagoSemVaga: relN(j.pagoSemVaga),
+    canceladas: {total: relN(o(j.canceladas).total), paciente: relN(o(j.canceladas).peloPaciente), consultorio: relN(o(j.canceladas).peloConsultorio)},
+    remarcadas: {total: relN(o(j.remarcadas).total), paciente: relN(o(j.remarcadas).peloPaciente), medico: relN(o(j.remarcadas).peloMedico)},
+    faltas: Number.isInteger(j.faltas) ? relN(j.faltas) : null,
+    recebido: relN(v.recebidoAppCentavos), porFora: relN(v.pagoPorForaCentavos), aReceberApp: relN(ar.appCentavos), aReceberRecepcao: relN(ar.recepcaoCentavos), cortesia: relN(v.cortesia),
+    devPend: {n: relN(o(dv.pendentes).quantidade), c: relN(o(dv.pendentes).centavos)}, devFeitas: {n: relN(o(dv.feitas).quantidade), c: relN(o(dv.feitas).centavos)},
+    porLocal: (Array.isArray(j.porLocal) ? j.porLocal : []).slice(0, 40).map(g), porServico: (Array.isArray(j.porServico) ? j.porServico : []).slice(0, 60).map(g),
+    semanas: (Array.isArray(j.semanas) ? j.semanas : []).slice(0, 60).map(x => ({inicio: relDia(o(x).inicio), fim: relDia(o(x).fim), confirmadas: relN(o(x).confirmadas), canceladas: relN(o(x).canceladas), recebido: relN(o(x).recebidoCentavos)})).filter(x => x.inicio)};
+}
+function relRedesenhar() { const el = $('#agrel'); if (el && S.chave && S.view.nome === 'agenda-app' && S.agTab === 'relatorio') el.innerHTML = relConteudo(); }
+async function relBuscar() {
+  if (!S.chave || !agLigada()) return;
+  const e = relEstado(), vez = (S._relVez || 0) + 1; S._relVez = vez;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(e.de) || !/^\d{4}-\d{2}-\d{2}$/.test(e.ate)) { e.erro = 'Escolha a data inicial e a final.'; return relRedesenhar(); }
+  if (e.ate < e.de) { e.erro = 'A data final vem antes da inicial.'; return relRedesenhar(); }
+  e.carregando = true; e.erro = null; relRedesenhar();
+  try {
+    const j = await agApi(`/admin/relatorio?de=${e.de}&ate=${e.ate}`);
+    if (!S.chave || S._relVez !== vez) return;
+    e.d = relLimpar(j); e.em = Date.now();
+    if (!e.d) e.erro = 'O app respondeu num formato inesperado.';
+  } catch (er) {
+    if (!S.chave || S._relVez !== vez) return;
+    e.d = null; e.erro = er.agStatus === 404 || er.agStatus === 405 ? 'O app ainda não tem o relatório. Atualize o app e tente de novo.' : er.message;
+  } finally { if (S._relVez === vez) { e.carregando = false; relRedesenhar(); } }
+}
+// Gráfico simples por semana: barras de confirmadas (verde musgo) e canceladas (terracota)
+function relGrafico(semanas) {
+  if (!semanas.length) return '';
+  const max = Math.max(1, ...semanas.map(s => Math.max(s.confirmadas, s.canceladas))), larg = 44, alt = 120, base = alt + 4;
+  const w = semanas.length * larg + 10;
+  const barras = semanas.map((s, i) => {
+    const x = 8 + i * larg, hc = Math.round(s.confirmadas / max * alt), hx = Math.round(s.canceladas / max * alt);
+    return `<g><title>Semana de ${fmtData(s.inicio)}: ${s.confirmadas} confirmada(s), ${s.canceladas} cancelada(s)</title>
+      <rect x="${x}" y="${base - hc}" width="15" height="${hc}" rx="2" fill="var(--musgo)"></rect><rect x="${x + 17}" y="${base - hx}" width="15" height="${hx}" rx="2" fill="var(--terracota)"></rect>
+      ${s.confirmadas ? `<text x="${x + 7.5}" y="${base - hc - 3}" text-anchor="middle" font-size="10" fill="#333">${s.confirmadas}</text>` : ''}
+      <text x="${x + 16}" y="${base + 14}" text-anchor="middle" font-size="10" fill="#5f665c">${esc(s.inicio.slice(8, 10) + '/' + s.inicio.slice(5, 7))}</text></g>`;
+  }).join('');
+  return `<div class="rel-graf"><svg viewBox="0 0 ${w} ${base + 20}" width="${w}" height="${base + 20}" role="img" aria-label="Consultas por semana: confirmadas e canceladas">${barras}<line x1="4" y1="${base}" x2="${w - 2}" y2="${base}" stroke="#ccc"></line></svg></div>
+    <p class="ag-suave" style="margin:.2rem 0 0"><span class="rel-leg" style="background:var(--musgo)"></span> confirmadas <span class="rel-leg" style="background:var(--terracota);margin-left:.8rem"></span> canceladas · cada barra é uma semana (segunda a domingo; a data é a segunda)</p>`;
+}
+function relTabela(titulo, linhas) {
+  if (!linhas.length) return '';
+  return `<h3 style="margin:1rem 0 .3rem">${titulo}</h3><div class="rel-tab"><table><thead><tr><th>Nome</th><th>Agend.</th><th>Confirm.</th><th>Cancel.</th><th>Remarc.</th><th>Recebido no app</th></tr></thead><tbody>${linhas.map(l => `<tr><td>${esc(l.nome)}</td><td>${l.agendamentos}</td><td>${l.confirmadas}</td><td>${l.canceladas}</td><td>${l.remarcadas}</td><td>${fmtReal(l.recebido / 100)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function relConteudo() {
+  const e = relEstado(), d = e.d, R = c => fmtReal(c / 100);
+  const filtros = `<div class="row" style="margin-bottom:.6rem;flex-wrap:wrap">${REL_PERIODOS.map(([k, t]) => `<button class="btn sm${e.tipo === k ? ' pri' : ''}" data-act="rel-periodo" data-v="${k}" aria-pressed="${e.tipo === k}">${t}</button>`).join('')}</div>
+    ${e.tipo === 'outro' ? `<div class="row" style="margin-bottom:.6rem;flex-wrap:wrap;align-items:flex-end"><label class="f" style="margin:0"><span>De</span><input type="date" id="rel-de" value="${esc(e.de)}"></label><label class="f" style="margin:0"><span>Até</span><input type="date" id="rel-ate" value="${esc(e.ate)}"></label><button class="btn pri" data-act="rel-ver">Ver</button></div>` : ''}
+    <p class="ag-suave" style="margin:0 0 .8rem">Período: ${fmtData(e.de)} a ${fmtData(e.ate)} (pela data da consulta) · só números, sem nomes${e.carregando ? ' · buscando…' : e.em ? ' · atualizado às ' + agHoraMin(e.em) : ''} <button class="btn sm link" data-act="rel-ver" ${e.carregando ? 'disabled' : ''}>Atualizar</button></p>`;
+  if (e.erro) return `${filtros}<div class="banner alerta" role="alert"><span class="grow">${esc(e.erro)}</span></div>`;
+  if (!d) return `${filtros}<p class="ag-suave">${e.carregando ? 'Buscando o relatório…' : ''}</p>`;
+  const card = (rot, val, extra = '') => `<div class="rel-num"><b>${val}</b><span>${rot}</span>${extra ? `<small>${extra}</small>` : ''}</div>`;
+  return `${filtros}
+  <div class="card"><h2 style="margin-top:0">Consultas</h2><div class="rel-nums">
+    ${card('agendamentos', d.agendamentos, 'sem as reservas que expiraram sem pagar')}
+    ${card('confirmadas', d.confirmadas)}
+    ${card('canceladas', d.canceladas.total, `${d.canceladas.paciente} pelo paciente · ${d.canceladas.consultorio} pelo consultório`)}
+    ${card('remarcadas', d.remarcadas.total, `${d.remarcadas.paciente} pelo paciente · ${d.remarcadas.medico} por você`)}
+    ${card('faltas', d.faltas === null ? '—' : d.faltas, d.faltas === null ? 'o app ainda não tem marcação de falta' : '')}
+    ${d.aguardando ? card('aguardando pagamento', d.aguardando) : ''}${d.pagoSemVaga ? card('pago sem vaga', d.pagoSemVaga) : ''}
+  </div></div>
+  <div class="card"><h2 style="margin-top:0">Valores</h2><div class="rel-nums">
+    ${card('recebido pelo app', R(d.recebido), 'Pix e cartão (Asaas), antes de estornos')}
+    ${card('pago por fora', R(d.porFora), 'marcado “já está pago” por você')}
+    ${card('a receber', R(d.aReceberApp + d.aReceberRecepcao), `${R(d.aReceberApp)} pelo link do app · ${R(d.aReceberRecepcao)} no dia/na recepção`)}
+    ${card('cortesias', d.cortesia)}
+    ${card('devoluções pendentes', `${d.devPend.n} · ${R(d.devPend.c)}`)}
+    ${card('devoluções feitas', `${d.devFeitas.n} · ${R(d.devFeitas.c)}`)}
+  </div><p class="ag-suave" style="margin-bottom:0">“No dia/na recepção” inclui a Apice: o app não sabe se a recepção já recebeu.</p></div>
+  <div class="card"><h2 style="margin-top:0">Por semana</h2>${relGrafico(d.semanas)}
+  ${relTabela('Por local', d.porLocal)}${relTabela('Por serviço', d.porServico)}</div>`;
+}
+
+/* ---- Google Agenda: endereço secreto (.ics) ---- */
+function agGoogleModal(j) {
+  const t = v => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 400) : '';
+  const url = t(j && j.url);
+  // Só o formato que o app gera: https://<endereço do app>/agenda.ics?k=<43 caracteres>
+  if (!/^(https:\/\/[a-z0-9.-]+(:\d{1,5})?|http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?)\/agenda\.ics\?k=[A-Za-z0-9_-]{43}$/.test(url)) return aviso('O app respondeu num formato inesperado.');
+  modal(`<h2>Agenda no Google Agenda</h2>
+    <p style="margin-top:0">Endereço privado com as consultas confirmadas do app (de uma semana atrás até 90 dias à frente), com o nome do paciente e o local. Sem telefone, CPF ou dado clínico.</p>
+    <label class="f"><span>Endereço secreto</span><input type="text" id="m-gg-url" readonly value="${esc(url)}" spellcheck="false"></label>
+    <p><b>Como adicionar:</b> no computador, abra o Google Agenda › <b>Outras agendas</b> › <b>+</b> › <b>Do URL</b>, cole o endereço e toque em “Adicionar agenda”.</p>
+    <div class="banner" style="margin:.4rem 0"><span class="grow">O Google atualiza agendas por endereço com atraso: uma consulta nova, remarcada ou cancelada pode levar <b>horas</b> para aparecer lá. Para o que vale agora, use a Agenda do app aqui no Principal.</span></div>
+    <p class="ag-suave">Quem tiver este endereço vê os nomes e horários. Não compartilhe. Se ele vazar, toque em “Gerar outro endereço”: o antigo para de funcionar na hora (e você precisa adicionar o novo no Google).</p>
+    <p class="ag-suave" id="m-gg-dito" role="status" style="min-height:1.3em;margin:.2rem 0 .6rem"></p>
+    <div class="acoes"><button class="btn" data-m="nao" style="margin-right:auto">Fechar</button><button class="btn perigo" data-m="novo">Gerar outro endereço</button><button class="btn pri" data-m="copiar">Copiar endereço</button></div>`, (m, fechar) => {
+    m.querySelector('[data-m=nao]').onclick = fechar;
+    m.querySelector('[data-m=copiar]').onclick = async () => {
+      const campo = m.querySelector('#m-gg-url'), dito = m.querySelector('#m-gg-dito');
+      let ok = false;
+      try { await navigator.clipboard.writeText(url); ok = true; } catch (e) { try { campo.focus(); campo.select(); ok = document.execCommand('copy'); } catch (e2) {} }
+      dito.textContent = ok ? 'Endereço copiado.' : 'Não consegui copiar sozinho. Toque no endereço, selecione tudo e copie.';
+    };
+    m.querySelector('[data-m=novo]').onclick = async () => {
+      fechar();
+      if (!(await confirmar({titulo: 'Gerar outro endereço?', texto: 'O endereço atual para de funcionar na hora: a agenda que está no Google deixa de atualizar. Depois, adicione o endereço novo no Google Agenda (e remova o antigo).', ok: 'Gerar outro', perigo: true}))) return;
+      try { agGoogleModal(await agApi('/admin/agenda/google/novo', {metodo: 'POST'})); aviso('Endereço novo gerado. O antigo não funciona mais.'); }
+      catch (e) { aviso(e.agStatus === 404 || e.agStatus === 405 ? 'O app ainda não tem esta função. Atualize o app.' : e.message, 6000); }
+    };
+  });
+}
+async function agGoogle() {
+  if (!agLigada()) return agConfigurar();
+  try { agGoogleModal(await agApi('/admin/agenda/google')); }
+  catch (e) { aviso(e.agStatus === 404 || e.agStatus === 405 ? 'O app ainda não tem esta função. Atualize o app.' : e.message, 6000); }
+}
+const ACOES_REL = {
+  'rel-periodo': d => { const e = relEstado(); e.tipo = REL_PERIODOS.some(([k]) => k === d.v) ? d.v : 'este'; if (e.tipo !== 'outro') { Object.assign(e, relPeriodo(e.tipo)); relBuscar(); } else relRedesenhar(); },
+  'rel-ver': () => { const e = relEstado(); if (e.tipo === 'outro') { const de = $('#rel-de'), ate = $('#rel-ate'); if (de) e.de = de.value; if (ate) e.ate = ate.value; } relBuscar(); },
+  'ag-google': () => agGoogle(),
+};
+/* ============================================================
+   RELATÓRIO E GOOGLE AGENDA — FIM DO BLOCO
    ============================================================ */
 
 /* ============================================================
@@ -7318,6 +7468,7 @@ Object.assign(ACOES, ACOES_PRE);
 Object.assign(ACOES, ACOES_AG);
 Object.assign(ACOES, ACOES_AGC);
 Object.assign(ACOES, ACOES_AREA);
+Object.assign(ACOES, ACOES_REL);
 // Telas que não guardam rascunho sozinhas: se algo foi digitado e a pessoa toca para sair, confirma antes de perder
 // agenda-app (1.30.0): só a aba de configuração tem campos na tela; o rascunho dela fica na memória até "Salvar"
 const TELAS_SEM_RASCUNHO = new Set(['form-paciente', 'receita', 'documento', 'escala', 'lme', 'litemia', 'monitor', 'guia', 'config', 'agenda-app']);
