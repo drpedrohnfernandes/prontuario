@@ -605,7 +605,7 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
    Dados guardados só neste aparelho, criptografados (AES-256-GCM)
    com chave derivada da senha (PBKDF2-SHA256, 310 mil iterações).
    ============================================================ */
-const APP_VERSAO = '1.31.1';
+const APP_VERSAO = '1.31.2';
 const GOOGLE_CLIENT_ID_PADRAO = '49683390904-f22stdkgad331f0cmudrsj7k5lljum6d.apps.googleusercontent.com';
 const ITERACOES = 310000;
 const NOME_PASTA_DRIVE = 'Prontuário – Backups';
@@ -4214,6 +4214,18 @@ function agNormUrl(v) {
   v = v.replace(/^https:\/\//i, '').toLowerCase();
   return /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(:\d{1,5})?$/.test(v) ? 'https://' + v : null;
 }
+// Erro do app sem frase própria: sempre uma frase em português pelo tipo do erro (nunca "erro 404")
+function agErroPorStatus(st) {
+  if (st === 400) return 'O app não aceitou os dados enviados. Confira os campos e tente de novo.';
+  if (st === 403) return 'O app não permitiu esta ação.';
+  if (st === 404) return 'Não encontrei isso no app: talvez já tenha sido cancelado ou apagado. Atualize a lista e tente de novo.';
+  if (st === 405 || st === 501) return 'O app ainda não tem esta função. Atualize o app ou fale com o suporte.';
+  if (st === 409) return 'A situação mudou no app enquanto você mexia. Atualize a lista e tente de novo.';
+  if (st === 413) return 'Dados grandes demais para enviar de uma vez. Divida em partes.';
+  if (st === 429) return 'Muitas tentativas em pouco tempo. Espere alguns minutos e tente de novo.';
+  if (st >= 500) return 'O app está com um problema agora. Tente de novo em alguns minutos.';
+  return 'Não deu certo agora. Tente de novo.';
+}
 async function agApi(caminho, {metodo = 'GET', corpo} = {}) {
   const c = agCfg(), ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 20000);
   try {
@@ -4223,7 +4235,7 @@ async function agApi(caminho, {metodo = 'GET', corpo} = {}) {
     if (!r.ok) {
       // Dados recusados (400): o app diz qual campo. As frases vêm de fora: só texto simples, curto, e sempre exibido com textContent ou esc().
       const campos = j && j.erro === 'dados_invalidos' && j.campos && typeof j.campos === 'object' ? Object.values(j.campos).filter(x => typeof x === 'string').map(x => x.replace(/[\u0000-\u001f\u007f<>]/g, ' ').trim().slice(0, 120)).filter(Boolean).slice(0, 6) : [];
-      const e = new Error(agTem(AG_ERROS, j && j.erro) || (campos.length ? campos.join(' ') : 'O app respondeu com erro ' + r.status + '. Tente de novo.')); e.agStatus = r.status; e.agCorpo = j && typeof j === 'object' ? j : null; throw e;
+      const e = new Error(agTem(AG_ERROS, j && j.erro) || (campos.length ? campos.join(' ') : agErroPorStatus(r.status))); e.agStatus = r.status; e.agCorpo = j && typeof j === 'object' ? j : null; throw e;
     }
     if (!j || typeof j !== 'object') throw new Error('O endereço respondeu, mas não parece ser o app. Confira o endereço nas configurações.');
     return j;
@@ -5043,7 +5055,7 @@ function agcTelaExcecoes() {
         <label class="f"><span>O que fazer</span><select data-agc="nova-exc" data-campo="tipo">${Object.entries(AGC_TIPOS_EXC).map(([k, r]) => `<option value="${k}"${n.tipo === k ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select></label>
         <label class="f agc-hora-campo"${n.tipo === 'fechar_dia' ? ' hidden' : ''}><span>Início</span><input type="text" inputmode="numeric" data-masc="hora" placeholder="09:00" maxlength="5" data-agc="nova-exc" data-campo="inicio" value="${esc(n.inicio)}"></label>
         <label class="f agc-hora-campo"${n.tipo === 'fechar_dia' ? ' hidden' : ''}><span>Fim</span><input type="text" inputmode="numeric" data-masc="hora" placeholder="12:00" maxlength="5" data-agc="nova-exc" data-campo="fim" value="${esc(n.fim)}"></label>
-        <label class="f agc-motivo"><span>Motivo (opcional, só para você)</span><input type="text" maxlength="80" data-agc="nova-exc" data-campo="motivo" value="${esc(n.motivo)}" placeholder="Ex.: congresso, feriado"></label>
+        <label class="f agc-motivo"><span>Motivo (opcional, só para você — não escreva nome de paciente)</span><input type="text" maxlength="80" data-agc="nova-exc" data-campo="motivo" value="${esc(n.motivo)}" placeholder="Ex.: congresso, feriado"></label>
       </div>
       <div class="erro" id="agc-erro-exc" role="alert"></div>
       <div class="row"><button class="btn" data-act="agc-exc-mais">Pôr na lista</button></div>
@@ -5149,9 +5161,9 @@ function agcExcMais() {
 }
 
 /* ---- janelas: local e serviço (a confirmação fica dentro da própria janela) ---- */
-function agcConfirmarNaJanela(m, texto, aoConfirmar) {
+function agcConfirmarNaJanela(m, texto, aoConfirmar, rotuloOk = 'Salvar') {
   const caixa = m.querySelector('.agc-confirma');
-  caixa.innerHTML = `<p><b>Confirme:</b> ${texto}</p><div class="acoes"><button class="btn" data-c="voltar">Voltar e revisar</button><button class="btn pri" data-c="ok">Salvar</button></div>`;
+  caixa.innerHTML = `<p><b>Confirme:</b> ${texto}</p><div class="acoes"><button class="btn" data-c="voltar">Voltar e revisar</button><button class="btn pri" data-c="ok">${esc(rotuloOk)}</button></div>`;
   caixa.hidden = false; m.querySelector('.agc-acoes-form').hidden = true;
   caixa.querySelector('[data-c=voltar]').onclick = () => { caixa.hidden = true; m.querySelector('.agc-acoes-form').hidden = false; };
   caixa.querySelector('[data-c=ok]').onclick = aoConfirmar;
@@ -5161,10 +5173,14 @@ function agcModalLocal(id) {
   const l = id ? agcLocal(id) : null, novo = !l;
   const v = l || {nome: '', tipo: 'presencial', selo: '', detalhe: '', endereco: '', mapaUrl: '', instrucao: '', linkVideo: '', pagamento: 'app', valorCentavos: 50000, ativo: true, ordem: Math.max(0, ...agcLocaisOrdem().map(x => x.ordem)) + 1};
   const fixo = l && ['tele', 'apice', 'barnard'].includes(l.id), podeApagar = l && !fixo && !l.consultasFuturas;
+  // Tipo e pagamento: fixos nos três locais de sempre; nos outros, só mudam sem consulta marcada (o app confere de novo)
+  const trava = fixo ? 'É um dos três locais de sempre: o tipo e a forma de pagamento não mudam' + (l.id === 'apice' ? ' (na Apice o pagamento é sempre na recepção da clínica).' : '.')
+    : l && l.consultasFuturas ? `Há ${l.consultasFuturas} consulta${l.consultasFuturas > 1 ? 's' : ''} marcada${l.consultasFuturas > 1 ? 's' : ''} neste local: o tipo e a forma de pagamento só mudam depois delas.` : '';
+  const dis = trava ? ' disabled' : '';
   modal(`<h2>${novo ? 'Novo local' : 'Editar local'}</h2>
     ${novo ? '<p style="margin-top:0">O local novo nasce com a grade “só app”, vazia: depois de salvar, monte a grade dele em “Grade semanal”.</p>' : ''}
     <div class="grid2"><label class="f"><span>Nome</span><input type="text" id="agc-l-nome" maxlength="80" value="${esc(v.nome)}" autocapitalize="words"></label>
-    <label class="f"><span>Tipo</span><select id="agc-l-tipo"><option value="presencial"${v.tipo === 'presencial' ? ' selected' : ''}>Presencial</option><option value="online"${v.tipo === 'online' ? ' selected' : ''}>Online (vídeo)</option></select></label></div>
+    <label class="f"><span>Tipo</span><select id="agc-l-tipo"${dis}><option value="presencial"${v.tipo === 'presencial' ? ' selected' : ''}>Presencial</option><option value="online"${v.tipo === 'online' ? ' selected' : ''}>Online (vídeo)</option></select></label></div>
     <label class="f agc-so-presencial"><span>Endereço (o que o mapa encontra)</span><input type="text" id="agc-l-endereco" maxlength="200" value="${esc(v.endereco)}" placeholder="Rua, número, bairro, cidade - UF"></label>
     <label class="f agc-so-presencial"><span>Link do mapa (opcional, https)</span><input type="url" id="agc-l-mapa" maxlength="300" value="${esc(v.mapaUrl)}" placeholder="https://maps.google.com/…" autocapitalize="off" spellcheck="false"></label>
     <label class="f agc-so-online"><span>Link da chamada de vídeo (https; o paciente só vê com a consulta confirmada)</span><input type="url" id="agc-l-video" maxlength="300" value="${esc(v.linkVideo)}" placeholder="https://meet.google.com/…" autocapitalize="off" spellcheck="false"></label>
@@ -5172,8 +5188,8 @@ function agcModalLocal(id) {
     <label class="f"><span>Selo (opcional, ex.: “Presencial · quintas à tarde”)</span><input type="text" id="agc-l-selo" maxlength="60" value="${esc(v.selo)}"></label>
     <label class="f"><span>Instrução de chegada (estacionamento, andar, recepção)</span><textarea id="agc-l-instrucao" rows="3" maxlength="300">${esc(v.instrucao)}</textarea></label>
     <fieldset class="ag-modo"><legend>Pagamento</legend>
-      <label><input type="radio" name="agc-l-pag" value="app"${v.pagamento === 'app' ? ' checked' : ''}> <span><b>No app (Pix ou cartão, pelo Asaas)</b><small>A vaga fica guardada 15 minutos enquanto o paciente paga.</small></span></label>
-      <label><input type="radio" name="agc-l-pag" value="recepcao"${v.pagamento === 'recepcao' ? ' checked' : ''}> <span><b>Na recepção, ao chegar</b><small>A consulta já nasce confirmada, como na Apice.</small></span></label></fieldset>
+      <label><input type="radio" name="agc-l-pag" value="app"${v.pagamento === 'app' ? ' checked' : ''}${dis}> <span><b>No app (Pix ou cartão, pelo Asaas)</b><small>A vaga fica guardada 15 minutos enquanto o paciente paga.</small></span></label>
+      <label><input type="radio" name="agc-l-pag" value="recepcao"${v.pagamento === 'recepcao' ? ' checked' : ''}${dis}> <span><b>Na recepção, ao chegar</b><small>A consulta já nasce confirmada, como na Apice.</small></span></label>${trava ? `<p class="ag-suave agc-trava" style="margin:.3rem 0 0;font-size:.88rem">🔒 ${esc(trava)}</p>` : ''}</fieldset>
     <div class="grid2"><label class="f"><span>Valor padrão (R$)</span><input type="text" id="agc-l-valor" inputmode="decimal" value="${esc(agcValorCampo(v.valorCentavos))}" placeholder="500,00"></label>
     <label class="f"><span>Ordem na lista</span><input type="text" id="agc-l-ordem" inputmode="numeric" maxlength="3" value="${esc(String(v.ordem))}"></label></div>
     <label class="agc-check"><input type="checkbox" id="agc-l-ativo"${v.ativo ? ' checked' : ''}> <span><b>Ativo</b> — desmarque para tirar o local do app (as consultas já marcadas nele continuam).</span></label>
@@ -5330,7 +5346,12 @@ Object.assign(AG_ERROS, {
   reserva_nao_ativa: 'Esta consulta não está mais marcada.',
   consulta_ja_passou: 'O horário desta consulta já passou.',
   pagamento_diferente: 'Os dois locais têm formas de pagamento diferentes (no app × na recepção). Para trocar, cancele e marque de novo.',
-  troca_com_apice: 'Para trocar de ou para a Apice, cancele e marque de novo (a recepção dela precisa ser avisada).'
+  troca_com_apice: 'Para trocar de ou para a Apice, cancele e marque de novo (a recepção dela precisa ser avisada).',
+  reserva_nao_encontrada: 'Não encontrei esta consulta no app: talvez já tenha sido cancelada. Atualize a lista.',
+  rota_nao_encontrada: 'O app ainda não tem esta função. Atualize o app ou fale com o suporte.',
+  metodo_nao_permitido: 'O app ainda não tem esta função. Atualize o app ou fale com o suporte.',
+  muitas_tentativas: 'Muitas tentativas em pouco tempo. Espere alguns minutos e tente de novo.',
+  dados_invalidos: 'O app não aceitou os dados enviados. Confira os campos e tente de novo.'
 });
 const AGC_NOMES_FIXOS = {tele: 'Teleconsulta', apice: 'Apice Consult', barnard: 'Christian Barnard'};
 const agNomeLocal = id => ((S.agc && S.agc.d && S.agc.d.locais.find(l => l.id === id)) || {}).nome || AGC_NOMES_FIXOS[id] || id;
@@ -5372,7 +5393,7 @@ function agEncaixeLigar(m, p, aoMudar) {
     }
   };
 }
-const agLocaisDoApp = j => (Array.isArray(j) ? j : []).filter(l => l && agcId(l.id) && typeof l.nome === 'string').map(l => ({id: l.id, nome: agcTxt(l.nome, 80), pagamentoNoApp: l.pagamentoNoApp === true})).slice(0, 20);
+const agLocaisDoApp = j => (Array.isArray(j) ? j : []).filter(l => l && agcId(l.id) && typeof l.nome === 'string').map(l => ({id: l.id, nome: agcTxt(l.nome, 80), pagamentoNoApp: l.pagamentoNoApp === true, valorCentavos: agcInt(l.valorCentavos, 0, 500000)})).slice(0, 20);
 
 function agRemarcar(id) {
   const r = agReserva(id); if (!r) return;
@@ -5382,13 +5403,22 @@ function agRemarcar(id) {
     <label class="f"><span>Local</span><select id="m-rm-local" disabled><option value="">Carregando…</option></select></label>
     <div class="grid2" id="m-rm-grade"><label class="f"><span>Novo dia</span><select id="m-rm-dia" disabled><option value="">Escolha o local</option></select></label>
     <label class="f"><span>Novo horário</span><select id="m-rm-hora" disabled><option value="">Escolha o dia</option></select></label></div>
+    <p class="ag-suave" id="m-rm-valor" style="font-size:.9rem;margin:-.2rem 0 .4rem" hidden></p>
     ${agEncaixeHtml('m-rm')}
     <div class="erro" id="m-erro" role="alert"></div>
-    <div class="acoes"><button class="btn" data-m="nao">Fechar</button><button class="btn pri" data-m="sim" disabled>Remarcar</button></div>`, (m, fechar) => {
+    <div class="agc-confirma" hidden></div>
+    <div class="acoes agc-acoes-form"><button class="btn" data-m="nao">Fechar</button><button class="btn pri" data-m="sim" disabled>Remarcar…</button></div>`, (m, fechar) => {
     const q = s => m.querySelector(s), er = q('#m-erro'), selLocal = q('#m-rm-local'), selDia = q('#m-rm-dia'), selHora = q('#m-rm-hora'), botao = q('[data-m=sim]');
     const vivo = () => document.body.contains(m) && S.chave;
-    let dias = [], ocupado = false;
+    let dias = [], ocupado = false, locaisApp = [];
     q('[data-m=nao]').onclick = fechar;
+    // Troca de local com valor diferente: o valor combinado desta consulta não muda (o app nunca mexe em dinheiro)
+    const avisoValor = lid => {
+      const alvo = locaisApp.find(l => l.id === lid);
+      if (!alvo || lid === r.local || !Number.isInteger(r.valorCentavos) || alvo.valorCentavos === null || alvo.valorCentavos === r.valorCentavos) return '';
+      return `Em ${alvo.nome} o valor costuma ser ${fmtReal(alvo.valorCentavos / 100)}; o valor combinado desta consulta continua ${fmtReal(r.valorCentavos / 100)}.`;
+    };
+    const mostrarValor = () => { const t = avisoValor(selLocal.value), p = q('#m-rm-valor'); p.textContent = t; p.hidden = !t; };
     const opcoes = (sel, itens, vazio) => { sel.innerHTML = itens.length ? itens.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('') : `<option value="">${esc(vazio)}</option>`; sel.disabled = !itens.length; };
     const encaixe = agEncaixeLigar(m, 'm-rm', () => pronto());
     const pronto = () => { botao.disabled = ocupado || !(selLocal.value && (encaixe.ligado() ? encaixe.preenchido() : selDia.value && selHora.value)); };
@@ -5405,7 +5435,7 @@ function agRemarcar(id) {
         mostrarHoras();
       } catch (e) { if (!vivo()) return; opcoes(selDia, [], 'Não consegui buscar'); er.textContent = e.message; }
     };
-    selLocal.onchange = carregarDias; selDia.onchange = mostrarHoras; selHora.onchange = pronto;
+    selLocal.onchange = () => { mostrarValor(); carregarDias(); }; selDia.onchange = mostrarHoras; selHora.onchange = pronto;
     botao.onclick = async () => {
       if (ocupado) return;
       er.textContent = '';
@@ -5413,6 +5443,20 @@ function agRemarcar(id) {
       if (enc && enc.erro) { er.textContent = enc.erro; return; }
       const data = enc ? enc.data : selDia.value, hora = enc ? enc.hora : selHora.value, lid = selLocal.value;
       if (!lid || !data || !hora) { er.textContent = 'Escolha o novo dia e horário.'; return; }
+      const nomeNovo = (selLocal.selectedOptions[0] || {}).textContent || agNomeLocal(lid), valor = avisoValor(lid);
+      const resumo = `remarcar <b>${esc(r.nome || 'a consulta')}</b><br>de ${esc(agDiaSemana(r.data).toLowerCase())}, ${esc(fmtData(r.data))} às ${esc(r.hora)}${r.localNome ? ' (' + esc(r.localNome) + ')' : ''}<br>para <b>${esc(agDiaSemana(data).toLowerCase())}, ${esc(fmtData(data))} às ${esc(hora)} (${esc(nomeNovo)})</b>${enc ? ' — encaixe, fica para lançar à mão na Doctoralia' : ''}?`
+        + (valor ? `<br>${esc(valor)}` : '') + '<br><small>O pagamento não muda. Se o paciente tiver e-mail, ele recebe o novo horário na hora.</small>';
+      agcConfirmarNaJanela(m, resumo, gravar, 'Remarcar');
+    };
+    const voltarAoForm = () => { const c = q('.agc-confirma'); if (c) c.hidden = true; q('.agc-acoes-form').hidden = false; };
+    // Mexeu em local, dia, hora ou encaixe com a confirmação aberta: ela some (o resumo mostrado não vale mais)
+    ['input', 'change'].forEach(ev => m.addEventListener(ev, x => { if (!ocupado && !x.target.closest('.agc-confirma')) voltarAoForm(); }));
+    const gravar = async () => {
+      if (ocupado) return;
+      const enc = encaixe.ligado() ? encaixe.valor() : null;
+      if (enc && enc.erro) { voltarAoForm(); er.textContent = enc.erro; return; }
+      const data = enc ? enc.data : selDia.value, hora = enc ? enc.hora : selHora.value, lid = selLocal.value;
+      const ok = q('.agc-confirma [data-c=ok]'); if (ok) { ok.disabled = true; ok.textContent = 'Remarcando…'; }
       ocupado = true; pronto(); botao.textContent = 'Remarcando…';
       try {
         const j = await agApi(`/admin/reservas/${encodeURIComponent(r.id)}/remarcar`, {metodo: 'POST', corpo: {data, hora, ...(lid !== r.local ? {local: lid} : {}), ...(enc ? {encaixe: true} : {})}});
@@ -5424,7 +5468,7 @@ function agRemarcar(id) {
         agBuscar(true);
       } catch (e) {
         if (!vivo()) return;
-        er.textContent = agConflitoTexto(e); ocupado = false; botao.textContent = 'Remarcar'; pronto();
+        voltarAoForm(); er.textContent = agConflitoTexto(e); ocupado = false; botao.textContent = 'Remarcar…'; pronto();
         if (e.agStatus === 409 && !encaixe.ligado()) carregarDias();
       }
     };
@@ -5436,7 +5480,9 @@ function agRemarcar(id) {
         // Sem mexer em dinheiro: só locais com a mesma forma de pagamento; de/para a Apice, só cancelando e marcando de novo
         const ls = todos.filter(l => (!atual || l.pagamentoNoApp === atual.pagamentoNoApp) && (r.local === 'apice' ? l.id === 'apice' : l.id !== 'apice'));
         opcoes(selLocal, ls.map(l => [l.id, l.nome]), 'Nenhum local disponível');
+        locaisApp = ls;
         if (ls.some(l => l.id === r.local)) selLocal.value = r.local;
+        mostrarValor();
         if (ls.length) carregarDias();
       } catch (e) { if (!vivo()) return; opcoes(selLocal, [], 'Não consegui buscar'); er.textContent = e.message; }
     })();
@@ -5466,7 +5512,7 @@ function agcModalBloqueio() {
       <label><input type="radio" name="agc-b-tipo" value="faixa"> <span><b>Só uma faixa de horas</b><small>Nos dias em que a faixa cruzaria outra exceção, ela não entra.</small></span></label></fieldset>
     <div class="grid2" id="agc-b-faixa" hidden><label class="f"><span>Início</span><input type="text" id="agc-b-ini" inputmode="numeric" data-masc="hora" placeholder="13:00" maxlength="5"></label>
     <label class="f"><span>Fim</span><input type="text" id="agc-b-fim" inputmode="numeric" data-masc="hora" placeholder="18:00" maxlength="5"></label></div>
-    <label class="f"><span>Motivo (opcional, só para você)</span><input type="text" id="agc-b-motivo" maxlength="80" placeholder="Ex.: férias, congresso"></label>
+    <label class="f"><span>Motivo (opcional, só para você — não escreva nome de paciente)</span><input type="text" id="agc-b-motivo" maxlength="80" placeholder="Ex.: férias, congresso"></label>
     <div id="agc-b-resumo" role="status"></div>
     <div class="erro" id="m-erro" role="alert"></div>
     <div class="acoes"><button class="btn" data-m="nao">Fechar</button><button class="btn" data-m="ver">Ver consultas no período</button><button class="btn pri" data-m="sim" disabled>Bloquear período</button></div>`, (m, fechar) => {
@@ -5554,7 +5600,7 @@ async function areaApi(caminho, {metodo = 'GET', corpo} = {}) {
     if (r.status === 404 && codigo === 'area_desligada') { const e = new Error(AREA_DESLIGADA); e.areaDesligada = true; e.agStatus = 404; throw e; }
     if (!r.ok) {
       const campos = j && codigo === 'dados_invalidos' && j.campos && typeof j.campos === 'object' ? Object.values(j.campos).filter(x => typeof x === 'string').map(x => x.replace(/[\u0000-\u001f\u007f<>]/g, ' ').trim().slice(0, 120)).filter(Boolean).slice(0, 6) : [];
-      const e = new Error(campos.length ? campos.join(' ') : 'O app respondeu com erro ' + r.status + '. Tente de novo.'); e.agStatus = r.status; e.areaCodigo = codigo; throw e;
+      const e = new Error(campos.length ? campos.join(' ') : agErroPorStatus(r.status)); e.agStatus = r.status; e.areaCodigo = codigo; throw e;
     }
     if (!j || typeof j !== 'object') throw new Error('O endereço respondeu, mas não parece ser o app. Confira o endereço nas configurações da Agenda.');
     return j;
