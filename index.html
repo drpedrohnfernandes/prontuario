@@ -593,6 +593,8 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
 .area-h{border:1px solid var(--linha);background:var(--branco);border-radius:99px;padding:.35em .85em;min-height:36px;cursor:pointer;font-size:.9rem}
 .area-h[aria-pressed=true]{background:var(--musgo);border-color:var(--musgo);color:#fff}
 .area-h:disabled{cursor:default}
+.area-alc{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin-top:.45rem}
+.area-alc .area-h[aria-pressed=true]{background:var(--marrom,#4a2f1f);border-color:var(--marrom,#4a2f1f)}
 .modal a.btn{text-decoration:none}
 /* A barra ganhou um botão: nas larguras de iPad deitado, o nome do médico ao lado da marca sai para os botões caberem numa linha */
 @media (min-width:901px) and (max-width:1179px){.topbar .marca small{display:none}}
@@ -611,7 +613,7 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
    Dados guardados só neste aparelho, criptografados (AES-256-GCM)
    com chave derivada da senha (PBKDF2-SHA256, 310 mil iterações).
    ============================================================ */
-const APP_VERSAO = '1.32.0';
+const APP_VERSAO = '1.33.0';
 const GOOGLE_CLIENT_ID_PADRAO = '49683390904-f22stdkgad331f0cmudrsj7k5lljum6d.apps.googleusercontent.com';
 const ITERACOES = 310000;
 const NOME_PASTA_DRIVE = 'Prontuário – Backups';
@@ -5776,11 +5778,28 @@ function areaLinkOk(v) {
   if (!/^(https:\/\/[a-z0-9.-]+(:\d{1,5})?|http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?)(\/[A-Za-z0-9._~\/?=&#%+-]*)?$/i.test(link)) return '';
   return link.toLowerCase() === base || link.toLowerCase().startsWith(base + '/') || link.toLowerCase().startsWith(base + '?') || link.toLowerCase().startsWith(base + '#') ? link : '';
 }
+/* ---- remédio × álcool (1.33.0, 20/12/2026) ----
+   O médico decide: cada remédio enviado à área leva "Evitar álcool" (liga/desliga). Vem PRÉ-MARCADO só quando o
+   princípio ativo (ou nome comercial) está nesta tabela de interação GRAVE pela bula oficial: reação tipo dissulfiram
+   (dissulfiram; metronidazol e tinidazol) e depressão grave do SNC/respiratória (benzodiazepínicos, zolpidem/zopiclona/
+   eszopiclona, opioides, fenobarbital). Critério e fonte de cada item: app-consultorio/docs/remedios-alcool.md.
+   Esta lista é cópia da do app (worker/src/area/alcool-tabela.js); o teste do app confere que as duas são iguais. */
+const ALCOOL_TABELA = [{"id":"dissulfiram","tipo":"reacao_14d","termos":["dissulfiram","disulfiram","antietanol"]},{"id":"metronidazol","tipo":"reacao_3d","termos":["metronidazol","metronidazole","flagyl"]},{"id":"tinidazol","tipo":"reacao_3d","termos":["tinidazol","tinidazole","pletil"]},{"id":"alprazolam","tipo":"evitar","termos":["alprazolam","frontal"]},{"id":"bromazepam","tipo":"evitar","termos":["bromazepam","lexotan"]},{"id":"clobazam","tipo":"evitar","termos":["clobazam","frisium","urbanil"]},{"id":"clonazepam","tipo":"evitar","termos":["clonazepam","rivotril"]},{"id":"cloxazolam","tipo":"evitar","termos":["cloxazolam","olcadil"]},{"id":"diazepam","tipo":"evitar","termos":["diazepam","valium"]},{"id":"lorazepam","tipo":"evitar","termos":["lorazepam","lorax"]},{"id":"zolpidem","tipo":"evitar","termos":["zolpidem","stilnox","patz"]},{"id":"zopiclona","tipo":"evitar","termos":["zopiclona","zopiclone","imovane"]},{"id":"eszopiclona","tipo":"evitar","termos":["eszopiclona","eszopiclone","prysma"]},{"id":"codeina","tipo":"evitar","termos":["codeina","codeine","codein","tylex"]},{"id":"metadona","tipo":"evitar","termos":["metadona","methadone","mytedom"]},{"id":"morfina","tipo":"evitar","termos":["morfina","morphine","dimorf"]},{"id":"oxicodona","tipo":"evitar","termos":["oxicodona","oxycodone","oxycontin"]},{"id":"tramadol","tipo":"evitar","termos":["tramadol","tramal"]},{"id":"fenobarbital","tipo":"evitar","termos":["fenobarbital","phenobarbital","gardenal"]}];
+const ALCOOL_TIPOS = ['evitar', 'reacao_3d', 'reacao_14d'];
+const ALCOOL_ROT = {evitar: 'evitar álcool', reacao_3d: 'evitar álcool (reação forte: durante e 3 dias depois)', reacao_14d: 'evitar álcool (reação forte: até 14 dias depois)'};
+function alcoolSugerir(nome) {
+  const t = semAcento(nome), peso = {reacao_14d: 3, reacao_3d: 2, evitar: 1};
+  const achados = ALCOOL_TABELA.filter(x => x.termos.some(termo => new RegExp('(^|[^a-z])' + termo + '([^a-z]|$)').test(t)));
+  return achados.length ? achados.reduce((a, b) => peso[b.tipo] > peso[a.tipo] ? b : a) : null;
+}
 const areaHoraOk = h => typeof h === 'string' && (agTem(AREA_ROT_HORA, h) !== undefined || /^([01]\d|2[0-3]):[0-5]\d$/.test(h));
 function areaLimparItem(o) {
   if (!o || typeof o !== 'object') return null;
   const nome = areaTxt(o.nome, 120); if (!nome) return null;
-  return {id: areaTxt(o.id, 64), nome, dose: areaTxt(o.dose, 60), horarios: [...new Set(areaLista(o.horarios, 12).filter(areaHoraOk))], seNecessario: o.seNecessario === true, orientacao: areaTxt(o.orientacao, 300)};
+  const it = {id: areaTxt(o.id, 64), nome, dose: areaTxt(o.dose, 60), horarios: [...new Set(areaLista(o.horarios, 12).filter(areaHoraOk))], seNecessario: o.seNecessario === true, orientacao: areaTxt(o.orientacao, 300)};
+  // Remédio × álcool: só se o app mandou o campo (envio antigo sem ele = o médico ainda não decidiu)
+  if ('alcool' in o) it.alcool = ALCOOL_TIPOS.includes(o.alcool) ? o.alcool : null;
+  return it;
 }
 function areaLimparEscala(o) {
   if (!o || typeof o !== 'object') return null;
@@ -5803,6 +5822,7 @@ function areaLimparPac(j) {
     adesao: areaLista(j.adesao, 62).map(a => a && typeof a === 'object' && areaDia(a.data) ? {data: a.data, previstas: areaInt(a.previstas, 0, 60) || 0, tomadas: areaInt(a.tomadas, 0, 60) || 0, puladas: areaInt(a.puladas, 0, 60) || 0} : null).filter(Boolean).map(a => ({...a, tomadas: Math.min(a.tomadas, a.previstas)})),
     diario: areaLista(j.diario, 120).map(d => d && typeof d === 'object' && areaDia(d.data) ? {data: d.data, humor: areaInt(d.humor, 0, 10), sonoHoras: typeof d.sonoHoras === 'number' && d.sonoHoras >= 0 && d.sonoHoras <= 24 ? Math.round(d.sonoHoras * 10) / 10 : null, sonoQualidade: areaInt(d.sonoQualidade, 1, 5), tomouRemedio: agTem(AREA_TOMOU, d.tomouRemedio) ? d.tomouRemedio : null, nota: areaTxt(d.nota, 500)} : null).filter(Boolean).sort((a, b) => a.data.localeCompare(b.data)),
     escalas: areaLista(j.escalas, 100).map(areaLimparEscala).filter(Boolean).sort((a, b) => b.respondidaEm.localeCompare(a.respondidaEm)),
+    alcoolFestas: j.alcoolFestas === true ? true : j.alcoolFestas === false ? false : null,
     alertas: areaLista(j.alertas, 60).map(a => a && typeof a === 'object' && areaId(a.id) ? {id: areaId(a.id), tipo: areaTxt(a.tipo, 40), criadoEm: areaIso(a.criadoEm), vistoEm: areaIso(a.vistoEm)} : null).filter(Boolean).sort((a, b) => (b.criadoEm || '').localeCompare(a.criadoEm || ''))
   };
 }
@@ -5973,6 +5993,11 @@ async function areaRegistrarEscala(id) {
 }
 
 /* ---- prescrição enviada à área ---- */
+// Texto ao lado do "Evitar álcool" no envio: o que o paciente vai ver e de onde veio a marca
+function areaAlcTxt(it) {
+  if (it.alcool) return (it.alcool === 'evitar' ? 'O paciente vê um aviso acolhedor para evitar bebida alcoólica.' : 'O paciente vê o aviso de reação forte com álcool (conforme a bula).') + (it.alcSug ? ' Pré-marcado: interação grave na bula.' : '');
+  return it.alcSug ? 'Desmarcado por você (a bula indica interação grave).' : 'Sem aviso de álcool.';
+}
 // As medicações da ficha mudaram desde o último envio? (suspensa, dose ou nome trocados, ou remédio novo depois do envio)
 function areaPrescMudou(p, presc) {
   if (!presc || !presc.atualizadaEm) return false;
@@ -5989,7 +6014,9 @@ function areaPrescrever(pid, volta) {   // volta: o que o médico já tinha esco
   const itens = volta ? volta.itens : ativas.map(m => {
     const antes = ant && ant.itens.find(i => i.id === m.id && i.nome === areaTxt(m.nome, 120));
     const sug = antes ? {horarios: antes.horarios.filter(h => agTem(AREA_ROT_HORA, h) !== undefined), seNecessario: antes.seNecessario} : areaSugerirHorarios(m.posologia || '');
-    return {id: m.id, nome: areaTxt(m.nome, 120), dose: areaTxt(m.dose || '', 60), posologia: m.posologia || '', incluir: true, horarios: new Set(sug.horarios), outros: antes ? antes.horarios.filter(h => /^\d{2}:\d{2}$/.test(h)) : [], seNecessario: sug.seNecessario, orientacao: antes ? antes.orientacao : '', sugerido: !antes && (sug.horarios.length || sug.seNecessario)};
+    // Álcool: vale o que já foi enviado; sem envio anterior (ou envio antigo sem o campo), a tabela pré-marca
+    const alcSug = alcoolSugerir(m.nome), alcool = antes && 'alcool' in antes ? antes.alcool : alcSug ? alcSug.tipo : null;
+    return {id: m.id, nome: areaTxt(m.nome, 120), dose: areaTxt(m.dose || '', 60), posologia: m.posologia || '', incluir: true, horarios: new Set(sug.horarios), outros: antes ? antes.horarios.filter(h => /^\d{2}:\d{2}$/.test(h)) : [], seNecessario: sug.seNecessario, orientacao: antes ? antes.orientacao : '', sugerido: !antes && (sug.horarios.length || sug.seNecessario), alcool, alcSug: alcSug ? alcSug.tipo : null};
   });
   const linha = (it, i) => `<div class="area-rx" data-i="${i}">
       <label class="area-rx-nome"><input type="checkbox" data-incluir="${i}" ${it.incluir ? 'checked' : ''}> <span><b>${esc(it.nome)}</b> ${esc(it.dose)}${it.posologia ? `<small>Na ficha: ${esc(it.posologia)}</small>` : ''}</span></label>
@@ -5998,17 +6025,27 @@ function areaPrescrever(pid, volta) {   // volta: o que o médico já tinha esco
         ${it.outros.length ? `<small class="ag-suave">Também vai no horário já enviado: ${it.outros.map(esc).join(', ')}</small>` : ''}
         ${it.sugerido ? '<small class="ag-suave">Horários sugeridos pela posologia da ficha. Confira.</small>' : ''}
         <label class="f" style="margin:.4rem 0 0"><span>Orientação para o paciente (opcional)</span><input type="text" data-ori="${i}" maxlength="300" value="${esc(it.orientacao)}" placeholder="ex.: tomar depois de comer"></label>
+        <div class="area-alc"><button type="button" class="area-h" data-alc="${i}" aria-pressed="${!!it.alcool}">Evitar álcool</button><small class="ag-suave" data-alc-txt="${i}">${areaAlcTxt(it)}</small></div>
       </div></div>`;
+  const festasIni = volta ? volta.festas : !!(a && a.d && a.d.alcoolFestas);
   modal(`<h2>Enviar prescrição para a área</h2>
     <p style="margin-top:0">O paciente vê estes remédios na área do paciente e marca, a cada horário, se tomou. ${ant && ant.atualizadaEm ? `Última atualização: <b>${esc(fmtDataHora(ant.atualizadaEm))}</b>.` : 'Ainda não foi enviada nenhuma prescrição.'}</p>
     ${itens.length ? itens.map(linha).join('') : '<div class="vazio" style="padding:1rem 0">Nenhuma medicação em uso na ficha. Adicione em “Medicações em uso” ou envie só a observação.</div>'}
+    <label class="area-rx-nome" style="margin:.2rem 0 .6rem"><input type="checkbox" id="m-area-festas" ${festasIni ? 'checked' : ''}> <span><b>Lembrar em datas festivas</b><small>Na véspera do Réveillon e na sexta de Carnaval, o paciente recebe (notificação do app e e-mail) um lembrete neutro, sem o nome do remédio. Só sai se algum remédio estiver com “Evitar álcool”.</small></span></label>
     <label class="f"><span>Observação geral (opcional)</span><textarea id="m-area-obs" rows="2" maxlength="600" placeholder="ex.: não pare nenhum remédio por conta própria; fale comigo pelo WhatsApp se tiver efeito incômodo">${esc(volta ? volta.obs : ant ? ant.observacao : '')}</textarea></label>
     <div class="erro" id="m-erro" role="alert"></div>
     <div class="acoes"><button class="btn" data-m="nao">Cancelar</button><button class="btn pri" data-m="sim">Revisar e enviar</button></div>`, (m, fechar) => {
     const er = m.querySelector('#m-erro');
-    const acertar = i => { const box = m.querySelector(`.area-rx[data-i="${i}"]`); box.classList.toggle('fora', !itens[i].incluir); box.querySelectorAll('.area-h,[data-ori]').forEach(x => x.disabled = !itens[i].incluir); };
+    const acertar = i => { const box = m.querySelector(`.area-rx[data-i="${i}"]`); box.classList.toggle('fora', !itens[i].incluir); box.querySelectorAll('.area-h,[data-ori]').forEach(x => x.disabled = !itens[i].incluir); };   // .area-h inclui o "Evitar álcool"
     itens.forEach((_, i) => acertar(i));
+    m.querySelectorAll('[data-alc]').forEach(x => { const i = Number(x.dataset.alc); x.disabled = !itens[i].incluir; });
     m.addEventListener('click', ev => {
+      const ba = ev.target.closest('[data-alc]');
+      if (ba) {
+        const i = Number(ba.dataset.alc), it = itens[i];
+        it.alcool = it.alcool ? null : (it.alcSug || 'evitar');
+        ba.setAttribute('aria-pressed', !!it.alcool); m.querySelector(`[data-alc-txt="${i}"]`).textContent = areaAlcTxt(it); return;
+      }
       const b = ev.target.closest('.area-h'); if (!b) return;
       const i = Number(b.closest('.area-rx').dataset.i), it = itens[i], k = b.dataset.h;
       if (k === 'sn') it.seNecessario = !it.seNecessario; else it.horarios.has(k) ? it.horarios.delete(k) : it.horarios.add(k);
@@ -6018,15 +6055,15 @@ function areaPrescrever(pid, volta) {   // volta: o que o médico já tinha esco
     m.addEventListener('input', ev => { const i = ev.target.dataset.ori; if (i !== undefined) itens[Number(i)].orientacao = ev.target.value; });
     m.querySelector('[data-m=nao]').onclick = fechar;
     m.querySelector('[data-m=sim]').onclick = async () => {
-      const obsBruta = m.querySelector('#m-area-obs').value, obs = areaTxt(obsBruta, 600), vai = itens.filter(x => x.incluir);
+      const obsBruta = m.querySelector('#m-area-obs').value, obs = areaTxt(obsBruta, 600), vai = itens.filter(x => x.incluir), festas = m.querySelector('#m-area-festas').checked;
       const semHora = vai.filter(x => !x.horarios.size && !x.outros.length && !x.seNecessario);
       if (semHora.length) return er.textContent = `Escolha o horário de ${semHora.map(x => x.nome).join(', ')} (ou “Se necessário”).`;
       if (!vai.length && !obs) return er.textContent = 'Marque ao menos um remédio ou escreva uma observação.';
-      const corpo = {observacao: obs, itens: vai.map(x => ({id: x.id, nome: x.nome, dose: x.dose, horarios: [...AREA_HORARIOS.map(h => h[0]).filter(k => x.horarios.has(k)), ...x.outros], seNecessario: x.seNecessario, orientacao: areaTxt(x.orientacao, 300)}))};
+      const corpo = {observacao: obs, itens: vai.map(x => ({id: x.id, nome: x.nome, dose: x.dose, horarios: [...AREA_HORARIOS.map(h => h[0]).filter(k => x.horarios.has(k)), ...x.outros], seNecessario: x.seNecessario, orientacao: areaTxt(x.orientacao, 300), alcool: x.alcool || null})), alcoolFestas: festas};
       const quando = x => [...x.horarios].length || x.outros.length ? [...AREA_HORARIOS.filter(h => x.horarios.has(h[0])).map(h => h[1]), ...x.outros].join(', ') + (x.seNecessario ? '; e se necessário' : '') : 'Se necessário';
       fechar();
-      const ok = await confirmar({titulo: 'Enviar esta prescrição?', texto: `Para <b>${esc(p.nome)}</b>, na área do paciente:<br><br>${vai.length ? vai.map(x => `• <b>${esc(x.nome)}</b> ${esc(x.dose)}: ${esc(quando(x))}${x.orientacao.trim() ? ` <small>(${esc(areaTxt(x.orientacao, 300))})</small>` : ''}`).join('<br>') : '<i>Nenhum remédio.</i>'}${obs ? `<br><br><b>Observação:</b> ${esc(obs)}` : ''}<br><br>A prescrição anterior da área é substituída por esta. A receita continua sendo a que você emitir.`, ok: 'Enviar', nao: 'Voltar'});
-      if (!ok) { if (S.chave) areaPrescrever(pid, {itens, obs: obsBruta}); return; }
+      const ok = await confirmar({titulo: 'Enviar esta prescrição?', texto: `Para <b>${esc(p.nome)}</b>, na área do paciente:<br><br>${vai.length ? vai.map(x => `• <b>${esc(x.nome)}</b> ${esc(x.dose)}: ${esc(quando(x))}${x.orientacao.trim() ? ` <small>(${esc(areaTxt(x.orientacao, 300))})</small>` : ''}${x.alcool ? ` · <b>${esc(ALCOOL_ROT[x.alcool])}</b>` : ''}`).join('<br>') : '<i>Nenhum remédio.</i>'}${obs ? `<br><br><b>Observação:</b> ${esc(obs)}` : ''}<br><br>Lembrete em datas festivas: <b>${festas ? (vai.some(x => x.alcool) ? 'ligado' : 'ligado, mas nenhum remédio está com “Evitar álcool” (não sai)') : 'desligado'}</b>.<br><br>A prescrição anterior da área é substituída por esta. A receita continua sendo a que você emitir.`, ok: 'Enviar', nao: 'Voltar'});
+      if (!ok) { if (S.chave) areaPrescrever(pid, {itens, obs: obsBruta, festas}); return; }
       if (!S.chave) return;
       try {
         await areaApi('/pacientes/' + encodeURIComponent(areaRef(p)) + '/prescricao', {metodo: 'PUT', corpo});
@@ -6103,6 +6140,7 @@ function cartaoArea(p) {
     <div class="row" style="gap:.4rem;margin:.6rem 0 .2rem"><button class="btn sm" data-act="area-convidar" data-pid="${esc(p.id)}">Novo convite</button>${d.ativo ? `<button class="btn sm perigo" data-act="area-revogar" data-pid="${esc(p.id)}">Encerrar acesso</button>` : ''}</div>
     <div class="area-sec"><h3>Prescrição na área</h3>
       ${presc && presc.atualizadaEm ? `<small class="ag-suave" style="display:block">Enviada em ${esc(fmtDataHora(presc.atualizadaEm))}: ${presc.itens.length ? presc.itens.map(i => esc(i.nome)).join(', ') : 'sem remédios'}.</small>` : '<small class="ag-suave" style="display:block">Ainda não foi enviada.</small>'}
+      ${presc && presc.itens.some(i => i.alcool) ? `<small class="ag-suave" style="display:block">Evitar álcool: ${presc.itens.filter(i => i.alcool).map(i => esc(i.nome)).join(', ')}. Lembrete nas festas: ${d.alcoolFestas ? 'ligado' : 'desligado'}.</small>` : ''}
       ${mudou ? '<div class="banner alerta" style="margin:.4rem 0 0;padding:.45rem .7rem;font-size:.9rem">As medicações da ficha mudaram desde o último envio. Envie de novo para o paciente ver a prescrição atual.</div>' : ''}
       <button class="btn sm ${mudou || !presc ? 'pri' : ''}" style="margin-top:.5rem" data-act="area-prescrever" data-pid="${esc(p.id)}">Enviar prescrição para a área</button></div>
     ${areaBlocoAdesao(d)}${areaBlocoDiario(d)}${areaBlocoEscalas(d)}
