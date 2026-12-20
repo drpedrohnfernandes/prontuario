@@ -716,7 +716,7 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
    Dados guardados só neste aparelho, criptografados (AES-256-GCM)
    com chave derivada da senha (PBKDF2-SHA256, 310 mil iterações).
    ============================================================ */
-const APP_VERSAO = '1.35.3';
+const APP_VERSAO = '1.36.0';
 const GOOGLE_CLIENT_ID_PADRAO = '49683390904-f22stdkgad331f0cmudrsj7k5lljum6d.apps.googleusercontent.com';
 const ITERACOES = 310000;
 const NOME_PASTA_DRIVE = 'Prontuário – Backups';
@@ -1125,6 +1125,8 @@ function aposEntrar() {
   if (Store.volatil) aviso('Atenção: este navegador não permite guardar dados. Nada será salvo ao fechar.', 7000);
   if (temPasta()) setTimeout(() => varrerPasta(true).catch(() => {}), 1500);
   if (preLigada()) setTimeout(() => preBuscar(true), 1200);
+  // 1.36.0: aberto por uma notificação do app (com o Principal fechado): vai à consulta depois de entrar
+  if (S.ntPendente) { const p = S.ntPendente; S.ntPendente = null; setTimeout(() => ntAbrirConsulta(p.dia, p.id), 300); }
 }
 function bloquear(motivo) {
   gravarRascunhoJa();
@@ -4882,7 +4884,8 @@ function telaAgendaApp() {
   if (!agLigada()) return `${cab0}<div class="card"><p style="margin-top:0">Aqui aparece o que os pacientes marcaram no app do consultório. Para começar, informe o código de acesso do app.</p><button class="btn pri" data-act="ag-config">Configurar</button></div>`;
   // Duas abas (1.30.0): as reservas e a configuração da agenda (locais, serviços, grade, exceções e prévia)
   const naAgenda = S.agTab === 'agenda';
-  const cab = `${cab0}<div class="ag-abas" role="tablist" aria-label="Agenda do app"><button class="aba${naAgenda || S.agTab === 'relatorio' || S.agTab === 'calendario' ? '' : ' on'}" role="tab" aria-selected="${!naAgenda && S.agTab !== 'relatorio' && S.agTab !== 'calendario'}" data-act="agc-aba" data-v="reservas">Reservas</button><button class="aba${S.agTab === 'calendario' ? ' on' : ''}" role="tab" aria-selected="${S.agTab === 'calendario'}" data-act="agc-aba" data-v="calendario">Calendário</button><button class="aba${naAgenda ? ' on' : ''}" role="tab" aria-selected="${naAgenda}" data-act="agc-aba" data-v="agenda">Agenda (horários e locais)${S.agc && agcPendentes().length ? ' <span class="agc-ponto" title="Mudanças não salvas"></span>' : ''}</button><button class="aba${S.agTab === 'relatorio' ? ' on' : ''}" role="tab" aria-selected="${S.agTab === 'relatorio'}" data-act="agc-aba" data-v="relatorio">Relatório</button></div>`;
+  // 1.36.0: notificações no celular (novo agendamento, pagamento, cancelamento/remarcação), em todas as abas
+  const cab = `${cab0}<div style="margin:-.1rem 0 .7rem"><button class="btn sm" data-act="ag-notif">🔔 Notificações no celular</button></div><div class="ag-abas" role="tablist" aria-label="Agenda do app"><button class="aba${naAgenda || S.agTab === 'relatorio' || S.agTab === 'calendario' ? '' : ' on'}" role="tab" aria-selected="${!naAgenda && S.agTab !== 'relatorio' && S.agTab !== 'calendario'}" data-act="agc-aba" data-v="reservas">Reservas</button><button class="aba${S.agTab === 'calendario' ? ' on' : ''}" role="tab" aria-selected="${S.agTab === 'calendario'}" data-act="agc-aba" data-v="calendario">Calendário</button><button class="aba${naAgenda ? ' on' : ''}" role="tab" aria-selected="${naAgenda}" data-act="agc-aba" data-v="agenda">Agenda (horários e locais)${S.agc && agcPendentes().length ? ' <span class="agc-ponto" title="Mudanças não salvas"></span>' : ''}</button><button class="aba${S.agTab === 'relatorio' ? ' on' : ''}" role="tab" aria-selected="${S.agTab === 'relatorio'}" data-act="agc-aba" data-v="relatorio">Relatório</button></div>`;
   if (S.agTab === 'relatorio') return `${cab}<div id="agrel">${relConteudo()}</div>`;
   if (S.agTab === 'calendario') return `${cab}<div id="agcal">${calConteudo()}</div>`;
   if (naAgenda) return `${cab}<p class="ag-suave" style="margin-top:0">Locais, serviços e horários que o app oferece aos pacientes — inclusive horários que não existem na Doctoralia. Nada muda para os pacientes até você tocar em “Salvar”.</p><div id="agc">${agcConteudo()}</div>`;
@@ -6396,6 +6399,171 @@ const ACOES_REL = {
 };
 /* ============================================================
    RELATÓRIO E GOOGLE AGENDA — FIM DO BLOCO
+   ============================================================ */
+/* ============================================================
+   NOTIFICAÇÕES NO CELULAR — INÍCIO DO BLOCO (1.36.0, 20/12/2026)
+   O app do consultório avisa este aparelho (Web Push) quando um paciente agenda (pelo app ou pelo robô do
+   WhatsApp), quando um pagamento é confirmado (Asaas) e quando um paciente cancela ou remarca.
+   • A permissão do navegador só é pedida ao tocar em "Receber notificações neste aparelho".
+   • A inscrição vai para o app com o mesmo código de acesso da Agenda (rotas /api/admin/push). Nada vai para o cofre.
+   • O texto é montado no app: primeiro nome do paciente, local, dia e hora (e o valor, no pagamento). Sem telefone,
+     CPF ou dado clínico. Chega cifrado; o sw.js mostra e, ao tocar, abre o Calendário da Agenda do app no dia.
+   • Tudo o que vem do app é texto de fora: formato conferido (ntLimpar) e exibição por esc().
+   ============================================================ */
+const NT_TIPOS = [['novo', 'Novo agendamento', 'paciente marcou pelo app ou pelo robô do WhatsApp'], ['pagamento', 'Pagamento confirmado', 'Pix ou cartão confirmado no Asaas'], ['cancelamento', 'Cancelamento ou remarcação', 'feitos pelo próprio paciente']];
+const ntIos = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const ntInstalado = () => { try { return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; } };
+const ntSuporta = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && location.protocol === 'https:' && !emIframe;
+function ntNomeAparelho() {
+  const ua = navigator.userAgent;
+  const so = ntIos() ? (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'iPad' : 'iPhone') : /Android/.test(ua) ? 'Android' : /Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : 'Computador';
+  const nav = /EdgA?\/|Edg\//.test(ua) ? 'Edge' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /Chrome|CriOS/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : '';
+  return (so + (nav ? ' · ' + nav : '') + (ntInstalado() ? ' (instalado)' : '')).slice(0, 40);
+}
+function ntB64(s) { const t = String(s).replace(/-/g, '+').replace(/_/g, '/'); const b = atob(t + '='.repeat((4 - t.length % 4) % 4)); return Uint8Array.from(b, c => c.charCodeAt(0)); }
+// O mesmo id que o app dá ao aparelho (resumo do endereço de notificação), só para marcar "este aparelho" na lista
+async function ntIdDe(endpoint) {
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('medico-push|' + endpoint)));
+  return [...h].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
+}
+async function ntInscricaoAtual() {
+  if (!ntSuporta()) return null;
+  try { const reg = await navigator.serviceWorker.getRegistration(); return reg ? await reg.pushManager.getSubscription() : null; } catch (e) { return null; }
+}
+function ntLimpar(j) {
+  const t = (v, n) => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n) : '';
+  const tipos = j && j.tipos && typeof j.tipos === 'object' ? j.tipos : {};
+  return {
+    chave: typeof (j && j.chave) === 'string' && /^[A-Za-z0-9_-]{80,100}$/.test(j.chave) ? j.chave : null,
+    aparelhos: (Array.isArray(j && j.aparelhos) ? j.aparelhos : []).filter(a => a && typeof a.id === 'string' && /^[0-9a-f]{32}$/.test(a.id)).slice(0, 20)
+      .map(a => ({id: a.id, nome: t(a.nome, 40) || 'Aparelho', criadoEm: t(a.criadoEm, 30), ultimoEnvioEm: t(a.ultimoEnvioEm, 30)})),
+    tipos: Object.fromEntries(NT_TIPOS.map(([k]) => [k, tipos[k] !== false])),
+  };
+}
+function ntErro(e) {
+  if (e.agStatus === 404 || e.agStatus === 405) return 'O app ainda não tem as notificações. Atualize o app.';
+  if (e.agStatus === 503) return e.agCorpo && e.agCorpo.erro === 'push_desligado' ? 'As notificações estão desligadas no app.' : 'O banco do app ainda não tem a atualização das notificações.';
+  return e.message;
+}
+const ntComPrazo = (p, ms, msg) => Promise.race([p, new Promise((_, nao) => setTimeout(() => nao(new Error(msg)), ms))]);
+// Pede a permissão (só aqui, no toque), inscreve no navegador e manda a inscrição ao app
+async function ntLigarAqui(chave) {
+  const perm = await Notification.requestPermission();   // primeira coisa do toque: o iPhone exige o gesto
+  if (perm !== 'granted') throw new Error(perm === 'denied' ? 'Você não permitiu as notificações. Para ligar depois, libere nos ajustes do aparelho (Notificações › Principal) e toque aqui de novo.' : 'Sem a permissão, o aparelho não recebe as notificações.');
+  if (!chave) throw new Error('As notificações ainda não estão disponíveis no app.');
+  const reg = await ntComPrazo(navigator.serviceWorker.ready, 10000, 'O Principal ainda não terminou de se instalar neste aparelho. Feche, abra de novo e tente.');
+  let sub = await reg.pushManager.getSubscription();
+  const k = ntB64(chave);
+  // Inscrição antiga feita com outra chave: troca
+  if (sub && sub.options && sub.options.applicationServerKey) {
+    const a = new Uint8Array(sub.options.applicationServerKey);
+    if (a.length !== k.length || a.some((b, i) => b !== k[i])) { try { await sub.unsubscribe(); } catch (e) {} sub = null; }
+  }
+  if (!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: k});
+  const j = sub.toJSON();
+  return agApi('/admin/push', {metodo: 'POST', corpo: {endpoint: j.endpoint, keys: {p256dh: j.keys.p256dh, auth: j.keys.auth}, nome: ntNomeAparelho()}});
+}
+function ntAbrir() {
+  if (!agLigada()) return agConfigurar();
+  modal(`<h2>Notificações no celular</h2><div id="nt-corpo"><p class="ag-suave">Buscando no app…</p></div>
+    <p class="ag-suave" id="nt-dito" role="status" style="min-height:1.3em;margin:.4rem 0"></p>
+    <div class="acoes"><button class="btn" data-m="nao">Fechar</button></div>`, (m, fechar) => {
+    m.querySelector('[data-m=nao]').onclick = fechar;
+    const st = {d: null, meu: null, erro: '', ocupado: false}, corpo = m.querySelector('#nt-corpo'), dito = m.querySelector('#nt-dito');
+    const dizer = (txt, ruim) => { dito.textContent = txt || ''; dito.style.color = ruim ? 'var(--perigo, #b42318)' : ''; };
+    const quando = x => { const d = x ? new Date(x) : null; return d && !isNaN(d) ? d.toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit'}) + ' ' + agHoraMin(d.getTime()) : ''; };
+    const desenhar = () => {
+      if (!corpo.isConnected) return;
+      const d = st.d, aqui = d && st.meu && d.aparelhos.some(a => a.id === st.meu);
+      const perm = 'Notification' in window ? Notification.permission : 'default';
+      let estado;
+      if (!ntSuporta()) estado = ntIos() && !ntInstalado()
+        ? '<div class="banner" style="margin:.4rem 0"><span class="grow">Neste iPhone, o Principal precisa estar <b>instalado na tela de início</b>: no Safari, toque em <b>Compartilhar › Adicionar à Tela de Início</b>, abra pelo ícone e volte aqui. Precisa do iOS 16.4 ou mais novo.</span></div>'
+        : '<div class="banner" style="margin:.4rem 0"><span class="grow">Este navegador não recebe notificações. No Android, use o Chrome; no iPhone, o Principal instalado na tela de início (iOS 16.4 ou mais novo).</span></div>';
+      else if (perm === 'denied') estado = '<div class="banner alerta" style="margin:.4rem 0"><span class="grow">As notificações do Principal estão <b>bloqueadas</b> neste aparelho. Libere nos ajustes (iPhone: Ajustes › Notificações › Principal; Android: no Chrome, cadeado ao lado do endereço › Notificações) e toque em “Receber notificações neste aparelho”.</span></div><div class="row"><button class="btn pri" data-nt="ligar">Receber notificações neste aparelho</button></div>';
+      else if (aqui) estado = '<p style="margin:.4rem 0"><span class="tag ok">Ligado</span> Este aparelho recebe as notificações.</p><div class="row"><button class="btn" data-nt="parar">Parar neste aparelho</button></div>';
+      else estado = `<div class="row" style="margin:.4rem 0"><button class="btn pri" data-nt="ligar" ${d && d.chave ? '' : 'disabled'}>Receber notificações neste aparelho</button></div>${d && !d.chave ? '<p class="ag-suave">As notificações ainda não estão disponíveis no app.</p>' : ''}`;
+      corpo.innerHTML = `<p style="margin-top:0">O app do consultório avisa quando um paciente <b>agenda</b> (pelo app ou pelo robô do WhatsApp), quando um <b>pagamento é confirmado</b> no Asaas e quando um paciente <b>cancela ou remarca</b>. Tocar no aviso abre o Calendário da Agenda do app no dia da consulta.</p>
+        <p class="ag-suave" style="margin-top:-.3rem">O aviso traz só o primeiro nome do paciente, o local, o dia e a hora (e o valor, no pagamento). Sem telefone, CPF ou dado clínico.</p>
+        <p class="ag-suave" style="margin-top:-.3rem"><b>iPhone:</b> o Principal precisa estar instalado na tela de início (iOS 16.4 ou mais novo) e aberto pelo ícone. <b>Android:</b> funciona pelo Chrome.</p>
+        ${st.erro ? `<div class="banner alerta" role="alert"><span class="grow">${esc(st.erro)}</span></div>` : ''}
+        ${d ? `${estado}
+        <h3 style="margin:1rem 0 .3rem">O que avisar</h3>
+        ${NT_TIPOS.map(([k, rot, sub]) => `<label style="display:flex;gap:.55rem;align-items:flex-start;padding:.3rem 0;cursor:pointer"><input type="checkbox" data-nt-tipo="${k}" ${d.tipos[k] ? 'checked' : ''} style="width:20px;height:20px;min-height:0;margin:.1rem 0 0"><span><b>${esc(rot)}</b><br><small class="ag-suave">${esc(sub)}</small></span></label>`).join('')}
+        <p class="ag-suave" style="font-size:.85rem;margin:.2rem 0 0">Vale para todos os aparelhos da lista.</p>
+        <h3 style="margin:1rem 0 .3rem">Aparelhos que recebem</h3>
+        ${d.aparelhos.length ? d.aparelhos.map(a => `<div class="ag-lin"><div class="ag-quem"><b>${esc(a.nome)}${a.id === st.meu ? ' <span class="tag azul">este aparelho</span>' : ''}</b><small>Desde ${esc(quando(a.criadoEm))}${a.ultimoEnvioEm ? ' · último aviso ' + esc(quando(a.ultimoEnvioEm)) : ''}</small></div><div class="ag-acoes"><button class="btn sm perigo" data-nt="remover" data-id="${esc(a.id)}" aria-label="Remover ${esc(a.nome)}">Remover</button></div></div>`).join('') : '<p class="ag-suave">Nenhum aparelho ainda.</p>'}
+        <div class="row" style="margin-top:.8rem"><button class="btn" data-nt="teste" ${d.aparelhos.length ? '' : 'disabled'}>Enviar notificação de teste</button></div>` : ''}`;
+      corpo.querySelectorAll('button[data-nt]').forEach(b => { b.disabled = b.disabled || st.ocupado; b.onclick = () => acao(b.dataset.nt, b.dataset.id); });
+      corpo.querySelectorAll('input[data-nt-tipo]').forEach(i => { i.disabled = st.ocupado; i.onchange = () => tipo(i.dataset.ntTipo, i.checked); });
+    };
+    const carregar = async () => {
+      try { st.d = ntLimpar(await agApi('/admin/push')); st.erro = ''; } catch (e) { st.erro = ntErro(e); }
+      const s = await ntInscricaoAtual(); st.meu = s ? await ntIdDe(s.endpoint) : null;
+      desenhar();
+    };
+    const ocupar = async (f) => { st.ocupado = true; desenhar(); try { await f(); } finally { st.ocupado = false; desenhar(); } };
+    const tipo = (k, v) => ocupar(async () => {
+      try { const j = await agApi('/admin/push/tipos', {metodo: 'PUT', corpo: {[k]: v}}); if (j && j.tipos) st.d.tipos = ntLimpar({tipos: j.tipos}).tipos; dizer(v ? 'Ligado.' : 'Desligado.'); }
+      catch (e) { dizer(ntErro(e), true); }
+    });
+    const acao = (qual, id) => {
+      if (qual === 'ligar') {
+        // A permissão é pedida já no toque (sem esperar nada antes), como o iPhone exige
+        const p = ntLigarAqui(st.d && st.d.chave);
+        return ocupar(async () => {
+          dizer('Ligando…');
+          try {
+            const j = await p; st.d = ntLimpar(j); const s = await ntInscricaoAtual(); st.meu = s ? await ntIdDe(s.endpoint) : null;
+            auditar('Notificações no celular: aparelho ligado', ntNomeAparelho()); await salvar();
+            dizer('Pronto: este aparelho vai receber os avisos. Toque em “Enviar notificação de teste” para conferir.');
+          } catch (e) { dizer(e.agStatus ? ntErro(e) : (e.message || 'Não consegui ligar as notificações.'), true); }
+        });
+      }
+      if (qual === 'parar' || qual === 'remover') {
+        return ocupar(async () => {
+          try {
+            const alvo = qual === 'parar' ? st.meu : id, s = alvo === st.meu ? await ntInscricaoAtual() : null;
+            st.d = ntLimpar(await agApi('/admin/push/remover', {metodo: 'POST', corpo: {id: alvo}}));
+            if (s) { try { await s.unsubscribe(); } catch (e) {} st.meu = null; }
+            auditar('Notificações no celular: aparelho removido'); await salvar();
+            dizer('Aparelho removido: ele não recebe mais os avisos.');
+          } catch (e) { dizer(ntErro(e), true); }
+        });
+      }
+      if (qual === 'teste') {
+        return ocupar(async () => {
+          try {
+            const j = await agApi('/admin/push/teste', {metodo: 'POST', corpo: {}}), n = Number(j.enviados) || 0, rem = Number(j.removidos) || 0, f = Number(j.falhas) || 0;
+            st.d = ntLimpar(j);
+            dizer(`${n ? `Enviada para ${n} ${n === 1 ? 'aparelho' : 'aparelhos'}.` : 'Nenhum aparelho recebeu.'}${rem ? ` ${rem} ${rem === 1 ? 'aparelho tinha desligado as notificações e saiu' : 'aparelhos tinham desligado as notificações e saíram'} da lista.` : ''}${f ? ` ${f} não ${f === 1 ? 'respondeu' : 'responderam'} agora.` : ''}`, !n);
+          } catch (e) { dizer(ntErro(e), true); }
+        });
+      }
+    };
+    carregar();
+  });
+}
+// Tocar na notificação: abre a Agenda do app no Calendário, no dia (e a ficha da consulta, quando ela aparece)
+function ntAbrirConsulta(dia, id) {
+  dia = /^\d{4}-\d{2}-\d{2}$/.test(dia || '') ? dia : null;
+  id = /^[A-Za-z0-9_-]{1,64}$/.test(id || '') ? id : null;
+  if (!S.chave) { S.ntPendente = {dia, id}; return; }
+  if (S.sujo) return aviso('Aviso do app: veja a Agenda do app quando terminar esta tela.', 6000);
+  if (!agLigada()) { S.view = {nome: 'agenda-app'}; render(); return; }
+  S.agTab = 'calendario';
+  const e = calEstado(); if (dia) { e.data = dia; e.vista = 'dia'; }
+  if (S.view.nome === 'agenda-app') { agRedesenhar(true); calBuscar(true); agBuscar(true); } else { S.view = {nome: 'agenda-app'}; render(); }
+  if (!id) return;
+  let n = 0;
+  const t = setInterval(() => {
+    if (++n > 30 || !S.chave || S.view.nome !== 'agenda-app') return clearInterval(t);
+    if (agReserva(id)) { clearInterval(t); if (!$('#modal-root .modal')) agFicha(id); }
+  }, 500);
+}
+const ACOES_NT = {'ag-notif': () => ntAbrir()};
+/* ============================================================
+   NOTIFICAÇÕES NO CELULAR — FIM DO BLOCO
    ============================================================ */
 
 /* ============================================================
@@ -8184,6 +8352,7 @@ Object.assign(ACOES, ACOES_AGC);
 Object.assign(ACOES, ACOES_CAL);
 Object.assign(ACOES, ACOES_AREA);
 Object.assign(ACOES, ACOES_REL);
+Object.assign(ACOES, ACOES_NT);
 // Telas que não guardam rascunho sozinhas: se algo foi digitado e a pessoa toca para sair, confirma antes de perder
 // agenda-app (1.30.0): só a aba de configuração tem campos na tela; o rascunho dela fica na memória até "Salvar"
 const TELAS_SEM_RASCUNHO = new Set(['form-paciente', 'receita', 'documento', 'escala', 'lme', 'litemia', 'monitor', 'guia', 'config', 'agenda-app']);
@@ -8215,6 +8384,18 @@ document.addEventListener('submit', e => {
 if ('serviceWorker' in navigator && !emIframe && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
+// 1.36.0: notificação do app tocada. Com o Principal aberto, o sw.js avisa por mensagem; fechado, abre com ?agenda=DIA&r=ID.
+if ('serviceWorker' in navigator && !emIframe) {
+  navigator.serviceWorker.addEventListener('message', e => { const d = e.data; if (d && d.tipo === 'principal-abrir-agenda') ntAbrirConsulta(d.dia, d.reserva); });
+}
+try {
+  const u = new URL(location.href);
+  if (u.searchParams.has('agenda')) {
+    S.ntPendente = {dia: u.searchParams.get('agenda'), id: u.searchParams.get('r')};
+    u.searchParams.delete('agenda'); u.searchParams.delete('r');
+    history.replaceState(history.state, '', u.pathname + u.search + u.hash);   // recarregar não abre de novo
+  }
+} catch (e) {}
 if (!window.crypto || !crypto.subtle) {
   document.getElementById('app').innerHTML = '<div class="lock"><div class="card"><h1>Principal</h1><p>Este navegador não oferece a criptografia necessária. Abra pelo endereço seguro (https) do app.</p></div></div>';
 } else {
