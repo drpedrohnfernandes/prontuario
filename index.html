@@ -507,6 +507,62 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
 .ag-modo [hidden]{display:none}
 .ag-modo .ag-forma{padding:0 0 .4rem 1.9rem;min-height:0}
 .ag-modo .ag-forma select{width:100%}
+/* Agenda: aba de configuração (1.30.0) */
+.ag-abas{display:flex;gap:.4rem;margin:.2rem 0 1rem;flex-wrap:wrap}
+.ag-abas .aba,.agc-subs .aba{border:1px solid var(--linha);background:var(--branco);border-radius:999px;padding:.5rem 1.05rem;font-weight:600;cursor:pointer;min-height:44px;color:var(--texto)}
+.ag-abas .aba.on,.agc-subs .aba.on{background:var(--musgo);border-color:var(--musgo);color:#fff}
+.agc-subs{display:flex;gap:.35rem;flex-wrap:wrap;margin:0 0 1rem;padding:.45rem;background:#f3ead9;border:1px solid var(--linha);border-radius:14px}
+.agc-subs .aba{min-height:40px;padding:.4rem .9rem;font-size:.92rem;background:#fffdf8;position:relative}
+.agc-ponto{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dourado);vertical-align:middle;margin-left:.15rem}
+.agc-sel{max-width:420px}
+.agc-params{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 1rem;margin-top:.4rem}
+.agc-nota{font-size:.88rem;margin:-.2rem 0 .8rem}
+.agc-h3{font-size:1rem;margin:1rem 0 .4rem}
+.agc-h3 small{font-family:Poppins,-apple-system,sans-serif;font-weight:400;font-size:.8rem}
+.agc-semana{border:1px solid var(--linha);border-radius:12px;overflow:hidden}
+.agc-dia{display:flex;align-items:center;gap:.5rem .8rem;padding:.5rem .7rem;border-top:1px solid var(--linha);flex-wrap:wrap}
+.agc-dia:first-child{border-top:0}
+.agc-dia:nth-child(even){background:#fbf8f2}
+.agc-dia-nome{width:5.2rem;font-weight:600;flex:none}
+.agc-faixas{display:flex;flex-wrap:wrap;gap:.4rem .8rem;flex:1 1 16rem;min-width:0}
+.agc-faixa{display:inline-flex;align-items:center;gap:.3rem;background:var(--branco);border:1px solid var(--linha);border-radius:10px;padding:.2rem .3rem .2rem .35rem}
+.agc-faixa input{width:5.2rem;text-align:center;font-variant-numeric:tabular-nums;padding:.45em .4em}
+.agc-x{min-width:40px;color:var(--terracota)}
+.agc-mais{margin-left:auto}
+.agc-folga{font-size:.88rem;align-self:center}
+.agc-rodape{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem;align-items:center}
+.agc-nova{border-top:1px dashed var(--linha);margin-top:.8rem;padding-top:.3rem}
+.agc-nova-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 .8rem}
+.agc-nova-campos .agc-motivo{grid-column:1/-1}
+.agc-nova-campos [hidden]{display:none}
+.agc-data{min-width:3.4rem}
+.agc-check{display:flex;gap:.6rem;align-items:flex-start;min-height:44px;padding:.35rem 0;cursor:pointer}
+.agc-check input{width:20px;height:20px;min-height:0;margin-top:.15rem;flex:none}
+.agc-sl{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;border-top:1px dashed var(--linha);padding:.2rem 0}
+.agc-sl:first-of-type{border-top:0}
+.agc-sl .agc-check{flex:1 1 12rem}
+.ag-modo .agc-sl input[type=text]{width:11rem;height:auto;min-height:40px;margin:0;flex:none}
+.agc-confirma{background:var(--azul-claro);border:1px solid #c9d7e6;border-radius:10px;padding:.2rem .9rem .6rem;margin:.4rem 0 .6rem;color:var(--azul)}
+.agc-confirma[hidden],.agc-acoes-form[hidden],.modal [hidden]{display:none}
+.agc-previa-topo{display:flex;flex-wrap:wrap;gap:0 1rem;align-items:flex-end}
+.agc-previa-topo .btn{margin-bottom:.9rem}
+.agc-legenda{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:.2rem 0 .8rem}
+.agc-previa{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.6rem}
+.agc-pdia{border:1px solid var(--linha);border-radius:12px;padding:.5rem .6rem;background:var(--branco)}
+.agc-pdia.vazio-dia{background:#faf6ee}
+.agc-pdia-cab{font-size:.92rem;margin-bottom:.35rem}
+.agc-pdia-cab b{text-transform:capitalize}
+.agc-pdia-h{display:flex;flex-wrap:wrap;gap:.3rem}
+.agc-h{display:inline-block;border-radius:8px;padding:.18em .5em;font-size:.85rem;font-variant-numeric:tabular-nums;font-weight:600;border:1px solid transparent}
+.agc-h sup{font-size:.62em;margin-left:.1em;font-weight:700;color:var(--azul)}
+.agc-h.livre{background:#e1efe0;color:#2f6b35;border-color:#c6dfc4}
+.agc-h.ocupado{background:#efe4da;color:var(--marrom);border-color:#e0cdbd}
+.agc-h.fechado{background:#f7dcd3;color:#8f3f27;text-decoration:line-through;border-color:#efc4b5}
+.agc-h.fora{background:#ece6da;color:#7b8078;border-color:#ddd5c6}
+.agc-trilha summary{cursor:pointer;min-height:36px;display:flex;align-items:center;gap:.4rem}
+.agc-alt{border-top:1px dashed var(--linha);padding:.45rem 0;font-size:.9rem}
+.agc-alt small{color:var(--suave)}
+@media (max-width:600px){.agc-dia-nome{width:100%}.agc-mais{margin-left:0}}
 /* área do paciente (1.27.0) */
 .area-card h3{font-size:1rem;margin:0 0 .35rem}
 .area-sec{border-top:1px solid var(--linha);margin-top:.8rem;padding-top:.7rem}
@@ -545,7 +601,7 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
    Dados guardados só neste aparelho, criptografados (AES-256-GCM)
    com chave derivada da senha (PBKDF2-SHA256, 310 mil iterações).
    ============================================================ */
-const APP_VERSAO = '1.29.0';
+const APP_VERSAO = '1.30.0';
 const GOOGLE_CLIENT_ID_PADRAO = '49683390904-f22stdkgad331f0cmudrsj7k5lljum6d.apps.googleusercontent.com';
 const ITERACOES = 310000;
 const NOME_PASTA_DRIVE = 'Prontuário – Backups';
@@ -605,7 +661,13 @@ function aplicarMascara(el, fn, ev) {
   el.value = novo;
   if (pos < v.length) { let i = 0, k = 0; while (i < novo.length && k < n) { if (/\d/.test(novo[i])) k++; i++; } try { el.setSelectionRange(i, i); } catch (e) {} }
 }
-const MASCARAS = {cpf: mascCPF, cns: mascCNS, tel: mascTel, data: mascData};
+// Hora HH:MM com os dois pontos automáticos ("1430" vira 14:30, "930" vira 09:30); quem digita os dois pontos também serve
+const mascHora = v => { const t = String(v || ''); if (/[^\d:]/.test(t)) return t;
+  if (t.includes(':')) { const [h, m = ''] = t.split(':'); const hh = digitos(h).slice(0, 2), mm = digitos(m).slice(0, 2); return mm.length === 2 && hh.length === 1 ? '0' + hh + ':' + mm : hh + ':' + mm; }
+  const d = digitos(t).slice(0, 4); if (d.length < 2) return d;
+  if (d.length === 2) return Number(d) > 23 ? '0' + d[0] + ':' + d[1] : d;
+  return Number(d.slice(0, 2)) > 23 ? '0' + d[0] + ':' + d.slice(1, 3) : d.slice(0, 2) + ':' + d.slice(2); };
+const MASCARAS = {cpf: mascCPF, cns: mascCNS, tel: mascTel, data: mascData, hora: mascHora};
 document.addEventListener('input', e => { const el = e.target, fn = el && el.dataset && MASCARAS[el.dataset.masc]; if (fn) aplicarMascara(el, fn, e); });
 document.addEventListener('change', e => { const el = e.target, fn = el && el.dataset && MASCARAS[el.dataset.masc]; if (fn && el.value) { const v = fn(el.value); if (v !== el.value) { el.value = v; el.dispatchEvent(new Event('input', {bubbles: true})); } } });
 // Enter num campo de uma linha de formulário vai para o próximo campo em vez de salvar antes da hora (o Salvar continua no botão)
@@ -952,7 +1014,7 @@ function aposEntrar() {
 function bloquear(motivo) {
   gravarRascunhoJa();
   guardarOndeEstava();
-  S.chave = null; S.senha = null; S.dados = null; S.rascunho = null; S.abertos.clear(); S.preCaixa = null; S.preEm = 0; S.preErro = null; S.agApp = null; S.areaPac = null; S.areaAlertas = null; S._areaVez = (S._areaVez || 0) + 1;
+  S.chave = null; S.senha = null; S.dados = null; S.rascunho = null; S.abertos.clear(); S.preCaixa = null; S.preEm = 0; S.preErro = null; S.agApp = null; S.agc = null; S.areaPac = null; S.areaAlertas = null; S._areaVez = (S._areaVez || 0) + 1;
   $('#modal-root').innerHTML = '';
   telaBloqueio();
   if (motivo) setTimeout(() => aviso(motivo), 100);
@@ -4201,7 +4263,9 @@ function agLimpar(o) {
     // Aviso à CRC que o app acompanha (depois da migração do app): o que falta avisar e quando/por quem foi avisado.
     // undefined = o app ainda não acompanha (vale a marca guardada neste aparelho).
     crcPendente: !('crcPendente' in o) ? undefined : agLimparPendenciaCrc(o.crcPendente),
-    crcAvisadaEm: iso(o.crcAvisadaEm), crcAvisadaPor: o.crcAvisadaPor === 'robo' || o.crcAvisadaPor === 'medico' ? o.crcAvisadaPor : ''};
+    crcAvisadaEm: iso(o.crcAvisadaEm), crcAvisadaPor: o.crcAvisadaPor === 'robo' || o.crcAvisadaPor === 'medico' ? o.crcAvisadaPor : '',
+    // Agenda configurável (1.30.0): serviço escolhido e horário que não existe na Doctoralia (lançar à mão lá)
+    servicoNome: t(o.servicoNome, 60), lancarAMao: o.lancarAMao === true};
 }
 function agLimparPendenciaCrc(p) {
   if (!p || typeof p !== 'object' || !agTem(AG_TITULO_CRC, p.tipo)) return null;
@@ -4212,7 +4276,8 @@ function agLimparPendenciaCrc(p) {
   return x;
 }
 const agOrdem = (a, b) => (a.data + a.hora).localeCompare(b.data + b.hora);
-function agRedesenhar() { if (S.chave && S.view.nome === 'agenda-app' && $('#main')) $('#main').innerHTML = telaPrincipal(); }
+// Na aba "Agenda" (configuração) a lista de reservas não aparece: chegar a busca dela não redesenha (não tira o foco de quem digita)
+function agRedesenhar(forcar) { if (S.chave && S.view.nome === 'agenda-app' && $('#main') && (forcar === true || S.agTab !== 'agenda')) $('#main').innerHTML = telaPrincipal(); }
 async function agBuscar(silencioso) {
   if (!S.chave || !agLigada()) return;
   if (S._agBuscando) { S._agDeNovo = true; return; }
@@ -4239,7 +4304,11 @@ async function agBuscar(silencioso) {
   }
 }
 // Chamado pelo render() ao mostrar a área: busca se ainda não buscou ou se a última tentativa tem mais de 2 minutos
-function agAoEntrar() { if (agLigada() && !S._agBuscando && Date.now() - ((S.agApp || {}).tentadoEm || 0) > 2 * 60000) agBuscar(true); }
+function agAoEntrar() {
+  if (agLigada() && !S._agBuscando && Date.now() - ((S.agApp || {}).tentadoEm || 0) > 2 * 60000) agBuscar(true);
+  if (agLigada() && S.agTab === 'agenda' && !(S.agc && (S.agc.d || S.agc.carregando))) agcBuscar(true);
+  if (S.agc) agcAcertarSujo();
+}
 
 /* ---- reserva × ficha do Principal ---- */
 const agFmtTel = x => { let d = soDigU(x); if (d.length >= 12 && d.startsWith('55')) d = d.slice(2); return d.length === 11 ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` : d.length === 10 ? `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}` : d; };
@@ -4485,8 +4554,9 @@ function agNovo() {
     <label class="f"><span>Celular com DDD</span><input type="text" id="m-ag-tel" inputmode="tel" data-masc="tel" autocomplete="off" placeholder="(71) 90000-0000"></label></div>
     <label class="f"><span>E-mail (opcional)</span><input type="email" id="m-ag-email" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
     <div class="grid2"><label class="f"><span>Local</span><select id="m-ag-local" disabled><option value="">Carregando…</option></select></label>
-    <label class="f"><span>Dia</span><select id="m-ag-dia" disabled><option value="">Escolha o local</option></select></label></div>
-    <label class="f"><span>Horário</span><select id="m-ag-hora" disabled><option value="">Escolha o dia</option></select></label>
+    <label class="f" id="m-ag-servico-rot" hidden><span>Serviço</span><select id="m-ag-servico"></select></label></div>
+    <div class="grid2"><label class="f"><span>Dia</span><select id="m-ag-dia" disabled><option value="">Escolha o local</option></select></label>
+    <label class="f"><span>Horário</span><select id="m-ag-hora" disabled><option value="">Escolha o dia</option></select></label></div>
     <p class="ag-suave" id="m-ag-nota" role="status" style="margin:.1rem 0 .6rem;font-size:.9rem">Você vê também os horários de hoje que os pacientes já não conseguem marcar sozinhos.</p>
     <label class="f"><span>Valor (R$)</span><input type="text" id="m-ag-valor" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="500,00"></label>
     <fieldset class="ag-modo"><legend>Cobrança</legend>
@@ -4499,19 +4569,22 @@ function agNovo() {
     </fieldset>
     <div class="erro" id="m-erro" role="alert"></div>
     <div class="acoes"><button class="btn" data-m="nao">Fechar</button><button class="btn pri" data-m="sim" disabled>Marcar consulta</button></div>`, (m, fechar) => {
-    const q = s => m.querySelector(s), er = q('#m-erro'), selLocal = q('#m-ag-local'), selDia = q('#m-ag-dia'), selHora = q('#m-ag-hora'), botao = q('[data-m=sim]'), nota = q('#m-ag-nota'), campoValor = q('#m-ag-valor');
+    const q = s => m.querySelector(s), er = q('#m-erro'), selLocal = q('#m-ag-local'), selDia = q('#m-ag-dia'), selHora = q('#m-ag-hora'), botao = q('[data-m=sim]'), nota = q('#m-ag-nota'), campoValor = q('#m-ag-valor'), selServ = q('#m-ag-servico');
     const vivo = () => document.body.contains(m) && S.chave;
     let locais = [], dias = [], ocupado = false;
     q('[data-m=nao]').onclick = fechar;
     const opcoes = (sel, itens, vazio) => { sel.innerHTML = itens.length ? itens.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('') : `<option value="">${esc(vazio)}</option>`; sel.disabled = !itens.length; };
     const localAtual = () => locais.find(l => l.id === selLocal.value);
+    // Serviço (1.30.0): só aparece quando o local oferece mais de um; o valor padrão vem dele
+    const servicoAtual = () => { const l = localAtual(); return l && l.servicos.length > 1 ? l.servicos.find(x => x.id === selServ.value) || l.servicos[0] : null; };
+    const valorPadrao = () => { const sv = servicoAtual(), l = localAtual(); return (sv && sv.valorCentavos !== null ? sv.valorCentavos : l && l.valorCentavos) ?? 50000; };
     const pronto = () => { botao.disabled = ocupado || !(selLocal.value && selDia.value && selHora.value); };
     const cobAtual = () => (m.querySelector('[name=m-ag-cob]:checked') || {}).value;
     const acertarCobranca = () => {
       const c = cobAtual();
       q('.ag-forma').hidden = c !== 'pago_fora';
       if (c === 'cortesia') { campoValor.value = '0,00'; campoValor.disabled = true; }
-      else if (campoValor.disabled) { campoValor.disabled = false; const l = localAtual(); campoValor.value = fmtNum(((l && l.valorCentavos) ?? 50000) / 100, 2); }
+      else if (campoValor.disabled) { campoValor.disabled = false; campoValor.value = fmtNum(valorPadrao() / 100, 2); }
     };
     m.querySelectorAll('[name=m-ag-cob]').forEach(x => x.addEventListener('change', acertarCobranca));
     let localDoValor = '';
@@ -4519,8 +4592,9 @@ function agNovo() {
       const l = localAtual(), semApp = !!l && !l.pagamentoNoApp;
       for (const v of ['link', 'agendada']) m.querySelector(`[name=m-ag-cob][value=${v}]`).disabled = semApp;
       if (semApp && ['link', 'agendada'].includes(cobAtual())) m.querySelector('[name=m-ag-cob][value=no_dia]').checked = true;
-      // Valor padrão = o do local (troca quando muda o local, se ninguém mexeu no campo)
-      if (l && l.id !== localDoValor) { localDoValor = l.id; if (!campoValor.disabled) campoValor.value = fmtNum((l.valorCentavos ?? 50000) / 100, 2); }
+      // Valor padrão = o do serviço/local (troca quando muda o local ou o serviço)
+      const chaveValor = l ? l.id + '|' + ((servicoAtual() || {}).id || '') : '';
+      if (l && chaveValor !== localDoValor) { localDoValor = chaveValor; if (!campoValor.disabled) campoValor.value = fmtNum(valorPadrao() / 100, 2); }
       acertarCobranca();
       nota.textContent = semApp ? 'Neste local o pagamento é na recepção: escolha “Paga no dia” (ou outra forma sem link).' : 'Você vê também os horários de hoje que os pacientes já não conseguem marcar sozinhos.';
     };
@@ -4528,15 +4602,17 @@ function agNovo() {
     const carregarDias = async (manterAviso) => {
       if (manterAviso !== true) er.textContent = ''; dias = []; opcoes(selDia, [], 'Buscando…'); opcoes(selHora, [], 'Escolha o dia'); acertarModo(); pronto();
       const id = selLocal.value; if (!id) return opcoes(selDia, [], 'Escolha o local');
+      const sv = servicoAtual(), sid = sv ? sv.id : '';
       try {
-        const de = agHoje(), j = await agApi(`/admin/horarios?local=${encodeURIComponent(id)}&de=${de}&ate=${somarDias(de, AG_DIAS)}`);
-        if (!vivo() || selLocal.value !== id) return;
+        const de = agHoje(), j = await agApi(`/admin/horarios?local=${encodeURIComponent(id)}&de=${de}&ate=${somarDias(de, AG_DIAS)}${sid ? '&servico=' + encodeURIComponent(sid) : ''}`);
+        if (!vivo() || selLocal.value !== id || ((servicoAtual() || {}).id || '') !== sid) return;
         dias = (Array.isArray(j.dias) ? j.dias : []).filter(d => d && /^\d{4}-\d{2}-\d{2}$/.test(d.data) && Array.isArray(d.horas)).map(d => ({data: d.data, horas: d.horas.filter(h => /^\d{2}:\d{2}$/.test(h)).sort()})).filter(d => d.horas.length).slice(0, 120);
         opcoes(selDia, dias.map(d => [d.data, `${agDiaSemana(d.data)}, ${fmtData(d.data)}`]), 'Sem horário livre nos próximos dias');
         mostrarHoras();
       } catch (e) { if (!vivo()) return; opcoes(selDia, [], 'Não consegui buscar'); er.textContent = e.message; }
     };
-    selLocal.onchange = () => carregarDias(); selDia.onchange = mostrarHoras; selHora.onchange = pronto;
+    const acertarServicos = () => { const l = localAtual(), ss = l ? l.servicos : []; q('#m-ag-servico-rot').hidden = ss.length < 2; selServ.innerHTML = ss.map(x => `<option value="${esc(x.id)}">${esc(x.nome)} (${x.duracaoMin} min)</option>`).join(''); };
+    selLocal.onchange = () => { acertarServicos(); carregarDias(); }; selServ.onchange = () => carregarDias(); selDia.onchange = mostrarHoras; selHora.onchange = pronto;
     // Ficha já cadastrada: preenche nome, celular e e-mail. Dois pacientes com o mesmo nome: só o nome, para não trocar o telefone de um pelo do outro.
     const ficha = q('#m-ag-ficha');
     if (ficha) ficha.addEventListener('change', () => {
@@ -4560,7 +4636,8 @@ function agNovo() {
       if (['link', 'agendada'].includes(cobranca) && valorCentavos < 500) { er.textContent = 'Para cobrar pelo app, o valor precisa ser de pelo menos R$ 5,00. Para não cobrar, escolha “Sem cobrança”.'; return campoValor.focus(); }
       ocupado = true; pronto(); botao.textContent = 'Marcando…';
       try {
-        const j = await agApi('/admin/reservas', {metodo: 'POST', corpo: {local: l.id, data: selDia.value, hora: selHora.value, nome, telefone: agTelNac(tel), ...(email ? {email} : {}), cobranca, valorCentavos, ...(cobranca === 'pago_fora' ? {formaPagamento: forma} : {})}});
+        const sv = servicoAtual();
+        const j = await agApi('/admin/reservas', {metodo: 'POST', corpo: {local: l.id, ...(sv ? {servico: sv.id} : {}), data: selDia.value, hora: selHora.value, nome, telefone: agTelNac(tel), ...(email ? {email} : {}), cobranca, valorCentavos, ...(cobranca === 'pago_fora' ? {formaPagamento: forma} : {})}});
         if (!S.chave) return;
         const feita = agLimpar({...j, nome, telefone: agTelNac(tel), localNome: l.nome});
         const ROT = {link: 'com link de pagamento', agendada: 'cobrança 48 h antes', pago_fora: 'já pago por fora (' + (AG_FORMAS_FORA[forma] || forma) + ')', no_dia: 'paga no dia', cortesia: 'cortesia'};
@@ -4578,8 +4655,10 @@ function agNovo() {
       try {
         const j = await agApi('/locais');
         if (!vivo()) return;
-        locais = (Array.isArray(j) ? j : []).filter(l => l && typeof l.id === 'string' && /^[a-z0-9-]{1,30}$/.test(l.id) && typeof l.nome === 'string').map(l => ({id: l.id, nome: l.nome.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 80), pagamentoNoApp: l.pagamentoNoApp === true, valorCentavos: Number.isInteger(l.valorCentavos) && l.valorCentavos >= 0 && l.valorCentavos <= 500000 ? l.valorCentavos : null})).slice(0, 20);
+        locais = (Array.isArray(j) ? j : []).filter(l => l && typeof l.id === 'string' && /^[a-z0-9-]{1,30}$/.test(l.id) && typeof l.nome === 'string').map(l => ({id: l.id, nome: l.nome.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 80), pagamentoNoApp: l.pagamentoNoApp === true, valorCentavos: Number.isInteger(l.valorCentavos) && l.valorCentavos >= 0 && l.valorCentavos <= 500000 ? l.valorCentavos : null,
+          servicos: (Array.isArray(l.servicos) ? l.servicos : []).slice(0, 20).map(x => x && /^[a-z0-9][a-z0-9-]{0,29}$/.test(x.id || '') && typeof x.nome === 'string' ? {id: x.id, nome: x.nome.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 60), duracaoMin: Number.isInteger(x.duracaoMin) ? x.duracaoMin : 60, valorCentavos: Number.isInteger(x.valorCentavos) && x.valorCentavos >= 0 && x.valorCentavos <= 500000 ? x.valorCentavos : null} : null).filter(Boolean)})).slice(0, 20);
         opcoes(selLocal, locais.map(l => [l.id, l.nome]), 'Nenhum local no app');
+        acertarServicos();
         if (locais.length) carregarDias();
       } catch (e) { if (!vivo()) return; opcoes(selLocal, [], 'Não consegui buscar'); er.textContent = e.message; }
     })();
@@ -4642,14 +4721,18 @@ function agLinha(r) {
   const p = agFichaDe(r), falta = p ? agFaltando(p, r) : [], quem = esc(r.nome || 'paciente sem nome');
   return `<div class="ag-lin${['cancelada', 'expirada'].includes(r.status) ? ' ag-apagada' : ''}">
     <div class="ag-hora">${esc(r.hora || '–')}</div>
-    <div class="ag-quem"><b>${esc(r.nome || 'Sem nome')}</b><small>${esc(r.localNome || r.local)}${r.telefone ? ' · ' + esc(agFmtTel(r.telefone)) : ''}</small></div>
-    <div class="ag-tags"><span class="tag ${cls}">${esc(rot)}</span>${agEtiquetaPagamento(r)}${r.peloMedico ? '<span class="tag azul">Marcada por você</span>' : ''}${r.peloMedico && r.status === 'aguardando_pagamento' && r.expiraEm ? `<span class="tag pend">Link vale até ${esc(fmtDataHora(r.expiraEm))}</span>` : ''}${r.bloqueadaEm ? '<span class="tag azul">Bloqueada na Doctoralia</span>' : ''}${r.status === 'confirmada' && r.reverEm ? `<span class="tag ok">Rever por volta de ${fmtData(r.reverEm)}</span>` : ''}${agEtiquetaCrc(r)}</div>
+    <div class="ag-quem"><b>${esc(r.nome || 'Sem nome')}</b><small>${esc(r.localNome || r.local)}${r.servicoNome && r.servicoNome !== 'Consulta' ? ' · ' + esc(r.servicoNome) : ''}${r.telefone ? ' · ' + esc(agFmtTel(r.telefone)) : ''}</small></div>
+    <div class="ag-tags"><span class="tag ${cls}">${esc(rot)}</span>${agEtiquetaPagamento(r)}${r.peloMedico ? '<span class="tag azul">Marcada por você</span>' : ''}${r.peloMedico && r.status === 'aguardando_pagamento' && r.expiraEm ? `<span class="tag pend">Link vale até ${esc(fmtDataHora(r.expiraEm))}</span>` : ''}${r.bloqueadaEm ? '<span class="tag azul">Bloqueada na Doctoralia</span>' : r.lancarAMao && r.status === 'confirmada' ? '<span class="tag pend">Lançar à mão na Doctoralia</span>' : ''}${r.status === 'confirmada' && r.reverEm ? `<span class="tag ok">Rever por volta de ${fmtData(r.reverEm)}</span>` : ''}${agEtiquetaCrc(r)}</div>
     <div class="ag-acoes">${agTipoCrc(r) && (!agCrcDoApp(r) || !agCrcAvisada(r)) ? `<button class="btn sm${agCrcAvisada(r) ? '' : ' pri'}" data-act="ag-crc" data-id="${esc(r.id)}" aria-label="Avisar a CRC da Apice pelo WhatsApp (${AG_ROTULO_CRC[agTipoCrc(r)]}): ${quem}">Avisar CRC</button>` : ''}${r.status === 'confirmada' ? `<button class="btn sm" data-act="ag-rever" data-id="${esc(r.id)}" aria-label="Quando rever ${quem}">${r.reverEm ? 'Mudar o rever' : 'Rever em…'}</button>` : ''}${r.peloMedico && r.link && ['aguardando_pagamento', 'confirmada'].includes(r.status) ? `<button class="btn sm${r.situacaoCobranca === 'aguardando' ? ' pri' : ''}" data-act="ag-link" data-id="${esc(r.id)}" aria-label="Link para enviar a ${quem}">${r.status === 'confirmada' && r.situacaoCobranca !== 'aguardando' ? 'Link da consulta' : 'Link de pagamento'}</button>` : ''}${p ? `<button class="btn sm" data-act="abrir-paciente" data-id="${esc(p.id)}" aria-label="Abrir ficha de ${esc(p.nome)}">Abrir ficha</button>${falta.length ? `<button class="btn sm" data-act="ag-completar" data-id="${esc(r.id)}" aria-label="Completar ficha de ${esc(p.nome)}">Completar ficha</button>` : ''}` : `<button class="btn sm" data-act="ag-criar" data-id="${esc(r.id)}" aria-label="Criar ficha de ${quem}">Criar ficha</button>`}</div>
   </div>`;
 }
 function telaAgendaApp() {
-  const cab = `${btnVoltar()}<h1 style="font-size:1.5rem;margin-bottom:.3rem">Agenda do app</h1>`;
-  if (!agLigada()) return `${cab}<div class="card"><p style="margin-top:0">Aqui aparece o que os pacientes marcaram no app do consultório. Para começar, informe o código de acesso do app.</p><button class="btn pri" data-act="ag-config">Configurar</button></div>`;
+  const cab0 = `${btnVoltar()}<h1 style="font-size:1.5rem;margin-bottom:.3rem">Agenda do app</h1>`;
+  if (!agLigada()) return `${cab0}<div class="card"><p style="margin-top:0">Aqui aparece o que os pacientes marcaram no app do consultório. Para começar, informe o código de acesso do app.</p><button class="btn pri" data-act="ag-config">Configurar</button></div>`;
+  // Duas abas (1.30.0): as reservas e a configuração da agenda (locais, serviços, grade, exceções e prévia)
+  const naAgenda = S.agTab === 'agenda';
+  const cab = `${cab0}<div class="ag-abas" role="tablist" aria-label="Agenda do app"><button class="aba${naAgenda ? '' : ' on'}" role="tab" aria-selected="${!naAgenda}" data-act="agc-aba" data-v="reservas">Reservas</button><button class="aba${naAgenda ? ' on' : ''}" role="tab" aria-selected="${naAgenda}" data-act="agc-aba" data-v="agenda">Agenda (horários e locais)${S.agc && agcPendentes().length ? ' <span class="agc-ponto" title="Mudanças não salvas"></span>' : ''}</button></div>`;
+  if (naAgenda) return `${cab}<p class="ag-suave" style="margin-top:0">Locais, serviços e horários que o app oferece aos pacientes — inclusive horários que não existem na Doctoralia. Nada muda para os pacientes até você tocar em “Salvar”.</p><div id="agc">${agcConteudo()}</div>`;
   const a = S.agApp || {carregando: true}, hoje = agHoje(), ate = a.ate || somarDias(hoje, AG_DIAS), amanha = somarDias(hoje, 1);
   const reservas = a.reservas || [], conflitos = a.conflitos || [], devolucoes = a.devolucoes || [], liberar = a.liberar || [];
   const falta = reservas.filter(r => r.status === 'confirmada' && !r.bloqueadaEm && r.data >= hoje);
@@ -4673,7 +4756,8 @@ function telaAgendaApp() {
     ${devolucoes.map(r => `<div class="ag-lin"><div class="ag-quem"><b>${quem(r)}</b><small class="ag-conta">${agContaDaDevolucao(r)}</small><small>Consulta de ${onde(r)}</small>${r.canceladaEm ? `<small>Cancelada ${r.canceladaPeloMedico ? 'pelo consultório ' : ''}em ${esc(fmtDataHora(r.canceladaEm))}</small>` : ''}</div><div class="ag-acoes"><button class="btn pri sm" data-act="ag-devolvida" data-id="${esc(r.id)}" aria-label="Marcar como devolvido: ${esc(r.nome || 'paciente sem nome')}, consulta de ${fmtData(r.data)}">Marcar como devolvido</button></div></div>`).join('')}</div>` : ''}
   ${falta.length ? `<div class="card ag-falta"><h2>Falta bloquear na Doctoralia <span class="tag pend">${falta.length}</span></h2>
     <p style="margin-top:0">Estes horários foram reservados pelo app e ainda não estão bloqueados na Doctoralia. A tarefa automática bloqueia de hora em hora (das 5h43 às 22h43, com o computador ligado e a Doctoralia aberta). Se você bloquear à mão antes, avise aqui.</p>
-    ${falta.map(r => `<div class="ag-lin"><div class="ag-quem"><b>${onde(r)}</b><small>${quem(r)}</small>${era(r) ? `<small><span class="tag pend">Remarcada</span> Era ${era(r)}. Bloqueie o novo horário; se o antigo estava bloqueado, ele aparece em “Falta liberar na Doctoralia”.</small>` : ''}</div><div class="ag-acoes"><button class="btn pri sm" data-act="ag-bloqueada" data-id="${esc(r.id)}" aria-label="Marquei na Doctoralia: ${onde(r)}">Marquei na Doctoralia</button></div></div>`).join('')}</div>` : ''}
+    ${falta.some(r => r.lancarAMao) ? '<p class="ag-suave" style="margin-top:-.4rem"><span class="tag pend">Lançar à mão</span> = horário aberto só no app (não existe na grade da Doctoralia): a tarefa automática não lança. Marque-o você mesmo na Doctoralia e depois toque em “Marquei na Doctoralia”.</p>' : ''}
+    ${falta.map(r => `<div class="ag-lin"><div class="ag-quem"><b>${onde(r)}</b><small>${r.lancarAMao ? '<span class="tag pend">Lançar à mão</span> ' : ''}${quem(r)}${r.servicoNome && r.servicoNome !== 'Consulta' ? ' · ' + esc(r.servicoNome) : ''}</small>${era(r) ? `<small><span class="tag pend">Remarcada</span> Era ${era(r)}. Bloqueie o novo horário; se o antigo estava bloqueado, ele aparece em “Falta liberar na Doctoralia”.</small>` : ''}</div><div class="ag-acoes"><button class="btn pri sm" data-act="ag-bloqueada" data-id="${esc(r.id)}" aria-label="Marquei na Doctoralia: ${onde(r)}">Marquei na Doctoralia</button></div></div>`).join('')}</div>` : ''}
   ${faltaCrc.length ? `<div class="card ag-falta ag-crc"><h2>Falta avisar a CRC da Apice <span class="tag pend">${faltaCrc.length}</span></h2>
     <p style="margin-top:0">A recepção da Apice fica sabendo pela CRC, no WhatsApp. Com o aviso automático ligado, o robô do WhatsApp manda sozinho e estes itens somem da lista. Plano B: “Avisar CRC” abre o WhatsApp com a mensagem pronta (nome, data, horário e data de nascimento); confira, aperte enviar, e o app anota para o robô não repetir.</p>
     ${faltaCrc.map(r => `<div class="ag-lin"><div class="ag-quem"><b>${agCrcDoApp(r) && r.crcPendente ? `${fmtData(r.crcPendente.data)} às ${esc(r.crcPendente.hora)} · ${esc(r.localNome || r.local)}` : onde(r)}</b><small><span class="tag pend">${esc(AG_ROTULO_CRC[agTipoCrc(r)])}</span> ${quem(r)}</small>${r.nascimento ? '' : '<small>Sem data de nascimento no app: a mensagem sai com “não informada”.</small>'}</div><div class="ag-acoes"><button class="btn pri sm" data-act="ag-crc" data-id="${esc(r.id)}" aria-label="Avisar a CRC da Apice pelo WhatsApp (${esc(AG_ROTULO_CRC[agTipoCrc(r)])}): ${esc(r.nome || 'paciente sem nome')}">Avisar CRC</button></div></div>`).join('')}</div>` : ''}
@@ -4705,6 +4789,524 @@ const ACOES_AG = {
 };
 /* ============================================================
    AGENDA DO APP — FIM DO BLOCO
+   ============================================================ */
+
+/* ============================================================
+   AGENDA (CONFIGURAR) — INÍCIO DO BLOCO (1.30.0, 20/12/2026)
+   Aba "Agenda" dentro da Agenda do app: locais de atendimento, serviços, grade semanal de cada local
+   (Doctoralia + horários extras do app, ou só app), exceções por data e a prévia dos próximos 14 dias.
+   • Fala com o mesmo servidor e o mesmo código de acesso da Agenda do app (agApi).
+   • Nada aqui tem dado de paciente e nada vai para o cofre: os rascunhos ficam só na memória (S.agc) até "Salvar".
+   • Tudo o que vem do app passa por agcLimpar*: só os campos esperados, formato conferido, tamanho limitado,
+     e toda exibição passa por esc().
+   ============================================================ */
+const AGC_DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const AGC_DIAS_CURTOS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const AGC_ORDEM_DIAS = [1, 2, 3, 4, 5, 6, 0];   // segunda primeiro, domingo no fim
+const AGC_SUBS = [['locais', 'Locais'], ['servicos', 'Serviços'], ['grade', 'Grade semanal'], ['excecoes', 'Exceções'], ['previa', 'Prévia']];
+const AGC_ESTADOS = {livre: 'Livre', ocupado: 'Ocupado', fechado: 'Fechado', fora_do_prazo: 'Fora do prazo'};
+Object.assign(AG_ERROS, {
+  local_fixo: 'Este local é um dos três de sempre: desative-o em vez de apagar.',
+  local_com_consultas: 'Este local tem consultas marcadas (ou no histórico). Desative-o em vez de apagar.',
+  servico_com_consultas: 'Este serviço já foi usado em consultas. Desative-o em vez de apagar.',
+  servico_nao_encontrado: 'Este serviço não é oferecido neste local.',
+  local_so_app: 'Este local é só do app: a Doctoralia não é lida para ele.'
+});
+const AGC_MIGRACAO = 'O app ainda não tem a atualização do banco da agenda configurável. Fale com o suporte do app.';
+const agcTxt = (v, max) => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max) : '';
+const agcHora = v => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : '';
+const agcInt = (v, min, max) => Number.isInteger(v) && v >= min && v <= max ? v : null;
+const agcId = v => typeof v === 'string' && /^[a-z0-9][a-z0-9-]{0,29}$/.test(v) ? v : '';
+const agcUrl = v => { const t = agcTxt(v, 300); return /^https:\/\/[^\s<>"']{4,300}$/.test(t) ? t : ''; };
+const agcMin = h => { const m = String(h || '').match(/^(\d{2}):(\d{2})$/); return m ? Number(m[1]) * 60 + Number(m[2]) : NaN; };
+const agcReal = c => Number.isInteger(c) ? fmtReal(c / 100) : '';
+const agcValorCampo = c => Number.isInteger(c) ? fmtNum(c / 100, 2) : '';
+function agcFaixa(f) {
+  const dia = agcInt(f && f.dia, 0, 6), inicio = agcHora(f && f.inicio), fim = agcHora(f && f.fim);
+  return dia === null || !inicio || !fim ? null : {dia, inicio, fim};
+}
+function agcLimparLocal(l) {
+  const id = agcId(l && l.id); if (!id) return null;
+  const excecoes = (Array.isArray(l.excecoes) ? l.excecoes : []).slice(0, 300).map(e => {
+    const data = typeof e.data === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.data) ? e.data : '';
+    if (!data || !['abrir', 'fechar'].includes(e.tipo)) return null;
+    return {data, tipo: e.tipo, inicio: agcHora(e.inicio), fim: agcHora(e.fim), motivo: agcTxt(e.motivo, 80)};
+  }).filter(Boolean);
+  return {id, nome: agcTxt(l.nome, 80) || id, tipo: l.tipo === 'online' ? 'online' : 'presencial', selo: agcTxt(l.selo, 60), detalhe: agcTxt(l.detalhe, 200),
+    endereco: agcTxt(l.endereco, 200), mapaUrl: agcUrl(l.mapaUrl), instrucao: agcTxt(l.instrucao, 300), linkVideo: agcUrl(l.linkVideo),
+    pagamento: l.pagamento === 'recepcao' ? 'recepcao' : 'app', valorCentavos: agcInt(l.valorCentavos, 0, 500000) ?? 0, ativo: l.ativo !== false, ordem: agcInt(l.ordem, 0, 999) ?? 0,
+    origem: l.origem === 'app' ? 'app' : 'doctoralia', passoMin: agcInt(l.passoMin, 10, 240) ?? 60, intervaloMin: agcInt(l.intervaloMin, 0, 120) ?? 0,
+    antecedenciaMin: agcInt(l.antecedenciaMin, 0, 10080), janelaDias: agcInt(l.janelaDias, 1, 365),
+    faixas: (Array.isArray(l.faixas) ? l.faixas : []).slice(0, 60).map(agcFaixa).filter(Boolean),
+    extras: (Array.isArray(l.extras) ? l.extras : []).slice(0, 60).map(agcFaixa).filter(Boolean),
+    excecoes, consultasFuturas: agcInt(l.consultasFuturas, 0, 1e6) ?? 0};
+}
+function agcLimparServico(s) {
+  const id = agcId(s && s.id); if (!id) return null;
+  return {id, nome: agcTxt(s.nome, 60) || id, descricao: agcTxt(s.descricao, 160), duracaoMin: agcInt(s.duracaoMin, 10, 240) ?? 60,
+    valorCentavos: agcInt(s.valorCentavos, 0, 500000), ativo: s.ativo !== false, ordem: agcInt(s.ordem, 0, 999) ?? 0,
+    locais: (Array.isArray(s.locais) ? s.locais : []).slice(0, 50).map(x => agcId(x && x.local) ? {local: x.local, valorCentavos: agcInt(x.valorCentavos, 0, 500000)} : null).filter(Boolean),
+    consultasFuturas: agcInt(s.consultasFuturas, 0, 1e6) ?? 0};
+}
+function agcLimparDados(j) {
+  const d = j.doctoralia && typeof j.doctoralia === 'object' ? j.doctoralia : {};
+  return {
+    hoje: typeof j.hoje === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(j.hoje) ? j.hoje : agHoje(),
+    locais: (Array.isArray(j.locais) ? j.locais : []).slice(0, 50).map(agcLimparLocal).filter(Boolean),
+    servicos: (Array.isArray(j.servicos) ? j.servicos : []).slice(0, 100).map(agcLimparServico).filter(Boolean),
+    alteracoes: (Array.isArray(j.alteracoes) ? j.alteracoes : []).slice(0, 40).map(a => ({em: typeof a.em === 'string' && !isNaN(Date.parse(a.em)) ? a.em : '', quem: agcTxt(a.quem, 30), acao: agcTxt(a.acao, 40), resumo: agcTxt(a.resumo, 600)})),
+    padroes: {antecedenciaMin: agcInt(j.padroes && j.padroes.antecedenciaMin, 0, 10080) ?? 120, janelaDias: agcInt(j.padroes && j.padroes.janelaDias, 1, 365) ?? 60},
+    naDoctoralia: (Array.isArray(d.locaisNaDoctoralia) ? d.locaisNaDoctoralia : []).map(agcId).filter(Boolean)
+  };
+}
+const agcEstado = () => S.agc || (S.agc = {sub: 'locais', local: '', rasc: {grade: {}, exc: {}}, previa: null});
+const agcLocal = id => ((agcEstado().d || {}).locais || []).find(l => l.id === id) || null;
+const agcLocaisOrdem = () => ((agcEstado().d || {}).locais || []).slice().sort((a, b) => a.ordem - b.ordem || a.nome.localeCompare(b.nome, 'pt-BR'));
+function agcLocalSel() {
+  const e = agcEstado(), ls = agcLocaisOrdem();
+  if (!ls.some(l => l.id === e.local)) e.local = (ls.find(l => l.ativo) || ls[0] || {}).id || '';
+  return agcLocal(e.local);
+}
+async function agcBuscar(silencioso) {
+  const e = agcEstado();
+  if (!S.chave || !agLigada() || e.carregando) return;
+  e.carregando = true; e.erro = null; agcRedesenhar();
+  try {
+    const j = await agApi('/admin/agenda');
+    if (!S.chave) return;
+    e.d = agcLimparDados(j); e.em = Date.now();
+    if (!silencioso) aviso('Configuração da agenda atualizada.');
+  } catch (er) {
+    if (!S.chave) return;
+    e.erro = er.agStatus === 503 ? AGC_MIGRACAO : er.message;
+  } finally { e.carregando = false; agcRedesenhar(); }
+}
+function agcRedesenhar() {
+  if (!S.chave || S.view.nome !== 'agenda-app' || S.agTab !== 'agenda') return;
+  const alvo = $('#agc'); if (alvo) alvo.innerHTML = agcConteudo();
+}
+
+/* ---- rascunhos (grade e exceções), sempre por local ---- */
+const agcCopiaFaixas = fs => fs.map(f => ({dia: f.dia, inicio: f.inicio, fim: f.fim}));
+function agcGradeSalva(l) {
+  return {origem: l.origem, passoMin: String(l.passoMin), intervaloMin: String(l.intervaloMin), antecedenciaH: l.antecedenciaMin === null ? '' : fmtNum(l.antecedenciaMin / 60, 2),
+    janelaDias: l.janelaDias === null ? '' : String(l.janelaDias), faixas: agcCopiaFaixas(l.faixas), extras: agcCopiaFaixas(l.extras)};
+}
+function agcGrade(id) { const e = agcEstado(), l = agcLocal(id); if (!l) return null; return e.rasc.grade[id] || agcGradeSalva(l); }
+function agcGradeRasc(id) { const e = agcEstado(); if (!e.rasc.grade[id]) { const l = agcLocal(id); if (!l) return null; e.rasc.grade[id] = agcGradeSalva(l); } return e.rasc.grade[id]; }
+const agcExcSalvas = l => l.excecoes.map(x => ({data: x.data, tipo: x.tipo, inicio: x.inicio || '', fim: x.fim || '', motivo: x.motivo}));
+function agcExc(id) { const e = agcEstado(), l = agcLocal(id); if (!l) return []; return e.rasc.exc[id] || agcExcSalvas(l); }
+function agcExcRasc(id) { const e = agcEstado(); if (!e.rasc.exc[id]) { const l = agcLocal(id); if (!l) return null; e.rasc.exc[id] = agcExcSalvas(l); } return e.rasc.exc[id]; }
+// O que ainda não foi salvo (compara com o que veio do app)
+function agcPendentes() {
+  const e = agcEstado(), lista = [];
+  for (const [id, g] of Object.entries(e.rasc.grade)) { const l = agcLocal(id); if (l && JSON.stringify(g) !== JSON.stringify(agcGradeSalva(l))) lista.push({tipo: 'grade', id, nome: l.nome}); }
+  for (const [id, x] of Object.entries(e.rasc.exc)) { const l = agcLocal(id); if (l && JSON.stringify(x) !== JSON.stringify(agcExcSalvas(l))) lista.push({tipo: 'exc', id, nome: l.nome}); }
+  return lista;
+}
+function agcAcertarSujo() { if (S.view.nome === 'agenda-app') S.sujo = agcPendentes().length > 0; }
+
+// Grade do rascunho no formato do app; erros em português (os mesmos que o app confere de novo)
+function agcGradeParaApp(g) {
+  const erros = [], num = (v, min, max, rot) => { const t = String(v).trim(); if (!/^\d+$/.test(t)) { erros.push(`${rot}: use um número inteiro.`); return null; } const n = Number(t); if (n < min || n > max) { erros.push(`${rot}: de ${min} a ${max}.`); return null; } return n; };
+  const passoMin = num(g.passoMin, 10, 240, 'Duração do horário na Doctoralia'), intervaloMin = num(g.intervaloMin, 0, 120, 'Intervalo entre consultas');
+  let antecedenciaMin = null, janelaDias = null;
+  if (String(g.antecedenciaH).trim()) { const h = numReal(g.antecedenciaH); if (h === null || h < 0 || h > 168) erros.push('Antecedência mínima: de 0 a 168 horas (ou em branco para o padrão).'); else antecedenciaMin = Math.round(h * 60); }
+  if (String(g.janelaDias).trim()) janelaDias = num(g.janelaDias, 1, 365, 'Janela para agendar');
+  const conferir = (lista, rot) => lista.map(f => {
+    if (!agcHora(f.inicio) || !agcHora(f.fim)) { erros.push(`${rot}, ${AGC_DIAS[f.dia].toLowerCase()}: horário no formato HH:MM.`); return null; }
+    if (agcMin(f.inicio) >= agcMin(f.fim)) { erros.push(`${rot}, ${AGC_DIAS[f.dia].toLowerCase()}: ${f.inicio}–${f.fim} termina antes de começar.`); return null; }
+    return {dia: f.dia, inicio: f.inicio, fim: f.fim};
+  }).filter(Boolean);
+  const faixas = conferir(g.faixas, g.origem === 'app' ? 'Grade' : 'Grade da Doctoralia'), extras = g.origem === 'app' ? [] : conferir(g.extras, 'Extras do app');
+  const todas = g.origem === 'app' ? [...faixas, ...conferir(g.extras, 'Grade')] : [...faixas, ...extras];
+  for (let d = 0; d < 7; d++) {
+    const doDia = todas.filter(f => f.dia === d).sort((a, b) => a.inicio.localeCompare(b.inicio));
+    for (let i = 1; i < doDia.length; i++) if (doDia[i].inicio < doDia[i - 1].fim) { erros.push(`${AGC_DIAS[d]}: ${doDia[i - 1].inicio}–${doDia[i - 1].fim} e ${doDia[i].inicio}–${doDia[i].fim} se sobrepõem.`); break; }
+  }
+  return {erros: [...new Set(erros)], valor: {origem: g.origem, passoMin, intervaloMin, antecedenciaMin, janelaDias, faixas: g.origem === 'app' ? todas : faixas, extras}};
+}
+function agcExcParaApp(lista) {
+  const erros = [];
+  const valor = lista.map(x => {
+    if (x.tipo === 'fechar' && !x.inicio && !x.fim) return {data: x.data, tipo: 'fechar', motivo: x.motivo};
+    if (!agcHora(x.inicio) || !agcHora(x.fim) || agcMin(x.inicio) >= agcMin(x.fim)) { erros.push(`${fmtData(x.data)}: confira o início e o fim.`); return null; }
+    return {data: x.data, tipo: x.tipo, inicio: x.inicio, fim: x.fim, motivo: x.motivo};
+  }).filter(Boolean);
+  return {erros, valor};
+}
+const agcResumoFaixas = fs => AGC_ORDEM_DIAS.map(d => { const x = fs.filter(f => f.dia === d).sort((a, b) => a.inicio.localeCompare(b.inicio)); return x.length ? `${AGC_DIAS_CURTOS[d]} ${x.map(f => `${f.inicio}–${f.fim}`).join(', ')}` : ''; }).filter(Boolean).join(' · ') || 'nenhuma';
+
+/* ---- tela ---- */
+function agcConteudo() {
+  const e = agcEstado();
+  if (e.erro && !e.d) return `<div class="banner alerta" role="alert"><span class="grow">${esc(e.erro)}</span><button class="btn sm" data-act="agc-buscar">Tentar de novo</button></div>`;
+  if (!e.d) return '<div class="card vazio">Buscando a configuração da agenda…</div>';
+  const pend = agcPendentes();
+  const abas = `<div class="agc-subs" role="tablist" aria-label="Partes da agenda">${AGC_SUBS.map(([k, rot]) => `<button class="aba${e.sub === k ? ' on' : ''}" role="tab" aria-selected="${e.sub === k}" data-act="agc-sub" data-v="${k}">${esc(rot)}${pend.some(p => (k === 'grade' && p.tipo === 'grade') || (k === 'excecoes' && p.tipo === 'exc')) ? ' <span class="agc-ponto" title="Mudanças não salvas"></span>' : ''}</button>`).join('')}</div>`;
+  const aviso = pend.length ? `<div class="banner alerta" role="status"><span class="grow"><b>Mudanças ainda não salvas:</b> ${esc(pend.map(p => `${p.tipo === 'grade' ? 'grade' : 'exceções'} de ${p.nome}`).join('; '))}. Só valem para os pacientes depois de “Salvar”.</span></div>` : '';
+  const erro = e.erro ? `<div class="banner alerta" role="alert"><span class="grow">${esc(e.erro)}</span><button class="btn sm" data-act="agc-buscar">Tentar de novo</button></div>` : '';
+  const corpo = e.sub === 'servicos' ? agcTelaServicos() : e.sub === 'grade' ? agcTelaGrade() : e.sub === 'excecoes' ? agcTelaExcecoes() : e.sub === 'previa' ? agcTelaPrevia() : agcTelaLocais();
+  return `${abas}${erro}${aviso}${corpo}`;
+}
+function agcSeletorLocal(rot = 'Local') {
+  const e = agcEstado(), sel = agcLocalSel();
+  return `<label class="f agc-sel"><span>${esc(rot)}</span><select data-agc="sel-local">${agcLocaisOrdem().map(l => `<option value="${esc(l.id)}"${sel && l.id === sel.id ? ' selected' : ''}>${esc(l.nome)}${l.ativo ? '' : ' (inativo)'}${(e.rasc.grade[l.id] || e.rasc.exc[l.id]) && agcPendentes().some(p => p.id === l.id) ? ' •' : ''}</option>`).join('')}</select></label>`;
+}
+
+function agcTelaLocais() {
+  const d = agcEstado().d, ls = agcLocaisOrdem();
+  return `<div class="card"><div class="row" style="margin-bottom:.4rem"><h2 class="grow" style="margin:0">Locais de atendimento</h2><button class="btn pri" data-act="agc-local-novo">+ Novo local</button></div>
+    <p class="ag-suave" style="margin-top:0">Onde você atende. Local inativo some para os pacientes, mas as consultas já marcadas nele continuam valendo. Local com consultas não é apagado: desative.</p>
+    ${ls.length ? ls.map(l => `<div class="ag-lin${l.ativo ? '' : ' ag-apagada'}"><div class="ag-quem"><b>${esc(l.nome)}</b><small>${l.tipo === 'online' ? 'Online (vídeo)' : esc(l.endereco || l.detalhe || 'Presencial')}</small><small>${l.pagamento === 'app' ? 'Paga no app (Pix ou cartão)' : 'Paga na recepção'} · valor padrão ${esc(agcReal(l.valorCentavos))}${l.consultasFuturas ? ` · ${l.consultasFuturas} consulta${l.consultasFuturas > 1 ? 's' : ''} marcada${l.consultasFuturas > 1 ? 's' : ''}` : ''}</small></div>
+      <div class="ag-tags">${l.ativo ? '<span class="tag ok">Ativo</span>' : '<span class="tag ag-neutra">Inativo</span>'}<span class="tag ${l.origem === 'app' ? 'marrom' : 'azul'}">${l.origem === 'app' ? 'Grade só do app' : 'Grade da Doctoralia'}${l.origem !== 'app' && l.extras.length ? ' + extras' : ''}</span></div>
+      <div class="ag-acoes"><button class="btn sm" data-act="agc-ir-grade" data-id="${esc(l.id)}">Grade</button><button class="btn sm pri" data-act="agc-local-editar" data-id="${esc(l.id)}" aria-label="Editar ${esc(l.nome)}">Editar</button></div></div>`).join('') : '<p class="vazio">Nenhum local ainda.</p>'}</div>
+    ${d.alteracoes.length ? `<details class="card agc-trilha"><summary><b>Últimas alterações da agenda</b> <small class="ag-suave">(quem, quando e o quê)</small></summary>${d.alteracoes.slice(0, 20).map(a => `<div class="agc-alt"><small>${esc(a.em ? fmtDataHora(a.em) : '')} · ${esc(a.quem)}</small><div>${esc(a.resumo)}</div></div>`).join('')}</details>` : ''}`;
+}
+
+function agcTelaServicos() {
+  const d = agcEstado().d, nomeLocal = id => (agcLocal(id) || {nome: id}).nome;
+  const ss = d.servicos.slice().sort((a, b) => a.ordem - b.ordem || a.nome.localeCompare(b.nome, 'pt-BR'));
+  return `<div class="card"><div class="row" style="margin-bottom:.4rem"><h2 class="grow" style="margin:0">Serviços</h2><button class="btn pri" data-act="agc-servico-novo">+ Novo serviço</button></div>
+    <p class="ag-suave" style="margin-top:0">O que o paciente pode marcar. Com mais de um serviço num local, o app pergunta qual antes do horário; o preço e a duração vêm do serviço. Valor em branco = valor padrão do local.</p>
+    ${ss.length ? ss.map(s => `<div class="ag-lin${s.ativo ? '' : ' ag-apagada'}"><div class="ag-quem"><b>${esc(s.nome)}</b><small>${s.duracaoMin} min · ${s.valorCentavos === null ? 'valor padrão do local' : esc(agcReal(s.valorCentavos))}${s.descricao ? ' · ' + esc(s.descricao) : ''}</small><small>${s.locais.length ? 'Em: ' + s.locais.map(x => esc(nomeLocal(x.local)) + (x.valorCentavos === null ? '' : ` (${esc(agcReal(x.valorCentavos))})`)).join(', ') : 'Não oferecido em nenhum local'}</small></div>
+      <div class="ag-tags">${s.ativo ? '<span class="tag ok">Ativo</span>' : '<span class="tag ag-neutra">Inativo</span>'}</div>
+      <div class="ag-acoes"><button class="btn sm pri" data-act="agc-servico-editar" data-id="${esc(s.id)}" aria-label="Editar ${esc(s.nome)}">Editar</button></div></div>`).join('') : '<p class="vazio">Nenhum serviço. Sem serviço, cada local usa o próprio valor padrão e consultas de 1 hora.</p>'}</div>`;
+}
+
+function agcLinhasDias(id, lista, g) {
+  return AGC_ORDEM_DIAS.map(dia => {
+    const itens = g[lista].map((f, i) => ({f, i})).filter(x => x.f.dia === dia);
+    return `<div class="agc-dia"><div class="agc-dia-nome">${AGC_DIAS[dia]}</div><div class="agc-faixas">${itens.length ? itens.map(({f, i}) => `<span class="agc-faixa">
+      <input type="text" inputmode="numeric" data-masc="hora" maxlength="5" placeholder="09:00" value="${esc(f.inicio)}" data-agc="faixa" data-lista="${lista}" data-i="${i}" data-campo="inicio" aria-label="${AGC_DIAS[dia]}: início">
+      <span aria-hidden="true">–</span>
+      <input type="text" inputmode="numeric" data-masc="hora" maxlength="5" placeholder="12:00" value="${esc(f.fim)}" data-agc="faixa" data-lista="${lista}" data-i="${i}" data-campo="fim" aria-label="${AGC_DIAS[dia]}: fim">
+      <button class="btn sm agc-x" data-act="agc-faixa-menos" data-lista="${lista}" data-i="${i}" aria-label="Tirar a faixa ${esc(f.inicio || '')}–${esc(f.fim || '')} de ${AGC_DIAS[dia]}">✕</button></span>`).join('') : '<span class="ag-suave agc-folga">Sem atendimento</span>'}</div>
+      <button class="btn sm agc-mais" data-act="agc-faixa-mais" data-lista="${lista}" data-dia="${dia}" aria-label="Pôr uma faixa em ${AGC_DIAS[dia]}">+ faixa</button></div>`;
+  }).join('');
+}
+function agcTelaGrade() {
+  const e = agcEstado(), l = agcLocalSel();
+  if (!l) return '<div class="card vazio">Cadastre um local primeiro.</div>';
+  const g = agcGrade(l.id), d = e.d, naDoc = d.naDoctoralia.includes(l.id), sujo = agcPendentes().some(p => p.tipo === 'grade' && p.id === l.id);
+  const padraoH = fmtNum(d.padroes.antecedenciaMin / 60, 2);
+  return `<div class="card">${agcSeletorLocal('Grade semanal do local')}
+    <fieldset class="ag-modo"><legend>De onde vêm os horários</legend>
+      <label><input type="radio" name="agc-origem" value="doctoralia" data-agc="origem" ${g.origem === 'doctoralia' ? 'checked' : ''} ${naDoc || g.origem === 'doctoralia' ? '' : 'disabled'}> <span><b>Doctoralia (como hoje) + extras do app</b><small>A grade abaixo é o espelho da agenda deste local na Doctoralia: o app lê lá o que está ocupado. Os extras são horários que só existem no app.${naDoc ? '' : ' Este local não existe no perfil da Doctoralia.'}</small></span></label>
+      <label><input type="radio" name="agc-origem" value="app" data-agc="origem" ${g.origem === 'app' ? 'checked' : ''}> <span><b>Só app</b><small>A grade é toda do app; a Doctoralia não é lida para este local. Se a agenda dele estiver aberta na Doctoralia, feche-a lá para não marcar duas vezes.</small></span></label>
+    </fieldset>
+    <div class="agc-params">
+      ${g.origem === 'doctoralia' ? `<label class="f"><span>Duração de cada horário na Doctoralia (min)</span><input type="text" inputmode="numeric" data-agc="param" data-campo="passoMin" value="${esc(g.passoMin)}" maxlength="3"></label>` : ''}
+      <label class="f"><span>Intervalo entre consultas (min)</span><input type="text" inputmode="numeric" data-agc="param" data-campo="intervaloMin" value="${esc(g.intervaloMin)}" maxlength="3"></label>
+      <label class="f"><span>Antecedência mínima (horas)</span><input type="text" inputmode="decimal" data-agc="param" data-campo="antecedenciaH" value="${esc(g.antecedenciaH)}" placeholder="padrão: ${esc(padraoH)} h" maxlength="6"></label>
+      <label class="f"><span>Janela para agendar (dias)</span><input type="text" inputmode="numeric" data-agc="param" data-campo="janelaDias" value="${esc(g.janelaDias)}" placeholder="padrão: ${d.padroes.janelaDias} dias" maxlength="3"></label>
+    </div>
+    <p class="ag-suave agc-nota">${g.origem === 'doctoralia' ? 'Os horários da Doctoralia seguem a duração de lá. Nos extras do app, um horário começa a cada (duração do serviço + intervalo).' : 'Um horário começa a cada (duração do serviço + intervalo), dentro de cada faixa.'} Antecedência e janela em branco usam o padrão do app.</p>
+    <h3 class="agc-h3">${g.origem === 'doctoralia' ? 'Grade da Doctoralia <small class="ag-suave">(mantenha igual à de lá)</small>' : 'Grade do app'}</h3>
+    <div class="agc-semana">${agcLinhasDias(l.id, 'faixas', g)}</div>
+    ${g.origem === 'doctoralia' ? `<h3 class="agc-h3">Horários extras do app <small class="ag-suave">(não existem na Doctoralia: a consulta marcada neles fica para você lançar à mão lá)</small></h3><div class="agc-semana">${agcLinhasDias(l.id, 'extras', g)}</div>` : ''}
+    <div class="erro" id="agc-erro-grade" role="alert"></div>
+    <div class="acoes agc-rodape">${sujo ? '<button class="btn" data-act="agc-desfazer" data-tipo="grade">Desfazer mudanças</button>' : ''}<span class="grow"></span><button class="btn" data-act="agc-ver-previa">Ver prévia</button><button class="btn pri" data-act="agc-salvar-grade" ${sujo ? '' : 'disabled'}>Salvar grade</button></div>
+  </div>`;
+}
+
+const AGC_TIPOS_EXC = {fechar_dia: 'Fechar o dia inteiro', fechar: 'Fechar uma faixa', abrir: 'Abrir horários (fora da grade)'};
+function agcTelaExcecoes() {
+  const e = agcEstado(), l = agcLocalSel();
+  if (!l) return '<div class="card vazio">Cadastre um local primeiro.</div>';
+  const lista = agcExc(l.id).map((x, i) => ({x, i})).sort((a, b) => (a.x.data + a.x.inicio).localeCompare(b.x.data + b.x.inicio));
+  const sujo = agcPendentes().some(p => p.tipo === 'exc' && p.id === l.id), n = e.novaExc || {tipo: 'fechar_dia', data: '', inicio: '', fim: '', motivo: ''};
+  return `<div class="card">${agcSeletorLocal('Exceções do local')}
+    <p class="ag-suave" style="margin-top:0">Vale só para este local e só no app: fechar aqui não fecha na Doctoralia, e fechar um local não fecha o outro. Consulta já marcada nunca é desmarcada por uma exceção.</p>
+    ${lista.length ? lista.map(({x, i}) => `<div class="ag-lin"><div class="ag-hora agc-data">${esc(fmtData(x.data).slice(0, 5))}</div><div class="ag-quem"><b>${esc(agDiaSemana(x.data))}, ${esc(fmtData(x.data))}</b><small>${x.tipo === 'abrir' ? `Abre ${esc(x.inicio)}–${esc(x.fim)}` : x.inicio ? `Fecha ${esc(x.inicio)}–${esc(x.fim)}` : 'Fechado o dia inteiro'}${x.motivo ? ' · ' + esc(x.motivo) : ''}</small></div>
+      <div class="ag-tags"><span class="tag ${x.tipo === 'abrir' ? 'ok' : 'ruim'}">${x.tipo === 'abrir' ? 'Aberto' : 'Fechado'}</span></div><div class="ag-acoes"><button class="btn sm" data-act="agc-exc-menos" data-i="${i}" aria-label="Tirar a exceção de ${esc(fmtData(x.data))}">Tirar</button></div></div>`).join('') : '<p class="vazio" style="padding:1rem">Nenhuma exceção de hoje em diante.</p>'}
+    <div class="agc-nova"><h3 class="agc-h3">Nova exceção</h3>
+      <div class="agc-nova-campos">
+        <label class="f"><span>Data</span><input type="text" inputmode="numeric" data-masc="data" placeholder="dd/mm/aaaa" maxlength="10" data-agc="nova-exc" data-campo="data" value="${esc(n.data)}"></label>
+        <label class="f"><span>O que fazer</span><select data-agc="nova-exc" data-campo="tipo">${Object.entries(AGC_TIPOS_EXC).map(([k, r]) => `<option value="${k}"${n.tipo === k ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select></label>
+        <label class="f agc-hora-campo"${n.tipo === 'fechar_dia' ? ' hidden' : ''}><span>Início</span><input type="text" inputmode="numeric" data-masc="hora" placeholder="09:00" maxlength="5" data-agc="nova-exc" data-campo="inicio" value="${esc(n.inicio)}"></label>
+        <label class="f agc-hora-campo"${n.tipo === 'fechar_dia' ? ' hidden' : ''}><span>Fim</span><input type="text" inputmode="numeric" data-masc="hora" placeholder="12:00" maxlength="5" data-agc="nova-exc" data-campo="fim" value="${esc(n.fim)}"></label>
+        <label class="f agc-motivo"><span>Motivo (opcional, só para você)</span><input type="text" maxlength="80" data-agc="nova-exc" data-campo="motivo" value="${esc(n.motivo)}" placeholder="Ex.: congresso, feriado"></label>
+      </div>
+      <div class="erro" id="agc-erro-exc" role="alert"></div>
+      <div class="row"><button class="btn" data-act="agc-exc-mais">Pôr na lista</button></div>
+    </div>
+    <div class="acoes agc-rodape">${sujo ? '<button class="btn" data-act="agc-desfazer" data-tipo="exc">Desfazer mudanças</button>' : ''}<span class="grow"></span><button class="btn" data-act="agc-ver-previa">Ver prévia</button><button class="btn pri" data-act="agc-salvar-exc" ${sujo ? '' : 'disabled'}>Salvar exceções</button></div>
+  </div>`;
+}
+
+function agcTelaPrevia() {
+  const e = agcEstado(), l = agcLocalSel();
+  if (!l) return '<div class="card vazio">Cadastre um local primeiro.</div>';
+  const servicos = e.d.servicos.filter(s => s.ativo && s.locais.some(x => x.local === l.id)).sort((a, b) => a.ordem - b.ordem);
+  if (e.previaServico && !servicos.some(s => s.id === e.previaServico)) e.previaServico = '';
+  const p = e.previa && e.previa.local === l.id ? e.previa : null, comRasc = agcPendentes().some(x => x.id === l.id);
+  const r = p && p.r;
+  const chip = h => `<span class="agc-h ${h.estado === 'fora_do_prazo' ? 'fora' : h.estado}" title="${esc(`${h.hora}–${h.fim}: ${AGC_ESTADOS[h.estado] || h.estado}${h.motivo ? ' (' + h.motivo + ')' : ''}${h.fonte === 'app' ? ' · horário só do app' : ''}`)}">${esc(h.hora)}${h.fonte === 'app' ? '<sup>app</sup>' : ''}</span>`;
+  return `<div class="card"><div class="agc-previa-topo">${agcSeletorLocal('Prévia do local')}
+      ${servicos.length > 1 ? `<label class="f agc-sel"><span>Serviço</span><select data-agc="previa-servico">${servicos.map(s => `<option value="${esc(s.id)}"${(e.previaServico || servicos[0].id) === s.id ? ' selected' : ''}>${esc(s.nome)} (${s.duracaoMin} min)</option>`).join('')}</select></label>` : ''}
+      <button class="btn" data-act="agc-previa" ${p && p.carregando ? 'disabled' : ''}>${p && p.carregando ? 'Calculando…' : 'Atualizar prévia'}</button></div>
+    <p class="ag-suave" style="margin-top:0">Os próximos 14 dias como o paciente vê${comRasc ? ', <b>com as mudanças ainda não salvas</b>' : ''}. Nada é gravado aqui.</p>
+    <div class="agc-legenda"><span class="agc-h livre">Livre</span><span class="agc-h ocupado">Ocupado</span><span class="agc-h fechado">Fechado</span><span class="agc-h fora">Fora do prazo</span><span class="agc-h livre">10:00<sup>app</sup></span><small class="ag-suave">= horário só do app</small></div>
+    ${p && p.erro ? `<div class="banner alerta" role="alert"><span class="grow">${esc(p.erro)}</span></div>` : ''}
+    ${r ? `<p class="ag-suave" style="font-size:.9rem">${r.servico ? esc(r.servico) + ' · ' : ''}${r.duracaoMin} min · ${esc(agcReal(r.valorCentavos))} · ${r.contagem.livre} livre${r.contagem.livre === 1 ? '' : 's'}, ${r.contagem.ocupado} ocupado${r.contagem.ocupado === 1 ? '' : 's'}, ${r.contagem.fechado} fechado${r.contagem.fechado === 1 ? '' : 's'}${l.ativo ? '' : ' · <b>local inativo: os pacientes não veem</b>'}</p>
+      <div class="agc-previa">${r.dias.map(dd => `<div class="agc-pdia${dd.horarios.length ? '' : ' vazio-dia'}"><div class="agc-pdia-cab"><b>${esc(AGC_DIAS_CURTOS[new Date(dd.data + 'T12:00').getDay()])}</b> ${esc(fmtData(dd.data).slice(0, 5))}${dd.motivoFechado ? ` <span class="tag ruim">${esc(dd.motivoFechado)}</span>` : ''}</div><div class="agc-pdia-h">${dd.horarios.length ? dd.horarios.map(chip).join('') : `<small class="ag-suave">${dd.diaFechado ? 'Fechado' : 'Sem atendimento'}</small>`}</div></div>`).join('')}</div>` : p && p.carregando ? '<div class="vazio">Calculando a prévia…</div>' : ''}
+  </div>`;
+}
+function agcLimparPrevia(j) {
+  const est = v => Object.prototype.hasOwnProperty.call(AGC_ESTADOS, v) ? v : 'fechado';
+  const dias = (Array.isArray(j.dias) ? j.dias : []).slice(0, 28).map(dd => ({
+    data: typeof dd.data === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dd.data) ? dd.data : '', diaFechado: dd.diaFechado === true, motivoFechado: agcTxt(dd.motivoFechado, 60),
+    horarios: (Array.isArray(dd.horarios) ? dd.horarios : []).slice(0, 80).map(h => ({hora: agcHora(h.hora), fim: agcHora(h.fim) || '', estado: est(h.estado), motivo: agcTxt(h.motivo, 60), fonte: h.fonte === 'app' ? 'app' : h.fonte === 'fora_da_grade' ? 'fora_da_grade' : 'doctoralia'})).filter(h => h.hora)
+  })).filter(dd => dd.data);
+  const c = j.contagem || {}, n = v => agcInt(v, 0, 1e5) ?? 0;
+  return {dias, servico: j.servico ? agcTxt(j.servico.nome, 60) : '', duracaoMin: agcInt(j.duracaoMin, 1, 600) ?? 60, valorCentavos: agcInt(j.valorCentavos, 0, 500000), contagem: {livre: n(c.livre), ocupado: n(c.ocupado), fechado: n(c.fechado)}};
+}
+async function agcPrevia() {
+  const e = agcEstado(), l = agcLocalSel(); if (!l) return;
+  const corpo = {local: l.id, dias: 14};
+  if (e.previaServico) corpo.servico = e.previaServico;
+  if (e.rasc.grade[l.id]) { const g = agcGradeParaApp(e.rasc.grade[l.id]); if (g.erros.length) { e.previa = {local: l.id, erro: 'A grade em edição tem erros: ' + g.erros.slice(0, 3).join(' ')}; return agcRedesenhar(); } corpo.grade = g.valor; }
+  if (e.rasc.exc[l.id]) { const x = agcExcParaApp(e.rasc.exc[l.id]); if (x.erros.length) { e.previa = {local: l.id, erro: x.erros.slice(0, 3).join(' ')}; return agcRedesenhar(); } corpo.excecoes = x.valor; }
+  e.previa = {local: l.id, carregando: true, r: e.previa && e.previa.local === l.id ? e.previa.r : null}; agcRedesenhar();
+  try {
+    const j = await agApi('/admin/agenda/previa', {metodo: 'POST', corpo});
+    if (!S.chave) return;
+    e.previa = {local: l.id, r: agcLimparPrevia(j)};
+  } catch (er) { e.previa = {local: l.id, erro: er.agStatus === 503 ? AGC_MIGRACAO : er.message}; }
+  agcRedesenhar();
+}
+
+/* ---- gravar ---- */
+async function agcSalvarGrade() {
+  const e = agcEstado(), l = agcLocalSel(); if (!l || !e.rasc.grade[l.id]) return;
+  const g = agcGradeParaApp(e.rasc.grade[l.id]), er = $('#agc-erro-grade');
+  if (g.erros.length) { if (er) er.textContent = g.erros.slice(0, 4).join(' '); return; }
+  const v = g.valor, antes = agcGradeSalva(l);
+  const linhas = [`<b>${esc(l.nome)}</b>: ${v.origem === 'app' ? 'grade só do app' : 'grade da Doctoralia + extras do app'}${antes.origem !== v.origem ? ` (antes: ${antes.origem === 'app' ? 'só app' : 'Doctoralia'})` : ''}.`,
+    `${v.origem === 'app' ? 'Grade' : 'Doctoralia'}: ${esc(agcResumoFaixas(v.faixas))}.`, v.origem === 'app' ? '' : `Extras do app: ${esc(agcResumoFaixas(v.extras))}.`,
+    `Intervalo ${v.intervaloMin} min · antecedência ${v.antecedenciaMin === null ? 'padrão' : esc(fmtNum(v.antecedenciaMin / 60, 2)) + ' h'} · janela ${v.janelaDias === null ? 'padrão' : v.janelaDias + ' dias'}.`,
+    'Vale para os pacientes assim que salvar. Consultas já marcadas não mudam.'].filter(Boolean);
+  if (!await confirmar({titulo: 'Salvar a grade?', texto: linhas.join('<br>'), ok: 'Salvar grade'})) return;
+  try {
+    await agApi(`/admin/agenda/locais/${encodeURIComponent(l.id)}/grade`, {metodo: 'PUT', corpo: v});
+    if (!S.chave) return;
+    delete e.rasc.grade[l.id]; e.previa = null;
+    auditar('Agenda do app: grade semanal alterada', l.nome); await salvar();
+    aviso('Grade salva.'); await agcBuscar(true); agcAcertarSujo();
+  } catch (x) { e.erro = x.agStatus === 503 ? AGC_MIGRACAO : x.message; agcRedesenhar(); }
+}
+async function agcSalvarExc() {
+  const e = agcEstado(), l = agcLocalSel(); if (!l || !e.rasc.exc[l.id]) return;
+  const x = agcExcParaApp(e.rasc.exc[l.id]), er = $('#agc-erro-exc');
+  if (x.erros.length) { if (er) er.textContent = x.erros.slice(0, 4).join(' '); return; }
+  const resumo = x.valor.length ? x.valor.slice(0, 10).map(v => `${fmtData(v.data)}: ${v.tipo === 'abrir' ? `abre ${v.inicio}–${v.fim}` : v.inicio ? `fecha ${v.inicio}–${v.fim}` : 'fechado o dia inteiro'}`).join('<br>') + (x.valor.length > 10 ? `<br>… e mais ${x.valor.length - 10}` : '') : 'Nenhuma exceção (as que havia saem).';
+  if (!await confirmar({titulo: `Salvar as exceções de ${esc(l.nome)}?`, texto: esc(resumo).replace(/&lt;br&gt;/g, '<br>') + '<br><br>Vale para os pacientes assim que salvar. Consultas já marcadas não mudam.', ok: 'Salvar exceções'})) return;
+  try {
+    await agApi(`/admin/agenda/locais/${encodeURIComponent(l.id)}/excecoes`, {metodo: 'PUT', corpo: {excecoes: x.valor}});
+    if (!S.chave) return;
+    delete e.rasc.exc[l.id]; e.previa = null;
+    auditar('Agenda do app: exceções alteradas', l.nome); await salvar();
+    aviso('Exceções salvas.'); await agcBuscar(true); agcAcertarSujo();
+  } catch (y) { e.erro = y.agStatus === 503 ? AGC_MIGRACAO : y.message; agcRedesenhar(); }
+}
+function agcExcMais() {
+  const e = agcEstado(), l = agcLocalSel(), er = $('#agc-erro-exc'); if (!l) return;
+  const n = e.novaExc || {tipo: 'fechar_dia', data: '', inicio: '', fim: '', motivo: ''};
+  const data = dataBRparaISO(n.data), hoje = e.d.hoje;
+  if (!data) { if (er) er.textContent = 'Informe a data (dd/mm/aaaa).'; return; }
+  if (data < hoje) { if (er) er.textContent = 'Esta data já passou.'; return; }
+  if (data > somarDias(hoje, 365)) { if (er) er.textContent = 'Até um ano à frente.'; return; }
+  const item = {data, tipo: n.tipo === 'abrir' ? 'abrir' : 'fechar', inicio: '', fim: '', motivo: String(n.motivo || '').replace(/\s+/g, ' ').trim().slice(0, 80)};
+  if (n.tipo !== 'fechar_dia') {
+    if (!agcHora(n.inicio) || !agcHora(n.fim)) { if (er) er.textContent = 'Informe o início e o fim (HH:MM).'; return; }
+    if (agcMin(n.inicio) >= agcMin(n.fim)) { if (er) er.textContent = 'O fim precisa vir depois do início.'; return; }
+    item.inicio = n.inicio; item.fim = n.fim;
+  }
+  const lista = agcExcRasc(l.id), doDia = lista.filter(x => x.data === data);
+  if (doDia.some(x => x.tipo === 'fechar' && !x.inicio)) { if (er) er.textContent = 'Este dia já está fechado inteiro na lista.'; return; }
+  if (!item.inicio && doDia.length) { if (er) er.textContent = 'Este dia já tem exceções na lista: tire-as antes de fechar o dia inteiro.'; return; }
+  if (item.inicio && doDia.some(x => x.inicio && agcMin(item.inicio) < agcMin(x.fim) && agcMin(x.inicio) < agcMin(item.fim))) { if (er) er.textContent = 'Esta faixa cruza outra exceção do mesmo dia.'; return; }
+  lista.push(item); e.novaExc = {tipo: n.tipo, data: '', inicio: '', fim: '', motivo: ''};
+  agcAcertarSujo(); agcRedesenhar();
+}
+
+/* ---- janelas: local e serviço (a confirmação fica dentro da própria janela) ---- */
+function agcConfirmarNaJanela(m, texto, aoConfirmar) {
+  const caixa = m.querySelector('.agc-confirma');
+  caixa.innerHTML = `<p><b>Confirme:</b> ${texto}</p><div class="acoes"><button class="btn" data-c="voltar">Voltar e revisar</button><button class="btn pri" data-c="ok">Salvar</button></div>`;
+  caixa.hidden = false; m.querySelector('.agc-acoes-form').hidden = true;
+  caixa.querySelector('[data-c=voltar]').onclick = () => { caixa.hidden = true; m.querySelector('.agc-acoes-form').hidden = false; };
+  caixa.querySelector('[data-c=ok]').onclick = aoConfirmar;
+  if (!ehToque) caixa.querySelector('[data-c=ok]').focus();
+}
+function agcModalLocal(id) {
+  const l = id ? agcLocal(id) : null, novo = !l;
+  const v = l || {nome: '', tipo: 'presencial', selo: '', detalhe: '', endereco: '', mapaUrl: '', instrucao: '', linkVideo: '', pagamento: 'app', valorCentavos: 50000, ativo: true, ordem: Math.max(0, ...agcLocaisOrdem().map(x => x.ordem)) + 1};
+  const fixo = l && ['tele', 'apice', 'barnard'].includes(l.id), podeApagar = l && !fixo && !l.consultasFuturas;
+  modal(`<h2>${novo ? 'Novo local' : 'Editar local'}</h2>
+    ${novo ? '<p style="margin-top:0">O local novo nasce com a grade “só app”, vazia: depois de salvar, monte a grade dele em “Grade semanal”.</p>' : ''}
+    <div class="grid2"><label class="f"><span>Nome</span><input type="text" id="agc-l-nome" maxlength="80" value="${esc(v.nome)}" autocapitalize="words"></label>
+    <label class="f"><span>Tipo</span><select id="agc-l-tipo"><option value="presencial"${v.tipo === 'presencial' ? ' selected' : ''}>Presencial</option><option value="online"${v.tipo === 'online' ? ' selected' : ''}>Online (vídeo)</option></select></label></div>
+    <label class="f agc-so-presencial"><span>Endereço (o que o mapa encontra)</span><input type="text" id="agc-l-endereco" maxlength="200" value="${esc(v.endereco)}" placeholder="Rua, número, bairro, cidade - UF"></label>
+    <label class="f agc-so-presencial"><span>Link do mapa (opcional, https)</span><input type="url" id="agc-l-mapa" maxlength="300" value="${esc(v.mapaUrl)}" placeholder="https://maps.google.com/…" autocapitalize="off" spellcheck="false"></label>
+    <label class="f agc-so-online"><span>Link da chamada de vídeo (https; o paciente só vê com a consulta confirmada)</span><input type="url" id="agc-l-video" maxlength="300" value="${esc(v.linkVideo)}" placeholder="https://meet.google.com/…" autocapitalize="off" spellcheck="false"></label>
+    <label class="f"><span>Descrição curta (aparece na escolha do local)</span><input type="text" id="agc-l-detalhe" maxlength="200" value="${esc(v.detalhe)}"></label>
+    <label class="f"><span>Selo (opcional, ex.: “Presencial · quintas à tarde”)</span><input type="text" id="agc-l-selo" maxlength="60" value="${esc(v.selo)}"></label>
+    <label class="f"><span>Instrução de chegada (estacionamento, andar, recepção)</span><textarea id="agc-l-instrucao" rows="3" maxlength="300">${esc(v.instrucao)}</textarea></label>
+    <fieldset class="ag-modo"><legend>Pagamento</legend>
+      <label><input type="radio" name="agc-l-pag" value="app"${v.pagamento === 'app' ? ' checked' : ''}> <span><b>No app (Pix ou cartão, pelo Asaas)</b><small>A vaga fica guardada 15 minutos enquanto o paciente paga.</small></span></label>
+      <label><input type="radio" name="agc-l-pag" value="recepcao"${v.pagamento === 'recepcao' ? ' checked' : ''}> <span><b>Na recepção, ao chegar</b><small>A consulta já nasce confirmada, como na Apice.</small></span></label></fieldset>
+    <div class="grid2"><label class="f"><span>Valor padrão (R$)</span><input type="text" id="agc-l-valor" inputmode="decimal" value="${esc(agcValorCampo(v.valorCentavos))}" placeholder="500,00"></label>
+    <label class="f"><span>Ordem na lista</span><input type="text" id="agc-l-ordem" inputmode="numeric" maxlength="3" value="${esc(String(v.ordem))}"></label></div>
+    <label class="agc-check"><input type="checkbox" id="agc-l-ativo"${v.ativo ? ' checked' : ''}> <span><b>Ativo</b> — desmarque para tirar o local do app (as consultas já marcadas nele continuam).</span></label>
+    <div class="erro" id="m-erro" role="alert"></div>
+    <div class="agc-confirma" hidden></div>
+    <div class="acoes agc-acoes-form">${podeApagar ? '<button class="btn sm link perigo-txt" data-m="apagar" style="margin-right:auto">Apagar local</button>' : ''}<button class="btn" data-m="nao">Fechar</button><button class="btn pri" data-m="sim">Salvar</button></div>`, (m, fechar) => {
+    const q = s => m.querySelector(s), er = q('#m-erro');
+    const acertarTipo = () => { const on = q('#agc-l-tipo').value === 'online'; m.querySelectorAll('.agc-so-online').forEach(x => x.hidden = !on); m.querySelectorAll('.agc-so-presencial').forEach(x => x.hidden = on); };
+    q('#agc-l-tipo').addEventListener('change', acertarTipo); acertarTipo();
+    q('#agc-l-valor').addEventListener('change', () => { const r = numReal(q('#agc-l-valor').value); if (r !== null && r >= 0) q('#agc-l-valor').value = fmtNum(r, 2); });
+    q('[data-m=nao]').onclick = fechar;
+    const ap = q('[data-m=apagar]');
+    if (ap) ap.onclick = () => agcConfirmarNaJanela(m, `apagar o local <b>${esc(l.nome)}</b>? Não dá para desfazer.`, async () => {
+      try { await agApi(`/admin/agenda/locais/${encodeURIComponent(l.id)}/apagar`, {metodo: 'POST', corpo: {}}); auditar('Agenda do app: local apagado', l.nome); await salvar(); fechar(); aviso('Local apagado.'); agcBuscar(true); }
+      catch (x) { er.textContent = x.message; q('.agc-confirma').hidden = true; q('.agc-acoes-form').hidden = false; }
+    });
+    q('[data-m=sim]').onclick = () => {
+      er.textContent = '';
+      const tipo = q('#agc-l-tipo').value, reais = numReal(q('#agc-l-valor').value), ordem = q('#agc-l-ordem').value.trim();
+      const corpo = {nome: q('#agc-l-nome').value.replace(/\s+/g, ' ').trim(), tipo, selo: q('#agc-l-selo').value.trim(), detalhe: q('#agc-l-detalhe').value.trim(),
+        endereco: tipo === 'presencial' ? q('#agc-l-endereco').value.trim() : '', mapaUrl: tipo === 'presencial' ? q('#agc-l-mapa').value.trim() : '', instrucao: q('#agc-l-instrucao').value.replace(/\s+/g, ' ').trim(),
+        linkVideo: tipo === 'online' ? q('#agc-l-video').value.trim() : '', pagamento: (m.querySelector('[name=agc-l-pag]:checked') || {}).value || 'app',
+        valorCentavos: reais === null ? null : Math.round(reais * 100), ativo: q('#agc-l-ativo').checked, ordem: /^\d{1,3}$/.test(ordem) ? Number(ordem) : null};
+      if (corpo.nome.length < 2) { er.textContent = 'Informe o nome do local.'; return q('#agc-l-nome').focus(); }
+      if (corpo.valorCentavos === null || corpo.valorCentavos < 0 || corpo.valorCentavos > 500000) { er.textContent = 'Confira o valor padrão (de R$ 0 a R$ 5.000). Exemplos: 500, 500,00 ou R$ 350.'; return q('#agc-l-valor').focus(); }
+      if (corpo.ordem === null) { er.textContent = 'A ordem é um número de 0 a 999.'; return q('#agc-l-ordem').focus(); }
+      for (const [campo, rot] of [['mapaUrl', 'link do mapa'], ['linkVideo', 'link da chamada']]) if (corpo[campo] && !/^https:\/\/\S{4,}$/.test(corpo[campo])) { er.textContent = `O ${rot} precisa começar com https://`; return; }
+      const mud = novo ? `criar o local <b>${esc(corpo.nome)}</b> (${tipo === 'online' ? 'online' : 'presencial'}, ${esc(fmtReal(corpo.valorCentavos / 100))}, pagamento ${corpo.pagamento === 'app' ? 'no app' : 'na recepção'})?`
+        : `salvar as mudanças em <b>${esc(corpo.nome)}</b>?${l.ativo && !corpo.ativo ? ' <b>O local sai do app para os pacientes.</b>' : ''}${!l.ativo && corpo.ativo ? ' O local volta a aparecer para os pacientes.' : ''}`;
+      agcConfirmarNaJanela(m, mud, async () => {
+        const b = q('.agc-confirma [data-c=ok]'); b.disabled = true; b.textContent = 'Salvando…';
+        try {
+          await agApi(novo ? '/admin/agenda/locais' : `/admin/agenda/locais/${encodeURIComponent(l.id)}`, {metodo: novo ? 'POST' : 'PUT', corpo});
+          if (!S.chave) return;
+          auditar(novo ? 'Agenda do app: local criado' : 'Agenda do app: local alterado', corpo.nome); await salvar();
+          delete m.dataset.sujo; fechar(); aviso(novo ? 'Local criado. Agora monte a grade dele.' : 'Local salvo.');
+          await agcBuscar(true);
+          if (novo) { const criado = agcLocaisOrdem().find(x => x.nome === corpo.nome); if (criado) { agcEstado().local = criado.id; agcEstado().sub = 'grade'; agcRedesenhar(); } }
+        } catch (x) { er.textContent = x.agStatus === 503 ? AGC_MIGRACAO : x.message; q('.agc-confirma').hidden = true; q('.agc-acoes-form').hidden = false; }
+      });
+    };
+  });
+}
+function agcModalServico(id) {
+  const d = agcEstado().d, s = id ? d.servicos.find(x => x.id === id) : null, novo = !s, ls = agcLocaisOrdem();
+  const v = s || {nome: '', descricao: '', duracaoMin: 60, valorCentavos: null, ativo: true, ordem: Math.max(0, ...d.servicos.map(x => x.ordem)) + 1, locais: []};
+  const noLocal = lid => v.locais.find(x => x.local === lid);
+  modal(`<h2>${novo ? 'Novo serviço' : 'Editar serviço'}</h2>
+    <div class="grid2"><label class="f"><span>Nome (o paciente vê)</span><input type="text" id="agc-s-nome" maxlength="60" value="${esc(v.nome)}" placeholder="Ex.: Consulta de acompanhamento"></label>
+    <label class="f"><span>Duração (minutos)</span><input type="text" id="agc-s-dur" inputmode="numeric" maxlength="3" value="${esc(String(v.duracaoMin))}"></label></div>
+    <label class="f"><span>Descrição curta (opcional)</span><input type="text" id="agc-s-desc" maxlength="160" value="${esc(v.descricao)}" placeholder="Ex.: Para quem já é meu paciente."></label>
+    <div class="grid2"><label class="f"><span>Valor (R$; em branco = valor padrão do local)</span><input type="text" id="agc-s-valor" inputmode="decimal" value="${esc(agcValorCampo(v.valorCentavos))}" placeholder="valor do local"></label>
+    <label class="f"><span>Ordem (o primeiro é o padrão)</span><input type="text" id="agc-s-ordem" inputmode="numeric" maxlength="3" value="${esc(String(v.ordem))}"></label></div>
+    <fieldset class="ag-modo"><legend>Em quais locais</legend>${ls.map(l => { const x = noLocal(l.id); return `<div class="agc-sl"><label class="agc-check"><input type="checkbox" data-sl="${esc(l.id)}"${x ? ' checked' : ''}> <span><b>${esc(l.nome)}</b>${l.ativo ? '' : ' <small>(inativo)</small>'}</span></label><input type="text" inputmode="decimal" data-slv="${esc(l.id)}" value="${esc(x ? agcValorCampo(x.valorCentavos) : '')}" placeholder="R$ (opcional)" aria-label="Valor em ${esc(l.nome)} (opcional)"${x ? '' : ' disabled'}></div>`; }).join('')}</fieldset>
+    <label class="agc-check"><input type="checkbox" id="agc-s-ativo"${v.ativo ? ' checked' : ''}> <span><b>Ativo</b> — desmarque para o serviço sair do app (as consultas já marcadas continuam).</span></label>
+    <div class="erro" id="m-erro" role="alert"></div>
+    <div class="agc-confirma" hidden></div>
+    <div class="acoes agc-acoes-form">${s && !s.consultasFuturas ? '<button class="btn sm link perigo-txt" data-m="apagar" style="margin-right:auto">Apagar serviço</button>' : ''}<button class="btn" data-m="nao">Fechar</button><button class="btn pri" data-m="sim">Salvar</button></div>`, (m, fechar) => {
+    const q = sel => m.querySelector(sel), er = q('#m-erro');
+    m.querySelectorAll('[data-sl]').forEach(c => c.addEventListener('change', () => { const i = m.querySelector(`[data-slv="${c.dataset.sl}"]`); i.disabled = !c.checked; if (!c.checked) i.value = ''; }));
+    m.querySelectorAll('#agc-s-valor,[data-slv]').forEach(i => i.addEventListener('change', () => { const r = numReal(i.value); if (i.value.trim() && r !== null && r >= 0) i.value = fmtNum(r, 2); }));
+    q('[data-m=nao]').onclick = fechar;
+    const ap = q('[data-m=apagar]');
+    if (ap) ap.onclick = () => agcConfirmarNaJanela(m, `apagar o serviço <b>${esc(s.nome)}</b>? Não dá para desfazer.`, async () => {
+      try { await agApi(`/admin/agenda/servicos/${encodeURIComponent(s.id)}/apagar`, {metodo: 'POST', corpo: {}}); auditar('Agenda do app: serviço apagado', s.nome); await salvar(); fechar(); aviso('Serviço apagado.'); agcBuscar(true); }
+      catch (x) { er.textContent = x.message; q('.agc-confirma').hidden = true; q('.agc-acoes-form').hidden = false; }
+    });
+    q('[data-m=sim]').onclick = () => {
+      er.textContent = '';
+      const dur = q('#agc-s-dur').value.trim(), ordem = q('#agc-s-ordem').value.trim(), valorTxt = q('#agc-s-valor').value.trim(), reais = valorTxt ? numReal(valorTxt) : null;
+      const corpo = {nome: q('#agc-s-nome').value.replace(/\s+/g, ' ').trim(), descricao: q('#agc-s-desc').value.replace(/\s+/g, ' ').trim(), duracaoMin: /^\d{1,3}$/.test(dur) ? Number(dur) : null,
+        valorCentavos: valorTxt ? (reais === null ? NaN : Math.round(reais * 100)) : null, ativo: q('#agc-s-ativo').checked, ordem: /^\d{1,3}$/.test(ordem) ? Number(ordem) : null, locais: []};
+      if (corpo.nome.length < 2) { er.textContent = 'Informe o nome do serviço.'; return q('#agc-s-nome').focus(); }
+      if (!corpo.duracaoMin || corpo.duracaoMin < 10 || corpo.duracaoMin > 240) { er.textContent = 'A duração vai de 10 a 240 minutos.'; return q('#agc-s-dur').focus(); }
+      if (corpo.valorCentavos !== null && !(corpo.valorCentavos >= 0 && corpo.valorCentavos <= 500000)) { er.textContent = 'Confira o valor (de R$ 0 a R$ 5.000), ou deixe em branco.'; return q('#agc-s-valor').focus(); }
+      if (corpo.ordem === null) { er.textContent = 'A ordem é um número de 0 a 999.'; return q('#agc-s-ordem').focus(); }
+      for (const c of m.querySelectorAll('[data-sl]')) {
+        if (!c.checked) continue;
+        const t = m.querySelector(`[data-slv="${c.dataset.sl}"]`).value.trim(), r = t ? numReal(t) : null;
+        if (t && (r === null || r < 0 || r > 5000)) { er.textContent = 'Confira o valor de um dos locais (ou deixe em branco).'; return; }
+        corpo.locais.push({local: c.dataset.sl, valorCentavos: t ? Math.round(r * 100) : null});
+      }
+      const onde = corpo.locais.length ? corpo.locais.map(x => esc((agcLocal(x.local) || {nome: x.local}).nome)).join(', ') : 'nenhum local';
+      agcConfirmarNaJanela(m, `${novo ? 'criar' : 'salvar'} o serviço <b>${esc(corpo.nome)}</b>: ${corpo.duracaoMin} min, ${corpo.valorCentavos === null ? 'valor padrão do local' : esc(fmtReal(corpo.valorCentavos / 100))}, em ${onde}${corpo.ativo ? '' : ' (<b>inativo</b>)'}?`, async () => {
+        const b = q('.agc-confirma [data-c=ok]'); b.disabled = true; b.textContent = 'Salvando…';
+        try {
+          await agApi(novo ? '/admin/agenda/servicos' : `/admin/agenda/servicos/${encodeURIComponent(s.id)}`, {metodo: novo ? 'POST' : 'PUT', corpo});
+          if (!S.chave) return;
+          auditar(novo ? 'Agenda do app: serviço criado' : 'Agenda do app: serviço alterado', corpo.nome); await salvar();
+          delete m.dataset.sujo; fechar(); aviso(novo ? 'Serviço criado.' : 'Serviço salvo.'); agcBuscar(true);
+        } catch (x) { er.textContent = x.agStatus === 503 ? AGC_MIGRACAO : x.message; q('.agc-confirma').hidden = true; q('.agc-acoes-form').hidden = false; }
+      });
+    };
+  });
+}
+
+/* ---- o que se digita na aba vai direto para o rascunho (sem redesenhar, para não perder o foco) ---- */
+function agcAoDigitar(ev) {
+  const el = ev.target; if (!el || !el.dataset || !el.dataset.agc || !S.chave || S.view.nome !== 'agenda-app') return;
+  try { agcAoDigitarNoRascunho(ev, el); } finally { agcAcertarSujo(); }   // "Sair sem salvar?" só com mudança de verdade
+}
+function agcAoDigitarNoRascunho(ev, el) {
+  const e = agcEstado(), l = agcLocalSel(), tipo = el.dataset.agc;
+  if (tipo === 'sel-local') { if (ev.type === 'change') { e.local = el.value; agcRedesenhar(); } return; }
+  if (tipo === 'previa-servico') { if (ev.type === 'change') { e.previaServico = el.value; agcPrevia(); } return; }
+  if (tipo === 'nova-exc') {
+    const n = e.novaExc || (e.novaExc = {tipo: 'fechar_dia', data: '', inicio: '', fim: '', motivo: ''});
+    n[el.dataset.campo] = el.value;
+    if (el.dataset.campo === 'tipo') $('#agc').querySelectorAll('.agc-hora-campo').forEach(x => { x.hidden = el.value === 'fechar_dia'; });
+    return;
+  }
+  if (!l) return;
+  if (tipo === 'origem') { if (ev.type === 'change') { agcGradeRasc(l.id).origem = el.value; agcAcertarSujo(); agcRedesenhar(); } return; }
+  if (tipo === 'param') { agcGradeRasc(l.id)[el.dataset.campo] = el.value.trim(); }
+  if (tipo === 'faixa') {
+    if (ev.type === 'change' && /^\d{1,2}$/.test(el.value.trim())) el.value = el.value.trim().padStart(2, '0') + ':00';   // "14" vira 14:00 ao sair do campo
+    const f = agcGradeRasc(l.id)[el.dataset.lista][Number(el.dataset.i)]; if (f) f[el.dataset.campo] = el.value.trim();
+  }
+  agcAcertarSujo();
+  const salvarBtn = $('#agc [data-act=agc-salvar-grade]'); if (salvarBtn) salvarBtn.disabled = !agcPendentes().some(p => p.tipo === 'grade' && p.id === l.id);
+}
+document.addEventListener('input', agcAoDigitar);
+document.addEventListener('change', agcAoDigitar);
+
+const ACOES_AGC = {
+  'agc-aba': d => { S.agTab = d.v === 'agenda' ? 'agenda' : 'reservas'; if (S.agTab === 'agenda' && !agcEstado().d) agcBuscar(true); agRedesenhar(true); },
+  'agc-buscar': () => agcBuscar(false),
+  'agc-sub': d => { agcEstado().sub = AGC_SUBS.some(([k]) => k === d.v) ? d.v : 'locais'; agcRedesenhar(); if (d.v === 'previa' && !agcEstado().previa) agcPrevia(); },
+  'agc-ir-grade': d => { const e = agcEstado(); e.local = d.id; e.sub = 'grade'; agcRedesenhar(); },
+  'agc-local-novo': () => agcModalLocal(null),
+  'agc-local-editar': d => agcModalLocal(d.id),
+  'agc-servico-novo': () => agcModalServico(null),
+  'agc-servico-editar': d => agcModalServico(d.id),
+  'agc-faixa-mais': d => { const l = agcLocalSel(); if (!l) return; const g = agcGradeRasc(l.id), dia = Number(d.dia), doDia = g[d.lista].filter(f => f.dia === dia).sort((a, b) => a.fim.localeCompare(b.fim)), ult = doDia[doDia.length - 1];
+    g[d.lista].push({dia, inicio: ult && agcHora(ult.fim) ? ult.fim : '', fim: ''}); agcAcertarSujo(); agcRedesenhar();
+    const ins = $('#agc').querySelectorAll(`[data-lista="${d.lista}"][data-campo="${ult && agcHora(ult.fim) ? 'fim' : 'inicio'}"][data-i="${g[d.lista].length - 1}"]`); if (ins[0] && !ehToque) ins[0].focus(); },
+  'agc-faixa-menos': d => { const l = agcLocalSel(); if (!l) return; agcGradeRasc(l.id)[d.lista].splice(Number(d.i), 1); agcAcertarSujo(); agcRedesenhar(); },
+  'agc-desfazer': async d => { const e = agcEstado(), l = agcLocalSel(); if (!l) return;
+    if (!await confirmar({titulo: 'Desfazer as mudanças?', texto: `O que você mudou ${d.tipo === 'grade' ? 'na grade' : 'nas exceções'} de ${esc(l.nome)} e ainda não salvou será perdido.`, ok: 'Desfazer', perigo: true})) return;
+    if (d.tipo === 'grade') delete e.rasc.grade[l.id]; else delete e.rasc.exc[l.id];
+    e.previa = null; agcAcertarSujo(); agcRedesenhar(); },
+  'agc-salvar-grade': () => agcSalvarGrade(),
+  'agc-salvar-exc': () => agcSalvarExc(),
+  'agc-exc-mais': () => agcExcMais(),
+  'agc-exc-menos': d => { const l = agcLocalSel(); if (!l) return; agcExcRasc(l.id).splice(Number(d.i), 1); agcAcertarSujo(); agcRedesenhar(); },
+  'agc-ver-previa': () => { agcEstado().sub = 'previa'; agcRedesenhar(); agcPrevia(); },
+  'agc-previa': () => agcPrevia()
+};
+/* ============================================================
+   AGENDA (CONFIGURAR) — FIM DO BLOCO
    ============================================================ */
 
 /* ============================================================
@@ -6453,9 +7055,11 @@ Object.assign(ACOES, ACOES_GV);
 Object.assign(ACOES, ACOES_UNIR);
 Object.assign(ACOES, ACOES_PRE);
 Object.assign(ACOES, ACOES_AG);
+Object.assign(ACOES, ACOES_AGC);
 Object.assign(ACOES, ACOES_AREA);
 // Telas que não guardam rascunho sozinhas: se algo foi digitado e a pessoa toca para sair, confirma antes de perder
-const TELAS_SEM_RASCUNHO = new Set(['form-paciente', 'receita', 'documento', 'escala', 'lme', 'litemia', 'monitor', 'guia', 'config']);
+// agenda-app (1.30.0): só a aba de configuração tem campos na tela; o rascunho dela fica na memória até "Salvar"
+const TELAS_SEM_RASCUNHO = new Set(['form-paciente', 'receita', 'documento', 'escala', 'lme', 'litemia', 'monitor', 'guia', 'config', 'agenda-app']);
 const ACOES_SAIR = new Set(['ir', 'abrir-paciente', 'novo-paciente', 'editar-paciente', 'linha-tempo']);
 document.addEventListener('input', e => { if (S.chave && TELAS_SEM_RASCUNHO.has(S.view.nome) && e.target.closest && e.target.closest('#main')) S.sujo = true; }, true);
 document.addEventListener('click', e => {
