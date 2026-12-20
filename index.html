@@ -528,6 +528,8 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
 .cal-nav{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
 .cal-nav .btn.sm{min-height:44px;min-width:44px}
 .cal-nav .btn.cal-seta{font-size:1.5rem;line-height:1;padding:0 .6em}
+.cal-pulo{display:inline-flex;align-items:center;gap:.15rem;border:1px solid var(--linha,#ddd);border-radius:10px;padding:0 .15rem}
+.cal-pulo small{font-size:.8rem;color:var(--suave,#666);padding:0 .2rem}
 .cal-titulo{font-size:1.15rem;margin:0 .3rem;font-style:normal;color:var(--texto);min-width:12ch}
 .cal-data input{min-height:44px;width:auto;padding:.4em .6em}
 .cal-vistas{display:inline-flex;border:1px solid var(--linha);border-radius:999px;overflow:hidden;background:var(--branco)}
@@ -712,7 +714,7 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
    Dados guardados só neste aparelho, criptografados (AES-256-GCM)
    com chave derivada da senha (PBKDF2-SHA256, 310 mil iterações).
    ============================================================ */
-const APP_VERSAO = '1.35.1';
+const APP_VERSAO = '1.35.2';
 const GOOGLE_CLIENT_ID_PADRAO = '49683390904-f22stdkgad331f0cmudrsj7k5lljum6d.apps.googleusercontent.com';
 const ITERACOES = 310000;
 const NOME_PASTA_DRIVE = 'Prontuário – Backups';
@@ -5085,7 +5087,7 @@ function calConteudo() {
   const vistaBtn = (v, rot) => `<button class="${e.vista === v ? 'on' : ''}" data-act="cal-vista" data-v="${v}" aria-pressed="${e.vista === v}">${rot}</button>`;
   const chips = ls.filter(l => l.ativo || (c && c.reservas.some(r => r.local === l.id))).map(l => `<button class="cal-chip${calVisivel(l.id) ? ' on' : ''}" data-act="cal-local" data-v="${esc(l.id)}" aria-pressed="${calVisivel(l.id)}" style="--c:${l.cor}"><span class="cal-bola" aria-hidden="true"></span>${esc(l.nome)}</button>`).join('');
   const barra = `<div class="cal-barra">
-      <div class="cal-nav"><button class="btn sm" data-act="cal-hoje">Hoje</button><button class="btn sm cal-seta" data-act="cal-mover" data-v="-1" aria-label="${e.vista === 'dia' ? 'Dia anterior' : e.vista === 'mes' ? 'Mês anterior' : 'Semana anterior'}">&lsaquo;</button><button class="btn sm cal-seta" data-act="cal-mover" data-v="1" aria-label="${e.vista === 'dia' ? 'Próximo dia' : e.vista === 'mes' ? 'Próximo mês' : 'Próxima semana'}">&rsaquo;</button>
+      <div class="cal-nav"><button class="btn sm" data-act="cal-hoje">Hoje</button><button class="btn sm cal-seta" data-act="cal-mover" data-v="-1" aria-label="${e.vista === 'dia' ? 'Dia anterior' : e.vista === 'mes' ? 'Mês anterior' : 'Semana anterior'}">&lsaquo;</button><button class="btn sm cal-seta" data-act="cal-mover" data-v="1" aria-label="${e.vista === 'dia' ? 'Próximo dia' : e.vista === 'mes' ? 'Próximo mês' : 'Próxima semana'}">&rsaquo;</button><span class="cal-pulo" role="group" aria-label="Pular semana"><button class="btn sm cal-seta" data-act="cal-mover" data-u="semana" data-v="-1" aria-label="Semana anterior" title="Semana anterior">&lsaquo;</button><small>Semana</small><button class="btn sm cal-seta" data-act="cal-mover" data-u="semana" data-v="1" aria-label="Próxima semana" title="Próxima semana">&rsaquo;</button></span><span class="cal-pulo" role="group" aria-label="Pular mês"><button class="btn sm cal-seta" data-act="cal-mover" data-u="mes" data-v="-1" aria-label="Mês anterior" title="Mês anterior">&lsaquo;</button><small>Mês</small><button class="btn sm cal-seta" data-act="cal-mover" data-u="mes" data-v="1" aria-label="Próximo mês" title="Próximo mês">&rsaquo;</button></span>
         <h2 class="cal-titulo" aria-live="polite">${esc(calTitulo(e, ini, fim))}</h2>
         <label class="cal-data"><span class="sr">Ir para a data</span><input type="date" data-cal="data" value="${esc(e.data)}" aria-label="Ir para a data"></label></div>
       <div class="cal-vistas" role="group" aria-label="Visão">${vistaBtn('dia', 'Dia')}${vistaBtn('semana', 'Semana')}${vistaBtn('mes', 'Mês')}</div>
@@ -5199,9 +5201,10 @@ const ACOES_CAL = {
   'cal-hoje': () => calIr(e => { e.data = agHoje(); }),
   'cal-mover': d => calIr(e => {
     const s = d.v === '-1' ? -1 : 1;
-    if (e.vista === 'dia') e.data = somarDias(e.data, s);
-    else if (e.vista === 'semana') e.data = somarDias(e.data, 7 * s);
-    else { let [a, m] = e.data.split('-').map(Number); m += s; if (m < 1) { m = 12; a--; } if (m > 12) { m = 1; a++; } e.data = `${a}-${String(m).padStart(2, '0')}-01`; }
+    const u = ['dia', 'semana', 'mes'].includes(d.u) ? d.u : e.vista; // 1.35.2: setas próprias de semana e de mês
+    if (u === 'dia') e.data = somarDias(e.data, s);
+    else if (u === 'semana') e.data = somarDias(e.data, 7 * s);
+    else { let [a, m, dd] = e.data.split('-').map(Number); m += s; if (m < 1) { m = 12; a--; } if (m > 12) { m = 1; a++; } const ult = new Date(Date.UTC(a, m, 0)).getUTCDate(); e.data = `${a}-${String(m).padStart(2, '0')}-${String(e.vista === 'mes' ? 1 : Math.min(dd, ult)).padStart(2, '0')}`; }
   }),
   'cal-dia': d => { if (/^\d{4}-\d{2}-\d{2}$/.test(d.v || '')) calIr(e => { e.vista = 'dia'; e.data = d.v; }); },
   'cal-local': d => { const e = calEstado(), ls = calLocais().map(l => l.id); if (!e.off.length) e.off = ls.filter(x => x !== d.v); else if (e.off.includes(d.v)) e.off = e.off.filter(x => x !== d.v); else e.off = [...e.off, d.v]; if (ls.length && ls.every(x => e.off.includes(x))) e.off = []; calRedesenhar(); },
