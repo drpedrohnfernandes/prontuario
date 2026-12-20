@@ -605,7 +605,7 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
    Dados guardados só neste aparelho, criptografados (AES-256-GCM)
    com chave derivada da senha (PBKDF2-SHA256, 310 mil iterações).
    ============================================================ */
-const APP_VERSAO = '1.31.0';
+const APP_VERSAO = '1.31.1';
 const GOOGLE_CLIENT_ID_PADRAO = '49683390904-f22stdkgad331f0cmudrsj7k5lljum6d.apps.googleusercontent.com';
 const ITERACOES = 310000;
 const NOME_PASTA_DRIVE = 'Prontuário – Backups';
@@ -4824,7 +4824,8 @@ Object.assign(AG_ERROS, {
   local_com_consultas: 'Este local tem consultas marcadas (ou no histórico). Desative-o em vez de apagar.',
   servico_com_consultas: 'Este serviço já foi usado em consultas. Desative-o em vez de apagar.',
   servico_nao_encontrado: 'Este serviço não é oferecido neste local.',
-  local_so_app: 'Este local é só do app: a Doctoralia não é lida para ele.'
+  local_so_app: 'Este local é só do app: a Doctoralia não é lida para ele.',
+  local_com_consultas_futuras: 'Este local tem consultas marcadas daqui para a frente: o tipo e a forma de pagamento só mudam depois delas (ou crie um local novo).'
 });
 const AGC_MIGRACAO = 'O app ainda não tem a atualização do banco da agenda configurável. Fale com o suporte do app.';
 const agcTxt = (v, max) => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max) : '';
@@ -4841,7 +4842,7 @@ function agcFaixa(f) {
 }
 function agcLimparLocal(l) {
   const id = agcId(l && l.id); if (!id) return null;
-  const excecoes = (Array.isArray(l.excecoes) ? l.excecoes : []).slice(0, 300).map(e => {
+  const excecoes = (Array.isArray(l.excecoes) ? l.excecoes : []).slice(0, 400).map(e => {
     const data = typeof e.data === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.data) ? e.data : '';
     if (!data || !['abrir', 'fechar'].includes(e.tipo)) return null;
     return {data, tipo: e.tipo, inicio: agcHora(e.inicio), fim: agcHora(e.fim), motivo: agcTxt(e.motivo, 80)};
