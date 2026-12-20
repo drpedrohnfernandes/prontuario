@@ -290,6 +290,7 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
 .gv-hd b{font-family:Lora,Georgia,serif;font-style:italic;font-weight:600;font-size:13pt;line-height:1;margin-top:.5mm}
 .gv-hd small{font-size:6.8pt;letter-spacing:.3pt;opacity:.85;margin-top:.8mm}
 .gv-hd.manha{background:#fbe9c4;color:#7a5a43}
+.gv-hd.almoco{background:#e9edd6;color:#4a5a3c}
 .gv-hd.tarde{background:#f7dccb;color:#8f4a2f}
 .gv-hd.noite{background:#2f4a63;color:#f3ead7}
 .gv-hd.deitar{background:#3a4730;color:#f3ead7}
@@ -300,6 +301,7 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
 .gv-badge{display:inline-flex;align-items:center;gap:1mm;font-size:7.2pt;font-weight:600;border-radius:99px;padding:.4mm 2mm;margin-top:1.2mm;background:#fff;border:.6pt solid #d9cdb6;color:#7a5a43;white-space:nowrap}
 .gv-cel{border-radius:3.5mm;display:flex;align-items:center;justify-content:center;padding:1.5mm 1mm;min-height:calc(20mm * var(--gk,1))}
 .gv-cel.manha{background:#fdf5e3}
+.gv-cel.almoco{background:#f4f6ea}
 .gv-cel.tarde{background:#fcefe7}
 .gv-cel.noite{background:#e8eff6}
 .gv-cel.deitar{background:#ebefe5}
@@ -329,7 +331,7 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
 .gv-semana .lp{text-align:left;font-size:8.3pt;font-weight:600;white-space:nowrap;width:24mm}
 .gv-bola{display:inline-block;width:6.3mm;height:6.3mm;border-radius:50%;border:1.2pt dashed #b9ae98;background:#fff;vertical-align:middle}
 .gv-pt{display:inline-block;width:2.6mm;height:2.6mm;border-radius:50%;margin-right:1.5mm;vertical-align:middle}
-.gv-pt.manha{background:#f2bd45}.gv-pt.tarde{background:#f0a24c}.gv-pt.noite{background:#2f4a63}.gv-pt.deitar{background:#3a4730}
+.gv-pt.manha{background:#f2bd45}.gv-pt.almoco{background:#8ea77a}.gv-pt.tarde{background:#f0a24c}.gv-pt.noite{background:#2f4a63}.gv-pt.deitar{background:#3a4730}
 .gv-sp{flex:1;min-height:3mm}
 .gv-linha{display:inline-block;width:7mm;border-bottom:.8pt solid #b9ae98;height:3mm}
 .gv-tela .gv + .gv{margin-top:6mm;border-top:2px dashed var(--linha)}
@@ -347,13 +349,13 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
 .gv-it-ic{display:inline-flex;align-items:center;gap:.4rem}
 .gv-it-ic svg{display:block}
 .gv-orig{font-size:.84rem;color:var(--suave);margin:-.4rem 0 .5rem;font-style:italic}
-.gv-pers{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
+.gv-pers{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem}
 .gv-per{display:block;border-radius:12px;padding:.35rem .4rem .45rem;text-align:center}
 .gv-per span{display:flex;flex-direction:column;align-items:center;font-size:.82rem;margin-bottom:.25rem}
-.gv-per span svg{width:62px;height:auto;display:block}
+.gv-per span svg{width:100%;max-width:62px;height:auto;display:block}
 .gv-per span b{font-family:Lora,Georgia,serif;font-style:italic;font-weight:600}
 .gv-per input{text-align:center;font-weight:600;font-size:1.05rem;padding:.45em .3em;background:#fff}
-.gv-per.manha{background:#fbe9c4;color:#7a5a43}.gv-per.tarde{background:#f7dccb;color:#8f4a2f}.gv-per.noite{background:#2f4a63;color:#f3ead7}.gv-per.deitar{background:#3a4730;color:#f3ead7}
+.gv-per.manha{background:#fbe9c4;color:#7a5a43}.gv-per.almoco{background:#e9edd6;color:#4a5a3c}.gv-per.tarde{background:#f7dccb;color:#8f4a2f}.gv-per.noite{background:#2f4a63;color:#f3ead7}.gv-per.deitar{background:#3a4730;color:#f3ead7}
 .gv-per.noite input,.gv-per.deitar input{color:var(--texto)}
 .gv-dica{font-size:.82rem;color:var(--suave);margin:.35rem 0 .7rem}
 .gv-cores{display:flex;flex-wrap:wrap;gap:.4rem}
@@ -543,7 +545,7 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
    Dados guardados só neste aparelho, criptografados (AES-256-GCM)
    com chave derivada da senha (PBKDF2-SHA256, 310 mil iterações).
    ============================================================ */
-const APP_VERSAO = '1.28.6';
+const APP_VERSAO = '1.29.0';
 const GOOGLE_CLIENT_ID_PADRAO = '49683390904-f22stdkgad331f0cmudrsj7k5lljum6d.apps.googleusercontent.com';
 const ITERACOES = 310000;
 const NOME_PASTA_DRIVE = 'Prontuário – Backups';
@@ -1251,7 +1253,8 @@ function gerarPdfParaAssinar(r) {
   const tituloAntes = document.title;
   document.title = nomeArquivoReg(r);
   (S.pdfGerado = S.pdfGerado || {})[r.id] = r.hash;
-  imprimir(docImpressao(r, true), 'PDF para assinatura VIDaaS – ' + nomeTipo(r.tipo) + ' – ' + paciente(r.patientId).nome, r.patientId);
+  auditar('Impressão / PDF', 'PDF para assinatura VIDaaS – ' + nomeTipo(r.tipo) + ' – ' + paciente(r.patientId).nome, r.patientId); salvar();
+  imprimirNavegador(docImpressao(r, true));
   setTimeout(() => { document.title = tituloAntes; }, 5000);
 }
 /* ---------- PDF próprio (sem tela de impressão), para assinar ---------- */
@@ -1937,6 +1940,7 @@ function telaReceita() {
   </div>
   <div class="form-sec"><h3>Medicamentos</h3>
     ${alertas.map(a => `<div class="alerta-rx">⚠ ${a}</div>`).join('')}
+    ${r.tipo === 'especial' && r.itens.filter(i => (i.nome || '').trim()).length > 3 ? (() => { const n = r.itens.filter(i => (i.nome || '').trim()).length, q = Math.ceil(n / 3); return `<div class="alerta-rx">Controle especial: no máximo 3 medicamentos por receita. Com ${n}, saem <b>${q} receitas</b> (${Array.from({length: q}, (_, k) => Math.min(3, n - 3 * k)).join(' + ')}), cada uma com as 2 vias. O guia visual continua com todos.</div>`; })() : ''}
     <div id="rx-itens">${r.itens.map((it, i) => `<div class="item-rx">
       <div class="row" style="justify-content:space-between;margin-bottom:.4rem"><b>${i + 1}.</b>${r.itens.length > 1 ? `<button type="button" class="btn sm link" data-act="rx-tirar" data-i="${i}">Remover</button>` : ''}</div>
       <div class="grid2"><label class="f"><span>Medicamento</span><input type="text" data-rx="nome" data-i="${i}" value="${esc(it.nome)}" placeholder="ex.: Sertralina" list="rx-lista"></label>
@@ -2016,14 +2020,14 @@ function htmlReceita(dados, p) {
   }
   const linhas = n => Array.from({length: n}, () => '<div class="rx-l"></div>').join('');
   const orFora = (dados.orientacoes || '').length > 200;
-  const via = rot => `<div class="rx-via">
+  const via = (rot, itensVia) => `<div class="rx-via">
     <div class="vt"><b>RECEITUÁRIO DE CONTROLE ESPECIAL</b><span>${rot}</span></div>
     <div class="rx-box"><div class="bt">IDENTIFICAÇÃO DO EMITENTE</div>
       <span class="em">${esc(s.medico)}</span><br>Médico · ${esc(s.crm)}<br>${esc(s.endereco)}${s.cidade && !semAcento(s.endereco).includes(semAcento(s.cidade)) ? '<br>' + esc(local) : ''}${s.telefone ? '<br>Tel. ' + esc(s.telefone) : ''}</div>
     <div style="margin-bottom:1.5mm">Paciente: <b>${esc(p.nome)}</b></div>
     <div style="margin-bottom:2.5mm">Endereço: ${p.endereco ? esc(p.endereco) : '<span style="display:inline-block;width:80%;border-bottom:.6pt solid #000">&nbsp;</span>'}</div>
     <div class="rx-bt">PRESCRIÇÃO</div>
-    ${htmlItensRx(dados.itens)}
+    ${htmlItensRx(itensVia || dados.itens)}
     ${dados.orientacoes && !orFora ? `<div class="rx-or" style="margin-top:1mm">${esc(dados.orientacoes)}</div>` : ''}
     ${assinatura}
     <div class="rx-baixo">
@@ -2032,12 +2036,16 @@ function htmlReceita(dados, p) {
     </div>
   </div>`;
   const pagOr = orFora ? `<div class="rx"><div class="rx-orpag"><div class="vt"><b>ORIENTAÇÕES AO PACIENTE</b><span>${esc(p.nome)}</span></div><div class="rx-or">${esc(dados.orientacoes)}</div><div class="rx-ass"><div>${esc(s.cidade || '')}, ${dtRx}</div><div><b>${esc(s.medico)}</b> · ${esc(s.crm)}</div></div></div></div>` : '';
-  return `<div class="rx" style="--k:${escalaRx(orFora ? {...dados, orientacoes: ''} : dados, 64, 11).toFixed(3)}"><div class="rx-ce">${via('1ª via – Farmácia')}${via('2ª via – Paciente')}</div></div>${pagOr}`;
+  // Portaria 344/98: no máximo 3 medicamentos por receita de controle especial; acima disso, sai mais de uma receita (cada uma com as 2 vias)
+  const grupos = []; for (let i = 0; i < dados.itens.length; i += 3) grupos.push(dados.itens.slice(i, i + 3));
+  return grupos.map((g, n) => { const dg = {...dados, itens: g}; const rot = grupos.length > 1 ? ` · receita ${n + 1} de ${grupos.length}` : '';
+    return `<div class="rx" style="--k:${escalaRx(orFora ? {...dg, orientacoes: ''} : dg, 64, 11).toFixed(3)}"><div class="rx-ce">${via('1ª via – Farmácia' + rot, g)}${via('2ª via – Paciente' + rot, g)}</div></div>`; }).join('') + pagOr;
 }
 function imprimirReceita(dados, p, desc) {
   let estilo = $('#estilo-pagina');
   if (!estilo) { estilo = document.createElement('style'); estilo.id = 'estilo-pagina'; document.head.appendChild(estilo); }
   estilo.textContent = dados.tipo === 'especial' ? '@page{size:A4 landscape;margin:10mm}' : '@page{size:A4 portrait;margin:14mm}';
+  S._folhaImp = dados.tipo === 'especial' ? {orient: 'paisagem', mg: 10} : {orient: 'retrato', mg: 14};
   imprimir(htmlReceita(dados, p), desc, p.id);
   setTimeout(() => { estilo.textContent = ''; }, 4000);
 }
@@ -2573,6 +2581,7 @@ function imprimirFolha(html, orientacao, desc, pid) {
   let estilo = $('#estilo-pagina');
   if (!estilo) { estilo = document.createElement('style'); estilo.id = 'estilo-pagina'; document.head.appendChild(estilo); }
   estilo.textContent = orientacao === 'landscape' ? '@page{size:A4 landscape;margin:10mm}' : orientacao === 'lme' ? '@page{size:A4 portrait;margin:8mm}' : orientacao === 'resumo' ? '@page{size:A4 portrait;margin:10mm}' : orientacao === 'guia' ? '@page{size:A4 portrait;margin:9mm}' : '@page{size:A4 portrait;margin:14mm}';
+  S._folhaImp = orientacao === 'landscape' ? {orient: 'paisagem', mg: 10} : {orient: 'retrato', mg: orientacao === 'lme' ? 8 : orientacao === 'resumo' ? 10 : orientacao === 'guia' ? 9 : 14};
   imprimir(html, desc, pid);
   setTimeout(() => { estilo.textContent = ''; }, 4000);
 }
@@ -2606,11 +2615,206 @@ function rodapeRegistro(r, paraAssinar) {
   return `<div class="p-rod">Registrado por ${esc(r.autor)} em ${fmtDataHora(r.criadoEm)}.${r.editadoEm ? ' Última edição em ' + fmtDataHora(r.editadoEm) + ' (versões anteriores guardadas no prontuário).' : ''}<br>Código de integridade (SHA-256): ${esc(r.hash)}<br>${paraAssinar ? `Documento assinado digitalmente por ${esc(r.autor)} com certificado ICP-Brasil (VIDaaS). Verifique em validar.iti.gov.br.` : `Assinatura digital ICP-Brasil: ${r.assinatura && r.assinatura.status === 'assinado' ? 'assinado' + (r.assinatura.via ? ' (' + esc(r.assinatura.via) + ')' : '') : 'pendente'}.`}</div>`;
 }
 function imprimir(html, desc, pid) {
-  $('#print-root').innerHTML = html;
+  const folha = S._folhaImp || {orient: 'retrato', mg: 14}; S._folhaImp = null;
   auditar('Impressão / PDF', desc, pid); salvar();
+  abrirPdfImpressao(html, folha, desc, pid);
+}
+/* ---------- impressão em PDF: sem o endereço do site no rodapé e com a folha certa (em pé ou deitada), inclusive no iPad ---------- */
+const FOLHAS_PDF = {retrato: {pw: 210, ph: 297}, paisagem: {pw: 297, ph: 210}};
+const ehIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function cssParaPdf() {
+  // todo o CSS do app, com as regras de impressão (@media print) valendo direto, como na folha impressa
+  const todo = [...document.querySelectorAll('style')].filter(x => x.id !== 'estilo-pagina').map(x => x.textContent).join('\n');
+  let out = '', i = 0;
+  while (i < todo.length) {
+    const j = todo.indexOf('@media print', i);
+    if (j < 0) { out += todo.slice(i); break; }
+    out += todo.slice(i, j);
+    const a = todo.indexOf('{', j); let d = 1, k = a + 1;
+    while (k < todo.length && d) { if (todo[k] === '{') d++; else if (todo[k] === '}') d--; k++; }
+    out += '\n' + todo.slice(a + 1, k - 1) + '\n';
+    i = k;
+  }
+  return out.replace(/#print-root/g, '.pdf-raiz') + `
+.pdf-raiz{display:block;font-size:11.5pt;color:#000;background:#fff;font-family:Poppins,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.45;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* preto e branco: tudo em preto sobre branco, faixas escuras em preto com letra branca */
+.pdf-pb{--gv-bg-noite:#000;--gv-bg-deitar:#000}
+.pdf-pb,.pdf-pb *{color:#000 !important;border-color:#000 !important;box-shadow:none !important;text-shadow:none !important}
+.pdf-pb *{background-color:transparent !important;background-image:none !important}
+.pdf-pb .rx-tit,.pdf-pb .rx-via .vt,.pdf-pb .rx-orpag .vt,.pdf-pb .gv-selo,.pdf-pb .gv-hd.noite,.pdf-pb .gv-hd.deitar,.pdf-pb .rx-itens li:before,.pdf-pb .gv-bola{background-color:#000 !important}
+.pdf-pb .gv-bola{background-color:#fff !important}
+.pdf-pb .gv-pt{background-color:#000 !important}
+.pdf-pb .rx-tit,.pdf-pb .rx-via .vt,.pdf-pb .rx-via .vt *,.pdf-pb .rx-orpag .vt,.pdf-pb .rx-orpag .vt *,.pdf-pb .gv-selo,.pdf-pb .gv-hd.noite,.pdf-pb .gv-hd.noite *,.pdf-pb .gv-hd.deitar,.pdf-pb .gv-hd.deitar *,.pdf-pb .rx-itens li:before{color:#fff !important}
+.pdf-pb .gv-hd,.pdf-pb .gv-cel,.pdf-pb .gv-nome,.pdf-pb .gv-dicas>div,.pdf-pb .gv-recado,.pdf-pb .gv-obs,.pdf-pb .gv-sos>div,.pdf-pb .rx-or,.pdf-pb .rx-end,.pdf-pb .gv-rod{border:1pt solid #000 !important}
+.pdf-pb .gv-cel{border-style:dashed !important}
+.pdf-pb .rx-med .pt{border-bottom-color:#000 !important}
+`;
+}
+function linhasDeTexto(raiz) {
+  // retângulos de cada linha de texto e de cada imagem/desenho: a folha nunca é cortada no meio deles
+  const doc = raiz.ownerDocument, base = raiz.getBoundingClientRect().top, rs = [];
+  const tw = doc.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
+  const rg = doc.createRange();
+  for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+    if (!n.nodeValue.trim()) continue;
+    rg.selectNodeContents(n);
+    for (const r of rg.getClientRects()) if (r.height > 0) rs.push([r.top - base, r.bottom - base]);
+  }
+  for (const el of raiz.querySelectorAll('svg,img,canvas,.gv-bola,.rx-cx,tr')) { const r = el.getBoundingClientRect(); if (r.height > 0) rs.push([r.top - base, r.bottom - base]); }
+  return rs;
+}
+function cortesDaImpressao(raiz, H) {
+  // cada bloco de 1º nível começa numa folha nova (como no page-break da impressão); blocos longos são divididos entre linhas
+  const base = raiz.getBoundingClientRect().top;
+  const rs = linhasDeTexto(raiz);
+  const fatias = [];
+  for (const el of raiz.children) {
+    if (el.tagName === 'STYLE') continue;
+    const r = el.getBoundingClientRect(); if (r.height < 1) continue;
+    let y = r.top - base; const fim = r.bottom - base;
+    while (fim - y > 0.5) {
+      let c = Math.min(fim, y + H);
+      if (c < fim) {
+        const cruza = v => rs.some(([a, b]) => a < v - 0.5 && b > v + 0.5);
+        let ok = c;
+        while (ok > y + H * 0.4 && cruza(ok)) ok -= 1;
+        c = ok > y + H * 0.4 ? ok : c;
+      }
+      fatias.push([y, c]);
+      y = c;
+    }
+  }
+  return fatias;
+}
+async function pdfDaImpressao(html, folha, titulo, pb) {
+  const F = FOLHAS_PDF[folha.orient] || FOLHAS_PDF.retrato, mg = folha.mg;
+  const px = v => v * 96 / 25.4, W = Math.round(px(F.pw - 2 * mg)), H = Math.round(px(F.ph - 2 * mg));
+  const css = (await fontesEmbutidasGV()) + cssParaPdf();
+  // mede num quadro isolado da largura da folha, com o mesmo CSS e as mesmas fontes do desenho final
+  const quadro = document.createElement('iframe'); quadro.id = 'pdf-medir';
+  quadro.style.cssText = `position:fixed;left:-30000px;top:0;width:${W}px;height:600px;border:0;visibility:hidden`;
+  quadro.srcdoc = `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body style="margin:0;background:#fff"><div class="pdf-raiz${pb ? ' pdf-pb' : ''}" style="width:${W}px">${html}</div></body></html>`;
+  const carregou = new Promise(r => { quadro.onload = r; });
+  document.body.appendChild(quadro);
+  try {
+    await carregou;
+    const dq = quadro.contentDocument;
+    if (dq.fonts && dq.fonts.ready) await dq.fonts.ready;
+    await new Promise(r => setTimeout(r, 80));
+    const raiz = dq.querySelector('.pdf-raiz');
+    const fatias = cortesDaImpressao(raiz, H);
+    if (!fatias.length) throw new Error('nada para imprimir');
+    const total = Math.ceil(raiz.getBoundingClientRect().height) + 2;
+    const xhtml = new XMLSerializer().serializeToString(dq.querySelector('style')) + new XMLSerializer().serializeToString(raiz);
+    const escala = 2.5, pags = [];
+    for (const [y0, y1] of fatias) {
+      const h = Math.max(1, Math.ceil(y1 - y0));
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${h}" viewBox="0 ${y0.toFixed(2)} ${W} ${h}"><foreignObject x="0" y="0" width="${W}" height="${total}"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${W}px;background:#fff">${xhtml}</div></foreignObject></svg>`;
+      const img = new Image();
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      await img.decode();
+      await new Promise(r => setTimeout(r, 40));
+      const cv = document.createElement('canvas'); cv.width = Math.round(W * escala); cv.height = Math.round(H * escala);
+      const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+      cx.drawImage(img, 0, 0, cv.width, Math.round(h * escala));
+      if (pb) {
+        // tons de cinza com mais contraste: o claro vira branco, o resto escurece
+        const im = cx.getImageData(0, 0, cv.width, cv.height), d = im.data;
+        for (let i = 0; i < d.length; i += 4) {
+          let v = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          v = v >= 232 ? 255 : Math.max(0, Math.min(255, (v - 18) * 1.08));
+          d[i] = d[i + 1] = d[i + 2] = v;
+        }
+        cx.putImageData(im, 0, 0);
+      }
+      const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.9));
+      if (!blob) throw new Error('falha ao gerar a imagem da folha');
+      pags.push({bytes: new Uint8Array(await blob.arrayBuffer()), w: cv.width, h: cv.height});
+    }
+    return pdfDeFolhas(pags, titulo, F, mg);
+  } finally { quadro.remove(); }
+}
+function pdfDeFolhas(pags, titulo, F, mg) {
+  const L1 = t => { const u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i) & 255; return u; };
+  const hex = t => '<FEFF' + [...String(t)].map(c => { const u = c.codePointAt(0); return u > 0xFFFF ? '' : u.toString(16).padStart(4, '0'); }).join('') + '>';
+  const partes = [], offs = []; let pos = 0;
+  const put = x => { const b = typeof x === 'string' ? L1(x) : x; partes.push(b); pos += b.length; };
+  const pt = v => v * 72 / 25.4, PW = pt(F.pw), PH = pt(F.ph), m = pt(mg), iw = PW - 2 * m, ih = PH - 2 * m;
+  const n = pags.length, iInfo = 3 + 3 * n;
+  const obj = (i, corpo) => { offs[i] = pos; put(`${i} 0 obj\n`); if (typeof corpo === 'string') put(corpo); else corpo(); put('\nendobj\n'); };
+  put('%PDF-1.4\n%âãÏÓ\n');
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, `<< /Type /Pages /Count ${n} /Kids [${pags.map((_, k) => `${3 + 3 * k} 0 R`).join(' ')}] >>`);
+  pags.forEach((pg, k) => {
+    const iP = 3 + 3 * k, iC = iP + 1, iI = iP + 2;
+    obj(iP, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW.toFixed(2)} ${PH.toFixed(2)}] /Resources << /XObject << /Im${k} ${iI} 0 R >> >> /Contents ${iC} 0 R >>`);
+    const c = `q ${iw.toFixed(2)} 0 0 ${ih.toFixed(2)} ${m.toFixed(2)} ${m.toFixed(2)} cm /Im${k} Do Q`;
+    obj(iC, `<< /Length ${c.length} >>\nstream\n${c}\nendstream`);
+    obj(iI, () => { put(`<< /Type /XObject /Subtype /Image /Width ${pg.w} /Height ${pg.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.bytes.length} >>\nstream\n`); put(pg.bytes); put('\nendstream'); });
+  });
+  obj(iInfo, `<< /Title ${hex(titulo)} /Producer (Principal ${APP_VERSAO}) >>`);
+  const xref = pos;
+  put(`xref\n0 ${iInfo + 1}\n0000000000 65535 f \n`);
+  for (let i = 1; i <= iInfo; i++) put(String(offs[i]).padStart(10, '0') + ' 00000 n \n');
+  put(`trailer\n<< /Size ${iInfo + 1} /Root 1 0 R /Info ${iInfo} 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  const out = new Uint8Array(pos); let o = 0; for (const b of partes) { out.set(b, o); o += b.length; }
+  return out;
+}
+function nomePdf(desc) { return (semAcento(String(desc || 'Impressao')).replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'Impressao').slice(0, 110) + '.pdf'; }
+function imprimirNavegador(html) {
+  $('#print-root').innerHTML = html;
   if (emIframe) { aviso('Nesta prévia a impressão fica bloqueada. Na versão instalada abre a tela de imprimir/salvar PDF.', 6000); return; }
   setTimeout(() => window.print(), 60);
 }
+async function abrirPdfImpressao(html, folha, desc, pid, nomeArq) {
+  const s = S.dados.settings;
+  const nome = nomeArq || nomePdf(desc);
+  let bytes, url;
+  const gerar = async () => {
+    aviso('Gerando o PDF…', 2500);
+    bytes = await pdfDaImpressao(html, folha, desc, !!s.impPB);
+    if (url) URL.revokeObjectURL(url);
+    url = URL.createObjectURL(new Blob([bytes], {type: 'application/pdf'}));
+  };
+  try { await gerar(); }
+  catch (e) { console.warn('pdf da impressão', e); aviso('Não consegui gerar o PDF; abrindo a tela de imprimir do navegador.', 6000); return imprimirNavegador(html); }
+  const ios = ehIOS();
+  const podeCompartilhar = () => { try { return !!(navigator.canShare && navigator.canShare({files: [new File([bytes], nome, {type: 'application/pdf'})]})); } catch (e) { return false; } };
+  modal(`<h2>PDF pronto</h2>
+    <p style="margin-top:0">${esc(desc || '')}<br><span style="font-size:.88rem;color:var(--suave)">Folha ${folha.orient === 'paisagem' ? 'deitada' : 'em pé'} · sem o endereço do site no rodapé.${ios ? ' No iPad, toque em <b>Imprimir</b> e escolha “Imprimir” na lista.' : ''}</span></p>
+    <label style="display:flex;gap:.5rem;align-items:center;margin:.2rem 0 1rem;cursor:pointer"><input type="checkbox" data-m="pb" ${s.impPB ? 'checked' : ''} style="width:22px;height:22px;min-height:0;margin:0"> Preto e branco (mais nítido em impressora sem cor)</label>
+    <div class="acoes" style="flex-wrap:wrap;justify-content:flex-start;gap:.5rem">
+      <button class="btn pri" data-m="imp">Imprimir</button>
+      <button class="btn" data-m="abrir">Abrir PDF</button>
+      <button class="btn" data-m="baixar">Baixar PDF</button>
+      <button class="btn link" data-m="fechar">Fechar</button></div>
+    <p style="font-size:.82rem;color:var(--suave);margin:.8rem 0 0"><a href="#" data-m="nav">Usar a tela de imprimir do navegador</a> (pode sair o endereço do site)</p>`, (m, fechar) => {
+    const abrir = () => { const w = window.open(url, '_blank'); if (!w) location.href = url; };
+    const baixar = () => { const a = document.createElement('a'); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); auditar('PDF baixado', nome, pid); salvar(); };
+    m.querySelector('[data-m=fechar]').onclick = () => { fechar(); setTimeout(() => URL.revokeObjectURL(url), 60000); };
+    m.querySelector('[data-m=abrir]').onclick = abrir;
+    m.querySelector('[data-m=baixar]').onclick = baixar;
+    m.querySelector('[data-m=nav]').onclick = e => { e.preventDefault(); fechar(); imprimirNavegador(html); };
+    m.querySelector('[data-m=pb]').onchange = async e => {
+      s.impPB = e.target.checked; salvar();
+      const bts = m.querySelectorAll('.acoes button'); bts.forEach(b => b.disabled = true);
+      try { await gerar(); aviso(s.impPB ? 'PDF refeito em preto e branco.' : 'PDF refeito em cores.', 3000); } catch (er) { aviso('Não consegui refazer o PDF.', 5000); }
+      bts.forEach(b => b.disabled = false);
+    };
+    m.querySelector('[data-m=imp]').onclick = async () => {
+      if (ios || !('print' in window)) {
+        if (podeCompartilhar()) { try { await navigator.share({files: [new File([bytes], nome, {type: 'application/pdf'})], title: desc || nome}); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+        return abrir();
+      }
+      // computador: imprime o próprio PDF (o leitor de PDF do navegador não põe endereço nem data)
+      let fr = document.getElementById('pdf-frame'); if (fr) fr.remove();
+      fr = document.createElement('iframe'); fr.id = 'pdf-frame'; fr.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0';
+      fr.onload = () => { setTimeout(() => { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) { abrir(); } }, 300); };
+      fr.src = url; document.body.appendChild(fr);
+    };
+  });
+}
+
 
 /* ============================================================
    BACKUP: ARQUIVO E GOOGLE DRIVE
@@ -5702,11 +5906,13 @@ COR_CAT.termo = '#7a5a43';
 MODELOS_DOC.plano_seguranca = {cat: 'orientacao', rotulo: 'Plano de segurança (Stanley-Brown)', titulo: 'Plano de segurança', texto: TXT_PLANO_SEG};
 for (const [k, [rot, txt]] of Object.entries(TERMOS)) MODELOS_DOC[k] = {cat: 'termo', rotulo: rot, titulo: 'Termo de consentimento: ' + rot, texto: txt + ASS_TERMO};
 
-/* ---------- guia visual dos remédios (manhã, tarde, noite, ao deitar) ---------- */
+/* ---------- guia visual dos remédios (manhã, almoço, tarde, noite, ao deitar) ---------- */
+const pVazioGV = () => ({manha: '', almoco: '', tarde: '', noite: '', deitar: ''});
 FICHAS.guia = {titulo: 'Guia visual dos remédios', secoes: [{t: 'Guia visual', campos: [['itens', 'Remédios e horários', 'longo'], ['recado', 'Recado ao paciente', 'texto']]}]};
 const PERIODOS_GV = [
   {k: 'manha', rot: 'Manhã', sub: 'ao acordar · café'},
-  {k: 'tarde', rot: 'Tarde', sub: 'almoço'},
+  {k: 'almoco', rot: 'Almoço', sub: 'meio-dia'},
+  {k: 'tarde', rot: 'Tarde', sub: 'meio da tarde'},
   {k: 'noite', rot: 'Noite', sub: 'jantar'},
   {k: 'deitar', rot: 'Ao deitar', sub: 'antes de dormir'}
 ];
@@ -5780,9 +5986,10 @@ function raiosGV(cx, cy, r1, r2, de, ate, n, cor, w) {
 const estrelaGV = (x, y, r, cor) => `<path d="M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}z" fill="${cor}"/>`;
 function ilustraGV(k) {
   if (k === 'manha') return `<svg viewBox="0 0 120 56"><circle cx="60" cy="44" r="15" fill="#f2bd45"/>${raiosGV(60, 44, 21, 29, 195, 345, 7, '#e2a531', 3.2)}<circle cx="54" cy="39" r="4" fill="#fff" opacity=".35"/><path d="M0 47 Q28 38 60 46 T120 44 V56 H0z" fill="#a9bf95"/><path d="M0 52 Q35 45 70 51 T120 50 V56 H0z" fill="#8ea77a"/></svg>`;
+  if (k === 'almoco') return `<svg viewBox="0 0 120 56"><circle cx="60" cy="13" r="7" fill="#f2bd45"/>${raiosGV(60, 13, 10, 14.5, 0, 315, 8, '#e2a531', 2.2)}<ellipse cx="60" cy="42" rx="19" ry="9" fill="#fffaf2" stroke="#b9ae98" stroke-width="1.6"/><ellipse cx="60" cy="41" rx="11" ry="5" fill="none" stroke="#d8cdb5" stroke-width="1.2"/><path d="M58 38 q2 -3 5 -1 q2 2 -1 4z" fill="#a3c79d"/><path d="M53 41 q3 -2 5 0" stroke="#eea56c" stroke-width="2" fill="none" stroke-linecap="round"/><g stroke="#7a8a6a" stroke-width="1.8" stroke-linecap="round" fill="none"><path d="M33 31v19M30 31v6q0 3 3 3t3-3v-6"/><path d="M87 31v19M87 31q5 4 0 11"/></g></svg>`;
   if (k === 'tarde') return `<svg viewBox="0 0 120 56"><circle cx="58" cy="28" r="13" fill="#f0a24c"/>${raiosGV(58, 28, 18, 25, 0, 315, 8, '#e08a3a', 3)}<circle cx="53" cy="23" r="3.5" fill="#fff" opacity=".35"/><g fill="#fffaf2"><circle cx="85" cy="40" r="7"/><circle cx="94" cy="36" r="9"/><circle cx="103" cy="41" r="6"/><rect x="85" y="40" width="18" height="7" rx="3.5"/></g></svg>`;
-  if (k === 'noite') return `<svg viewBox="0 0 120 56"><circle cx="60" cy="29" r="15" fill="#f3ead7"/><circle cx="67" cy="23" r="13" fill="#2f4a63"/>${estrelaGV(30, 16, 4.5, '#f3ead7')}${estrelaGV(88, 12, 3.5, '#f2d36b')}${estrelaGV(95, 38, 4.5, '#f3ead7')}${estrelaGV(24, 40, 3, '#f2d36b')}<circle cx="80" cy="26" r="1.2" fill="#f3ead7"/><circle cx="40" cy="30" r="1" fill="#f3ead7"/></svg>`;
-  return `<svg viewBox="0 0 120 56"><circle cx="46" cy="30" r="13" fill="#f2d36b"/><circle cx="52" cy="25" r="11.5" fill="#3a4730"/><text x="70" y="26" font-family="Lora,Georgia,serif" font-style="italic" font-weight="600" font-size="13" fill="#f3ead7">z</text><text x="80" y="18" font-family="Lora,Georgia,serif" font-style="italic" font-weight="600" font-size="10" fill="#f3ead7" opacity=".85">z</text><text x="88" y="11" font-family="Lora,Georgia,serif" font-style="italic" font-weight="600" font-size="7.5" fill="#f3ead7" opacity=".7">z</text><path d="M14 50 Q60 41 106 50 V56 H14z" fill="#e7ecdf" opacity=".9"/><ellipse cx="34" cy="47" rx="14" ry="5" fill="#fffaf2"/></svg>`;
+  if (k === 'noite') return `<svg viewBox="0 0 120 56"><circle cx="60" cy="29" r="15" fill="#f3ead7"/><circle cx="67" cy="23" r="13" fill="#2f4a63" style="fill:var(--gv-bg-noite,#2f4a63)"/>${estrelaGV(30, 16, 4.5, '#f3ead7')}${estrelaGV(88, 12, 3.5, '#f2d36b')}${estrelaGV(95, 38, 4.5, '#f3ead7')}${estrelaGV(24, 40, 3, '#f2d36b')}<circle cx="80" cy="26" r="1.2" fill="#f3ead7"/><circle cx="40" cy="30" r="1" fill="#f3ead7"/></svg>`;
+  return `<svg viewBox="0 0 120 56"><circle cx="46" cy="30" r="13" fill="#f2d36b"/><circle cx="52" cy="25" r="11.5" fill="#3a4730" style="fill:var(--gv-bg-deitar,#3a4730)"/><text x="70" y="26" font-family="Lora,Georgia,serif" font-style="italic" font-weight="600" font-size="13" fill="#f3ead7">z</text><text x="80" y="18" font-family="Lora,Georgia,serif" font-style="italic" font-weight="600" font-size="10" fill="#f3ead7" opacity=".85">z</text><text x="88" y="11" font-family="Lora,Georgia,serif" font-style="italic" font-weight="600" font-size="7.5" fill="#f3ead7" opacity=".7">z</text><path d="M14 50 Q60 41 106 50 V56 H14z" fill="#e7ecdf" opacity=".9"/><ellipse cx="34" cy="47" rx="14" ry="5" fill="#fffaf2"/></svg>`;
 }
 const icoGV = {
   comida: '<svg viewBox="0 0 20 20" width="11" height="11"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10" r="3.4" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M1.5 3v5M1.5 8v10M18.5 3c-1.8 1-1.8 5 0 6v9" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>',
@@ -5816,7 +6023,7 @@ function lerPosologiaGV(pos, forma, nome) {
   const linhas = String(pos || '').split('\n').map(x => x.trim()).filter(Boolean);
   const l1 = linhas[0] || '';
   const t0 = [...l1].map(c => (semAcento(c) || ' ')[0]).join('');
-  const o = {p: {manha: '', tarde: '', noite: '', deitar: ''}, sos: false, sosQtd: '', obs: '', comida: '', forma: formaGV(forma, l1 + ' ' + (nome || '')), confira: false};
+  const o = {p: pVazioGV(), sos: false, sosQtd: '', obs: '', comida: '', forma: formaGV(forma, l1 + ' ' + (nome || '')), confira: false};
   const extras = linhas.slice(1).filter(x => !/^equivalentes?\s*:/i.test(x));
   if (/jejum|antes do cafe/.test(t0)) o.comida = 'jejum';
   else if (/(apos|depois d)[oa]?s? (o |a )?(cafe|almoco|jantar|refeic|comer)|com (as |a )?(refeic|aliment|comida)|junto (com|a|ao) |durante (a |as )?refeic/.test(t0) || extras.some(x => /refei[cç]/i.test(x))) o.comida = 'comida';
@@ -5834,12 +6041,12 @@ function lerPosologiaGV(pos, forma, nome) {
   let t = ' ' + trecho.replace(/\([^)]*\)/g, ' ').replace(/½/g, ' 1/2 ') + ' ';
   const marcas = [];
   const iv = t.match(/(\d+)\s*\/\s*(\d+)\s*h/);
-  if (iv && iv[1] === iv[2]) { const h = Number(iv[1]); (h === 12 ? ['manha', 'noite'] : h === 8 ? ['manha', 'tarde', 'noite'] : h === 6 ? ['manha', 'tarde', 'noite', 'deitar'] : h === 24 ? ['manha'] : []).forEach(k => marcas.push({pos: iv.index, k})); }
+  if (iv && iv[1] === iv[2]) { const h = Number(iv[1]); (h === 12 ? ['manha', 'noite'] : h === 8 ? ['manha', 'tarde', 'noite'] : h === 6 ? ['manha', 'almoco', 'tarde', 'deitar'] : h === 24 ? ['manha'] : []).forEach(k => marcas.push({pos: iv.index, k})); }
   const vz = t.match(/\b(2|duas|3|tres)\s*(x|vezes)\s*(ao|por|no)\s*dia/);
-  if (vz) (/2|duas/.test(vz[1]) ? ['manha', 'noite'] : ['manha', 'tarde', 'noite']).forEach(k => marcas.push({pos: vz.index, k}));
-  for (const m of t.matchAll(/\b(?:as|a)\s+(\d{1,2})\s*(?:h\b|horas?\b|:00)/g)) { const h = Number(m[1]); marcas.push({pos: m.index, k: h >= 5 && h < 12 ? 'manha' : h >= 12 && h < 18 ? 'tarde' : h >= 18 && h < 22 ? 'noite' : 'deitar'}); }
+  if (vz) (/2|duas/.test(vz[1]) ? ['manha', 'noite'] : ['manha', 'almoco', 'noite']).forEach(k => marcas.push({pos: vz.index, k}));
+  for (const m of t.matchAll(/\b(?:as|a)\s+(\d{1,2})\s*(?:h\b|horas?\b|:00)/g)) { const h = Number(m[1]); marcas.push({pos: m.index, k: h >= 5 && h < 11 ? 'manha' : h >= 11 && h < 14 ? 'almoco' : h >= 14 && h < 18 ? 'tarde' : h >= 18 && h < 22 ? 'noite' : 'deitar'}); }
   t = t.replace(/(\d+)\s*\/\s*(\d+)\s*h/g, m => ' '.repeat(m.length)).replace(/\b\d+\s*(?:x|vezes)\b/g, m => ' '.repeat(m.length)).replace(/\b(?:as|a)\s+\d{1,2}\s*(?:h\b|horas?\b|:00)/g, m => ' '.repeat(m.length)).replace(/\d+(?:[.,]\d+)?\s*(?:mg|mcg|g|ui|%|mg\/ml)\b/g, m => ' '.repeat(m.length)).replace(/\d+\s*horas?\s*(antes|apos|depois)/g, m => ' '.repeat(m.length));
-  const PAL = [['manha', /\b(manha|cafe|acordar|matinal|desjejum)\b/g], ['tarde', /\b(almoco|tarde|meio[- ]dia)\b/g], ['noite', /\b(noite|jantar|noturn\w*)\b/g], ['deitar', /\b(deitar|dormir)\b/g]];
+  const PAL = [['manha', /\b(manha|cafe|acordar|matinal|desjejum)\b/g], ['almoco', /\b(almoco|meio[- ]dia)\b/g], ['tarde', /\b(tarde|lanche)\b/g], ['noite', /\b(noite|jantar|noturn\w*)\b/g], ['deitar', /\b(deitar|dormir)\b/g]];
   for (const [k, re] of PAL) for (const m of t.matchAll(re)) marcas.push({pos: m.index, k});
   if (/(manha|noite) ou (a |pela )?(noite|manha)/.test(t)) { o.confira = true; const primeira = marcas.filter(m => ['manha', 'noite'].includes(m.k)).sort((a, b) => a.pos - b.pos)[0]; if (primeira) for (let i = marcas.length - 1; i >= 0; i--) if (['manha', 'noite'].includes(marcas[i].k) && marcas[i].k !== primeira.k) marcas.splice(i, 1); }
   const reQ = new RegExp(`\\b(${Q_GV}(?:\\s*a\\s*${Q_GV})?)\\s*(comprimidos?|cps?\\b|cp\\b|capsulas?|gotas?|ml\\b|jatos?|borrifadas?|aplicac\\w*|adesivos?|saches?|envelopes?)?`, 'g');
@@ -5884,7 +6091,7 @@ function abrirGuia(pid, origem) {
   if (origem === 'meds') { itens = ativas.map((m, n) => itemGV(m.nome, m.dose, m.posologia, '', n, mem)); rot = 'Medicações em uso'; }
   else if (reg && reg.tipo === 'receita') { itens = deReceita(reg); rot = 'Receita de ' + fmtData(reg.data); }
   else if (reg && reg.tipo === 'guia') { const d = dadosGuiaDe(reg); itens = d ? d.itens.map(m => ({...m, p: {...m.p}, confira: false})) : []; rot = 'Guia de ' + fmtData(reg.data); }
-  if (!itens.length) itens = [{nome: '', dose: '', forma: 'comprimido', cor: CICLO_GV[0], para: '', p: {manha: '', tarde: '', noite: '', deitar: ''}, sos: false, sosQtd: '', obs: '', comida: '', orig: '', confira: false}];
+  if (!itens.length) itens = [{nome: '', dose: '', forma: 'comprimido', cor: CICLO_GV[0], para: '', p: pVazioGV(), sos: false, sosQtd: '', obs: '', comida: '', orig: '', confira: false}];
   const base = reg && reg.tipo === 'guia' ? dadosGuiaDe(reg) : dAnt;
   S.guiaRasc = {patientId: pid, origem, rotOrigem: rot, itens, recado: base ? base.recado || '' : RECADO_GV, semana: base ? base.semana !== false : true, receitas: receitas.slice(0, 3).map(r => ({id: r.id, data: r.data})), nAtivas: ativas.length};
   S.view = {nome: 'guia', pid};
@@ -5913,12 +6120,13 @@ function htmlGuiaBase(d, p, semSemana) {
   const meds = (d.itens || []).filter(m => (m.nome || '').trim());
   const fixos = meds.filter(m => !m.sos), sos = meds.filter(m => m.sos);
   const pers = PERIODOS_GV.filter(x => x.k !== 'deitar' || fixos.some(m => String(m.p.deitar || '').trim()));
+  const larg = pers.length > 4 ? 44 : 50;
   const nObs = fixos.filter(m => (m.obs || '').trim()).length;
   const alt = 32 + 27 + fixos.length * 25 + nObs * 8 + (sos.length ? 10 + Math.ceil(sos.length / 2) * 20 : 0) + ((d.recado || '').trim() ? 14 : 0) + 17 + (d.semana && fixos.length ? 15 + pers.length * 9 : 0) + 14;
   const k = Math.max(.72, Math.min(1, 277 / alt));
   const cab = `<div class="gv-cab"><div><div class="gv-selo">GUIA DE REMÉDIOS</div><div class="gv-tit">Como tomar meus remédios</div><div class="gv-para">Feito para <b>${esc(p.nomeSocial || p.nome)}</b> · ${fmtData(d.data || hojeStr())}</div></div>
     <div class="gv-med"><div class="n">${esc(s.medico)}</div><div>Médico · ${esc(s.crm)}${s.rqe ? ' · RQE ' + esc(s.rqe) : ''}</div>${s.slogan ? `<div class="sl">${esc(s.slogan)}</div>` : ''}</div></div>`;
-  const grade = fixos.length ? `<div class="gv-grade" style="grid-template-columns:50mm repeat(${pers.length},1fr)">
+  const grade = fixos.length ? `<div class="gv-grade" style="grid-template-columns:${larg}mm repeat(${pers.length},1fr)">
     <div class="gv-canto">Remédio</div>
     ${pers.map(x => `<div class="gv-hd ${x.k}">${ilustraGV(x.k)}<b>${x.rot}</b><small>${x.sub}</small></div>`).join('')}
     ${fixos.map(m => `<div class="gv-nome"><div class="ic">${iconeGV(m.forma, m.cor, 34, '')}</div><div><div class="nm">${esc(m.nome)}</div>${m.dose ? `<div class="ds">${esc(m.dose)}</div>` : ''}${m.para ? `<div class="pq">${esc(m.para)}</div>` : ''}${badgeGV(m.comida)}</div></div>
@@ -5977,7 +6185,7 @@ function telaGuia() {
   return `<button class="btn link" data-act="abrir-paciente" data-id="${p.id}">‹ Voltar ao paciente</button>
   <h1 style="font-size:1.5rem;margin:.3rem 0 .2rem">Guia visual dos remédios</h1>
   <div class="meta" style="margin-bottom:.8rem"><span><b>${esc(p.nome)}</b></span>${g.rotOrigem ? `<span>Puxado de: ${esc(g.rotOrigem)}</span>` : ''}</div>
-  <div class="banner info" style="font-size:.92rem">Folha colorida para o paciente: cada remédio com o desenho na cor do comprimido e a dose da manhã, da tarde, da noite e de antes de dormir. <b>Confira os horários antes de imprimir.</b></div>
+  <div class="banner info" style="font-size:.92rem">Folha colorida para o paciente: cada remédio com o desenho na cor do comprimido e a dose da manhã, do almoço, da tarde, da noite e de antes de dormir. <b>Confira os horários antes de imprimir.</b></div>
   <div class="row" style="margin-bottom:1rem;align-items:center"><span style="color:var(--suave);font-size:.9rem">Puxar de:</span>
     ${g.nAtivas ? `<button type="button" class="btn sm ${g.origem === 'meds' ? 'pri' : ''}" data-act="gv-origem" data-o="meds">Medicações em uso (${g.nAtivas})</button>` : ''}
     ${g.receitas.map(r => `<button type="button" class="btn sm ${g.origem === r.id ? 'pri' : ''}" data-act="gv-origem" data-o="${r.id}">Receita de ${fmtData(r.data)}</button>`).join('')}</div>
@@ -6129,28 +6337,10 @@ function pdfDeJpegs(pags, titulo) {
   return out;
 }
 async function salvarGuiaPdf(html, p, data, pid) {
-  aviso('Gerando o PDF do guia…', 3000);
-  try {
-    const caixa = document.createElement('div'); caixa.innerHTML = html;
-    const folhas = [...caixa.querySelectorAll('.gv')];
-    if (!folhas.length) throw new Error('guia vazio');
-    const css = (await fontesEmbutidasGV()) + [...document.querySelectorAll('style')].map(x => x.textContent).join('\n');
-    const pags = [];
-    for (const f of folhas) pags.push(await folhaParaJpeg(f.outerHTML, css, 2.6));
-    const bytes = pdfDeJpegs(pags, 'Guia visual dos remédios – ' + p.nome);
-    const nome = `Guia_visual_${semAcento(p.nome).replace(/[^A-Za-z0-9]+/g, '_')}_${data || hojeStr()}.pdf`.slice(0, 120);
-    const url = URL.createObjectURL(new Blob([bytes], {type: 'application/pdf'}));
-    const a = document.createElement('a'); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
-    auditar('Guia visual salvo em PDF', `${p.nome} – ${nome}`, pid || p.id); salvar();
-    aviso(`PDF do guia salvo: ${nome}`, 6000);
-    return true;
-  } catch (e) {
-    console.warn('guia pdf', e);
-    aviso('Não consegui gerar o PDF direto; abrindo a tela de imprimir (escolha “Salvar como PDF”).', 7000);
-    imprimirFolha(html, 'guia', 'Guia visual dos remédios – ' + p.nome, pid || p.id);
-    return false;
-  }
+  const nome = `Guia_visual_${semAcento(p.nome).replace(/[^A-Za-z0-9]+/g, '_')}_${data || hojeStr()}.pdf`.slice(0, 120);
+  auditar('Guia visual salvo em PDF', `${p.nome} – ${nome}`, pid || p.id); salvar();
+  await abrirPdfImpressao(html, {orient: 'retrato', mg: 9}, 'Guia visual dos remédios – ' + p.nome, pid || p.id, nome);
+  return true;
 }
 const ACOES_GV = {
   'novo-guia': d => abrirGuia(d.pid),
@@ -6161,7 +6351,7 @@ const ACOES_GV = {
   'gv-origem': d => abrirGuia(S.guiaRasc.patientId, d.o),
   'gv-cor': d => { S.guiaRasc.itens[Number(d.i)].cor = d.c; rerenderGuia(); },
   'gv-para': d => { S.guiaRasc.itens[Number(d.i)].para = d.t; rerenderGuia(); },
-  'gv-mais': () => { const g = S.guiaRasc; g.itens.push({nome: '', dose: '', forma: 'comprimido', cor: CICLO_GV[g.itens.length % CICLO_GV.length], para: '', p: {manha: '', tarde: '', noite: '', deitar: ''}, sos: false, sosQtd: '', obs: '', comida: '', orig: '', confira: false}); rerenderGuia(); },
+  'gv-mais': () => { const g = S.guiaRasc; g.itens.push({nome: '', dose: '', forma: 'comprimido', cor: CICLO_GV[g.itens.length % CICLO_GV.length], para: '', p: pVazioGV(), sos: false, sosQtd: '', obs: '', comida: '', orig: '', confira: false}); rerenderGuia(); },
   'gv-tirar': d => { const g = S.guiaRasc; g.itens.splice(Number(d.i), 1); if (!g.itens.length) return ACOES_GV['gv-mais'](); rerenderGuia(); },
   'gv-subir': d => { const g = S.guiaRasc, i = Number(d.i); [g.itens[i - 1], g.itens[i]] = [g.itens[i], g.itens[i - 1]]; rerenderGuia(); },
   'gv-gerar': () => gerarGuia()
