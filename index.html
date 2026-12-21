@@ -563,7 +563,7 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
 .cal-col.fds{background:rgba(233,225,210,.28)}
 .cal-col.fer{background:repeating-linear-gradient(135deg,rgba(180,88,58,.05) 0 8px,transparent 8px 16px)}
 .cal-col.hoje{background:rgba(74,90,60,.045)}
-.cal-ev,.cal-livre,.cal-fech,.cal-ocup{position:absolute;box-sizing:border-box;border-radius:7px;overflow:hidden;text-align:left;font:inherit;line-height:1.2}
+.cal-ev,.cal-livre,.cal-fech,.cal-ocup,.cal-bloq{position:absolute;box-sizing:border-box;border-radius:7px;overflow:hidden;text-align:left;font:inherit;line-height:1.2}
 .cal-ev{z-index:2;cursor:pointer;border:1px solid color-mix(in srgb,var(--c) 45%,#fff);border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 17%,#fff);color:var(--texto);padding:.2rem .35rem;display:flex;flex-direction:column;gap:.05rem;box-shadow:0 1px 2px rgba(40,40,30,.12)}
 .cal-ev:hover,.cal-ev:focus-visible{background:color-mix(in srgb,var(--c) 26%,#fff);outline:2px solid var(--c);outline-offset:1px}
 .cal-ev-h{display:flex;justify-content:space-between;gap:.2rem;font-size:.72rem;color:#3d453b;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -584,6 +584,19 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
 .cal-fech{z-index:1;border:1px solid #e3cfc7;background:repeating-linear-gradient(135deg,#f6ebe7 0 6px,#fbf5f2 6px 12px);color:#7a3b2a;padding:.15rem .35rem}
 .cal-ocup{z-index:1;border:1px solid #dcd8cf;background:repeating-linear-gradient(135deg,#eeebe4 0 6px,#f7f5f0 6px 12px);color:#6b7268;padding:.15rem .35rem}
 .cal-fech small,.cal-ocup small{font-size:.68rem;white-space:nowrap}
+.cal-bloq{z-index:2;cursor:pointer;border:1px solid color-mix(in srgb,var(--c) 50%,#fff);background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 20%,#fff) 0 6px,#fff 6px 12px);color:color-mix(in srgb,var(--c) 70%,#222);padding:.15rem .35rem;display:flex;flex-direction:column;gap:.05rem}
+.cal-bloq.fundo{z-index:0}
+.cal-bloq small{font-size:.7rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-bloq .cal-bloq-m{font-weight:400;opacity:.9}
+.cal-bloq:hover,.cal-bloq:focus-visible{outline:2px solid var(--c);outline-offset:1px}
+.cal-bdia{font-size:.66rem;background:#e7ecf2;color:#2f4f6f;border-radius:6px;padding:0 .3rem;white-space:nowrap}
+.cal-mbloq{font-size:.72rem;color:#2f4f6f}
+.cal-menu{display:flex;flex-direction:column;gap:.5rem;margin:.6rem 0}
+.cal-menu .btn{justify-content:flex-start;text-align:left;min-height:46px}
+.cal-aviso-bloq{background:#eef3f8;border:1px solid #d5e0ea;border-radius:8px;padding:.5rem .7rem;font-size:.9rem;margin:.2rem 0 .7rem}
+.cal-bl-lista{display:flex;flex-direction:column;gap:.4rem;margin:.4rem 0}
+.cal-bl-lista>div{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;border:1px solid var(--linha);border-radius:8px;padding:.4rem .6rem}
+.cal-bl-cons{max-height:180px;overflow:auto;font-size:.88rem;display:flex;flex-direction:column;gap:.2rem;margin:.3rem 0}
 .cal-agora{position:absolute;left:-1px;right:0;height:2px;background:#c0392b;z-index:3;pointer-events:none}
 .cal-agora::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:#c0392b}
 .cal-rolar.um-dia .cal-cab,.cal-rolar.um-dia .cal-corpo{min-width:0}
@@ -592,6 +605,7 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
 .cal-amostra{display:inline-block;width:1.1rem;height:.8rem;border-radius:3px;vertical-align:-1px}
 .cal-amostra.livre{border:1px dashed #7d9a6a;background:#f1f5ec}
 .cal-amostra.fechado{background:repeating-linear-gradient(135deg,#f0dcd4 0 3px,#fbf5f2 3px 6px);border:1px solid #e3cfc7}
+.cal-amostra.bloq{background:repeating-linear-gradient(135deg,#d3dde8 0 3px,#fff 3px 6px);border:1px solid #b9c8d8}
 .cal-amostra.ocup{background:repeating-linear-gradient(135deg,#e4e0d8 0 3px,#f7f5f0 3px 6px);border:1px solid #dcd8cf}
 .cal-mes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--linha);border-radius:12px;overflow:hidden;background:var(--branco)}
 .cal-mcab{font-size:.72rem;letter-spacing:.06em;font-weight:600;color:var(--suave);text-align:center;padding:.45rem 0;border-bottom:1px solid var(--linha)}
@@ -716,7 +730,7 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
    Dados guardados só neste aparelho, criptografados (AES-256-GCM)
    com chave derivada da senha (PBKDF2-SHA256, 310 mil iterações).
    ============================================================ */
-const APP_VERSAO = '1.36.0';
+const APP_VERSAO = '1.37.0';
 const GOOGLE_CLIENT_ID_PADRAO = '49683390904-f22stdkgad331f0cmudrsj7k5lljum6d.apps.googleusercontent.com';
 const ITERACOES = 310000;
 const NOME_PASTA_DRIVE = 'Prontuário – Backups';
@@ -5019,16 +5033,21 @@ const calAtivaRes = r => !['cancelada', 'expirada'].includes(r.status);
 const calMinDe = h => agcMin(h);
 
 /* ---- busca (só o intervalo visível, com cache curto) ---- */
-async function calBuscarLocais() {
+async function calBuscarLocais(forcar) {
   const e = calEstado();
-  if (e.locais && Date.now() - e.locaisEm < 5 * 60000) return;
+  if (!forcar && e.locais && Date.now() - e.locaisEm < 5 * 60000) return;
   try {
     const j = await agApi('/admin/agenda');
-    e.locais = agcLimparDados(j).locais.sort((a, b) => a.ordem - b.ordem || a.nome.localeCompare(b.nome, 'pt-BR')).map(l => ({id: l.id, nome: l.nome, ativo: l.ativo}));
+    const ls = agcLimparDados(j).locais.sort((a, b) => a.ordem - b.ordem || a.nome.localeCompare(b.nome, 'pt-BR'));
+    e.locais = ls.map(l => ({id: l.id, nome: l.nome, ativo: l.ativo}));
+    // 1.37.0: bloqueios do app (exceções "fechar", de hoje em diante), com o número de cada uma para desbloquear
+    e.bloqueios = ls.flatMap(l => l.excecoes.filter(x => x.tipo === 'fechar' && x.id).map(x => ({id: x.id, local: l.id, data: x.data, inicio: x.inicio || '', fim: x.fim || '', motivo: x.motivo || ''})));
+    e.comBloq = true;
   } catch (er) {
     if (er.ag401) throw er;
     const j = await agApi('/locais');   // app sem a agenda configurável: só os locais ativos
     e.locais = agLocaisDoApp(j).map(l => ({id: l.id, nome: l.nome, ativo: true}));
+    e.bloqueios = []; e.comBloq = false;
   }
   e.locaisEm = Date.now();
 }
@@ -5041,7 +5060,7 @@ async function calBuscar(forcar) {
   if (e.buscando) { e.deNovo = true; return; }
   e.buscando = chave; e.chave = chave; e.erro = null; calRedesenhar();
   try {
-    await calBuscarLocais();
+    await calBuscarLocais(forcar);
     const hoje = agHoje(), deP = ini < hoje ? hoje : ini;
     const prev = e.vista === 'mes' || deP > fim || deP > somarDias(hoje, 365) ? [] : calLocais().filter(l => l.ativo);
     const [jr, ...jp] = await Promise.all([agApi(`/admin/reservas?de=${ini}&ate=${fim}`),
@@ -5100,10 +5119,10 @@ function calConteudo() {
     <div class="cal-filtros">${ls.length > 1 ? `<button class="cal-chip cal-todos${e.off.length ? '' : ' on'}" data-act="cal-todos" aria-pressed="${!e.off.length}">Todos</button>` : ''}${chips}
       <label class="cal-canc"><input type="checkbox" data-cal="canc"${e.canc ? ' checked' : ''}> Mostrar canceladas</label>
       <span class="grow"></span><small role="status" class="ag-suave">${carregando ? 'Atualizando…' : c ? 'Atualizado às ' + agHoraMin(c.em) : ''}</small>
-      <button class="btn sm" data-act="cal-atualizar" ${carregando ? 'disabled' : ''}>Atualizar</button><button class="btn sm pri" data-act="ag-novo">Novo agendamento</button></div>`;
+      <button class="btn sm" data-act="cal-atualizar" ${carregando ? 'disabled' : ''}>Atualizar</button>${e.comBloq ? '<button class="btn sm" data-act="cal-bloquear" title="Bloquear dias ou horários no app e no robô">🔒 Bloquear</button>' : ''}<button class="btn sm pri" data-act="ag-novo">Novo agendamento</button></div>`;
   const erro = e.erro ? `<div class="banner alerta" role="alert"><span class="grow">${esc(e.erro)}</span><button class="btn sm" data-act="cal-atualizar">Tentar de novo</button></div>` : '';
   if (!c) return `${barra}${erro}${carregando ? '<div class="card vazio">Buscando a agenda…</div>' : ''}`;
-  const legenda = `<div class="cal-legenda ag-suave"><span><i class="cal-p-ok">✓</i> pago</span><span><i class="cal-p-pend">⏳</i> aguardando</span><span><i>💵</i> paga no dia</span><span><i>🎁</i> cortesia</span><span><i>✍</i> lançar à mão na Doctoralia</span>${e.vista !== 'mes' ? '<span><span class="cal-amostra livre"></span> horário livre (toque para marcar)</span><span><span class="cal-amostra fechado"></span> fechado</span><span><span class="cal-amostra ocup"></span> ocupado na Doctoralia</span>' : ''}</div>`;
+  const legenda = `<div class="cal-legenda ag-suave"><span><i class="cal-p-ok">✓</i> pago</span><span><i class="cal-p-pend">⏳</i> aguardando</span><span><i>💵</i> paga no dia</span><span><i>🎁</i> cortesia</span><span><i>✍</i> lançar à mão na Doctoralia</span>${e.vista !== 'mes' ? `<span><span class="cal-amostra livre"></span> horário livre (toque para ${e.comBloq ? 'marcar ou bloquear' : 'marcar'})</span>${e.comBloq ? '<span><span class="cal-amostra bloq"></span> 🔒 bloqueado no app (toque para ver ou desbloquear)</span>' : ''}<span><span class="cal-amostra fechado"></span> fechado</span><span><span class="cal-amostra ocup"></span> ocupado na Doctoralia</span>` : ''}</div>`;
   const aviso2 = c.semPrevia && c.semPrevia.length && e.vista !== 'mes' ? `<p class="ag-suave" style="font-size:.88rem;margin:.2rem 0">Não consegui ver os horários livres de: ${esc(c.semPrevia.join(', '))}.</p>` : '';
   return `${barra}${erro}${e.vista === 'mes' ? calMes(e, c, ini) : calGrade(e, c, ini, fim)}${aviso2}${legenda}`;
 }
@@ -5116,6 +5135,19 @@ function calItensDoDia(e, c, data, agora) {
   const cobre = (a, b) => ativasDoDia.some(x => a < x.fim && x.ini < b);
   for (const r of res) { const i = calMinDe(r.hora); itens.push({tipo: 'res', ini: i, fim: i + (r.duracaoMin || 60), r, local: r.local}); }
   const vistosOcup = new Set();
+  // 1.37.0: bloqueios do app (faixa ou dia inteiro) por cima do "fechado" da prévia do mesmo local
+  const bl = calBloqDoDia(data).filter(b => calVisivel(b.local));
+  const bloqCobre = (lid, a, b2) => bl.some(b => b.local === lid && (!b.inicio || (a < calMinDe(b.fim) && calMinDe(b.inicio) < b2)));
+  for (const b of bl) {
+    let ini, fim;
+    if (b.inicio) { ini = calMinDe(b.inicio); fim = calMinDe(b.fim); }
+    else {   // dia inteiro: ocupa a faixa de atendimento do local naquele dia (sem atendimento, só o aviso no cabeçalho)
+      const dd = ((c.previas || {})[b.local] || []).find(x => x.data === data), hs = dd ? dd.horarios.filter(h => h.estado === 'fechado') : [];
+      if (!hs.length) continue;
+      ini = Math.min(...hs.map(h => calMinDe(h.hora))); fim = Math.max(...hs.map(h => h.fim ? calMinDe(h.fim) : calMinDe(h.hora) + 60));
+    }
+    if (fim > ini) itens.push({tipo: 'bloq', ini, fim, local: b.local, b});
+  }
   for (const [lid, dias] of Object.entries(c.previas || {})) {
     const dd = dias.find(x => x.data === data); if (!dd) continue;
     for (const h of dd.horarios) {
@@ -5125,7 +5157,7 @@ function calItensDoDia(e, c, data, agora) {
         if (data < agora.data || (data === agora.data && ini <= agora.min) || cobre(ini, fim) || !calVisivel(lid)) continue;
         itens.push({tipo: 'livre', ini, fim, local: lid, hora: h.hora, soVoce: h.estado === 'fora_do_prazo', app: h.fonte === 'app'});
       } else if (h.estado === 'fechado') {
-        if (cobre(ini, fim) || !calVisivel(lid)) continue;
+        if (cobre(ini, fim) || !calVisivel(lid) || (h.motivo !== 'fechado na Doctoralia' && bloqCobre(lid, ini, fim))) continue;
         itens.push({tipo: 'fechado', ini, fim, local: lid, motivo: h.motivo});
       } else if (h.estado === 'ocupado' && /doctoralia/i.test(h.motivo) && h.fonte !== 'fora_da_grade') {
         if (cobre(ini, fim) || vistosOcup.has(ini + '-' + fim) || !calVisivel(lid)) continue;
@@ -5135,19 +5167,24 @@ function calItensDoDia(e, c, data, agora) {
   }
   // fechado do mesmo local e mesmo horário vindo duas vezes: um só
   const unicos = [], vistos = new Set();
-  for (const it of itens) { const k = it.tipo === 'res' ? 'r' + it.r.id : `${it.tipo}|${it.local}|${it.ini}|${it.fim}`; if (!vistos.has(k)) { vistos.add(k); unicos.push(it); } }
-  // Colunas lado a lado quando os itens se sobrepõem (como numa agenda de papel)
-  unicos.sort((a, b) => a.ini - b.ini || (a.tipo === 'res' ? -1 : 1) || b.fim - a.fim);
-  let grupo = [], fimGrupo = -1;
-  const fechar = () => { const n = Math.max(1, ...grupo.map(x => x.col + 1)); grupo.forEach(x => { x.ncol = n; }); grupo = []; };
-  for (const it of unicos) {
-    if (it.ini >= fimGrupo && grupo.length) fechar();
-    const usadas = grupo.filter(x => x.fim > it.ini).map(x => x.col);
-    let col = 0; while (usadas.includes(col)) col++;
-    it.col = col; grupo.push(it); fimGrupo = Math.max(fimGrupo, it.fim);
-  }
-  if (grupo.length) fechar();
-  return unicos;
+  for (const it of itens) { const k = it.tipo === 'res' ? 'r' + it.r.id : it.tipo === 'bloq' ? 'b' + it.b.id : `${it.tipo}|${it.local}|${it.ini}|${it.fim}`; if (!vistos.has(k)) { vistos.add(k); unicos.push(it); } }
+  // Colunas lado a lado quando os itens se sobrepõem (como numa agenda de papel). 1.37.0: o bloqueio do dia inteiro
+  // fica numa camada de fundo (colunas só entre eles), para não espremer as consultas; desbloqueia também pelo cabeçalho.
+  const dispor = lista => {
+    lista.sort((a, b) => a.ini - b.ini || (a.tipo === 'res' ? -1 : 1) || b.fim - a.fim);
+    let grupo = [], fimGrupo = -1;
+    const fechar = () => { const n = Math.max(1, ...grupo.map(x => x.col + 1)); grupo.forEach(x => { x.ncol = n; }); grupo = []; };
+    for (const it of lista) {
+      if (it.ini >= fimGrupo && grupo.length) fechar();
+      const usadas = grupo.filter(x => x.fim > it.ini).map(x => x.col);
+      let col = 0; while (usadas.includes(col)) col++;
+      it.col = col; grupo.push(it); fimGrupo = Math.max(fimGrupo, it.fim);
+    }
+    if (grupo.length) fechar();
+    return lista;
+  };
+  const fundo = x => x.tipo === 'bloq' && !x.b.inicio;
+  return [...dispor(unicos.filter(fundo)), ...dispor(unicos.filter(x => !fundo(x)))];
 }
 function calGrade(e, c, ini, fim) {
   const n = calDifDias(ini, fim) + 1, dias = Array.from({length: n}, (_, i) => somarDias(ini, i)), agora = calAgora();
@@ -5159,8 +5196,10 @@ function calGrade(e, c, ini, fim) {
   const cab = dias.map(d => {
     const fer = calFeriado(d), hoje = d === agora.data, dow = calDow(d), dd = Number(d.slice(8));
     const nRes = calResVisiveis(c, e).filter(r => r.data === d && calAtivaRes(r)).length;
-    const fechadoDia = Object.entries(c.previas || {}).filter(([lid]) => calVisivel(lid)).map(([lid, ds]) => { const x = ds.find(y => y.data === d); return x && x.diaFechado ? calLocal(lid).nome + (x.motivoFechado ? ': ' + x.motivoFechado : '') : ''; }).filter(Boolean);
-    return `<button type="button" class="cal-dcab${hoje ? ' hoje' : ''}${fer ? ' fer' : ''}" data-act="cal-dia" data-v="${d}" aria-label="${esc(agDiaSemana(d))}, ${fmtData(d)}${fer ? ', feriado: ' + esc(fer) : ''}${nRes ? `, ${nRes} consulta${nRes > 1 ? 's' : ''}` : ''}. Abrir o dia"><small>${CAL_DIAS_CAB[dow]}</small><b>${dd}</b>${fer ? `<span class="cal-fer" title="Feriado">${esc(fer)}</span>` : ''}${fechadoDia.length ? `<span class="cal-fdia" title="${esc(fechadoDia.join(' · '))}">Fechado</span>` : ''}</button>`;
+    const blDia = calBloqDoDia(d).filter(b => !b.inicio && calVisivel(b.local)), blLocais = new Set(blDia.map(b => b.local));
+    const fechadoDia = Object.entries(c.previas || {}).filter(([lid]) => calVisivel(lid) && !blLocais.has(lid)).map(([lid, ds]) => { const x = ds.find(y => y.data === d); return x && x.diaFechado ? calLocal(lid).nome + (x.motivoFechado ? ': ' + x.motivoFechado : '') : ''; }).filter(Boolean);
+    const menu = e.comBloq && d >= agora.data;
+    return `<button type="button" class="cal-dcab${hoje ? ' hoje' : ''}${fer ? ' fer' : ''}" data-act="${menu ? 'cal-cab' : 'cal-dia'}" data-v="${d}" aria-label="${esc(agDiaSemana(d))}, ${fmtData(d)}${fer ? ', feriado: ' + esc(fer) : ''}${nRes ? `, ${nRes} consulta${nRes > 1 ? 's' : ''}` : ''}${blDia.length ? ', bloqueado o dia inteiro em ' + esc(blDia.map(b => calLocal(b.local).nome).join(', ')) : ''}. ${menu ? 'Opções do dia' : 'Abrir o dia'}"><small>${CAL_DIAS_CAB[dow]}</small><b>${dd}</b>${fer ? `<span class="cal-fer" title="Feriado">${esc(fer)}</span>` : ''}${blDia.length ? `<span class="cal-bdia" title="${esc('Bloqueado no app: ' + blDia.map(b => calLocal(b.local).nome + (b.motivo ? ' (' + b.motivo + ')' : '')).join(' · '))}">🔒 Bloqueado</span>` : ''}${fechadoDia.length ? `<span class="cal-fdia" title="${esc(fechadoDia.join(' · '))}">Fechado</span>` : ''}</button>`;
   }).join('');
   const cols = dias.map((d, i) => {
     const itens = porDia[i].map(it => {
@@ -5171,7 +5210,11 @@ function calGrade(e, c, ini, fim) {
         const r = it.r, [ic, rot, cls] = calPag(r), canc = !calAtivaRes(r), curto = h < 44, alto = h >= 90;
         return `<button type="button" class="cal-ev${canc ? ' canc' : ''}${curto ? ' curto' : alto ? ' alto' : ''}" style="${pos}" data-act="ag-ficha" data-id="${esc(r.id)}" aria-label="${esc(r.nome || 'Paciente sem nome')}, ${faixa}, ${esc(l.nome)}. ${esc(rot)}${r.lancarAMao && !canc ? '. Lançar à mão na Doctoralia' : ''}. Abrir a consulta"><span class="cal-ev-h">${faixa}<span class="cal-ic"><i class="${cls}" title="${esc(rot)}">${ic}</i>${r.lancarAMao && !canc ? '<i title="Lançar à mão na Doctoralia">✍</i>' : ''}</span></span><b>${esc(r.nome || 'Sem nome')}</b>${curto ? '' : `<small>${esc(l.nome)}${r.servicoNome && r.servicoNome !== 'Consulta' ? ' · ' + esc(r.servicoNome) : ''}</small>`}</button>`;
       }
-      if (it.tipo === 'livre') return `<button type="button" class="cal-livre${it.soVoce ? ' so-voce' : ''}" style="${pos}" data-act="cal-marcar" data-local="${esc(it.local)}" data-data="${d}" data-hora="${esc(it.hora)}" title="${esc(`${faixa} livre · ${l.nome}${it.soVoce ? ' · fora do prazo do paciente: só você marca' : ''}${it.app ? ' · horário só do app' : ''}`)}" aria-label="Marcar ${esc(l.nome)} em ${fmtData(d)} às ${esc(it.hora)}"><span>${esc(it.hora)}</span><small>${it.ncol > 2 ? '' : 'livre · '}${esc(l.nome)}</small></button>`;
+      if (it.tipo === 'bloq') {
+        const b = it.b, fx = b.inicio ? `${b.inicio}–${b.fim}` : 'dia inteiro';
+        return `<button type="button" class="cal-bloq${b.inicio ? '' : ' fundo'}" style="${pos}" data-act="cal-bloq-ver" data-id="${b.id}" title="${esc(`Bloqueado no app · ${l.nome} · ${fx}${b.motivo ? ' · ' + b.motivo : ''}`)}" aria-label="${esc(`Bloqueado: ${l.nome}, ${fx}${b.motivo ? ', ' + b.motivo : ''}`)}. Ver ou desbloquear"><small>🔒 Bloqueado${it.ncol > 2 ? '' : ' · ' + esc(l.nome)}</small>${h >= 40 && b.motivo ? `<small class="cal-bloq-m">${esc(b.motivo)}</small>` : ''}</button>`;
+      }
+      if (it.tipo === 'livre') return `<button type="button" class="cal-livre${it.soVoce ? ' so-voce' : ''}" style="${pos}" data-act="${e.comBloq ? 'cal-livre' : 'cal-marcar'}" data-local="${esc(it.local)}" data-data="${d}" data-hora="${esc(it.hora)}" data-fim="${esc(faixa.slice(-5))}" title="${esc(`${faixa} livre · ${l.nome}${it.soVoce ? ' · fora do prazo do paciente: só você marca' : ''}${it.app ? ' · horário só do app' : ''}`)}" aria-label="${e.comBloq ? 'Horário livre' : 'Marcar'} ${esc(l.nome)} em ${fmtData(d)} às ${esc(it.hora)}${e.comBloq ? ': marcar ou bloquear' : ''}"><span>${esc(it.hora)}</span><small>${it.ncol > 2 ? '' : 'livre · '}${esc(l.nome)}</small></button>`;
       if (it.tipo === 'fechado') return `<div class="cal-fech" style="${pos}" title="${esc(`${faixa} fechado · ${l.nome}${it.motivo ? ' · ' + it.motivo : ''}`)}"><small>Fechado${it.ncol > 2 ? '' : ' · ' + esc(l.nome)}</small></div>`;
       return `<div class="cal-ocup" style="${pos}" title="${esc(faixa)} ocupado na Doctoralia"><small>Doctoralia</small></div>`;
     }).join('');
@@ -5193,7 +5236,7 @@ function calMes(e, c, ini) {
     const d = somarDias(ini, i), doDia = res.filter(r => r.data === d), ativas = doDia.filter(calAtivaRes), fer = calFeriado(d);
     const pontos = doDia.slice(0, 8).map(r => `<span class="cal-ponto${calAtivaRes(r) ? '' : ' canc'}" style="--c:${calLocal(r.local).cor}" title="${esc(calLocal(r.local).nome)}"></span>`).join('') + (doDia.length > 8 ? `<small>+${doDia.length - 8}</small>` : '');
     return `<button type="button" class="cal-mdia${d.slice(0, 7) !== mes ? ' fora' : ''}${d === hoje ? ' hoje' : ''}${fer ? ' fer' : ''}${calDow(d) > 4 ? ' fds' : ''}" data-act="cal-dia" data-v="${d}" aria-label="${esc(agDiaSemana(d))}, ${fmtData(d)}${fer ? ', ' + esc(fer) : ''}: ${ativas.length ? ativas.length + ' consulta' + (ativas.length > 1 ? 's' : '') : 'nenhuma consulta'}. Abrir o dia">
-      <span class="cal-mnum">${Number(d.slice(8))}</span>${fer ? `<span class="cal-fer">${esc(fer)}</span>` : ''}
+      <span class="cal-mnum">${Number(d.slice(8))}</span>${fer ? `<span class="cal-fer">${esc(fer)}</span>` : ''}${(() => { const bs = calBloqDoDia(d).filter(b => calVisivel(b.local)); return bs.length ? `<span class="cal-mbloq" title="${esc('Bloqueado no app: ' + bs.map(b => calLocal(b.local).nome + ' ' + (b.inicio ? b.inicio + '–' + b.fim : 'dia inteiro')).join(' · '))}">🔒 ${bs.some(b => !b.inicio) ? 'Bloqueado' : 'Bloqueio parcial'}</span>` : ''; })()}
       ${ativas.length ? `<span class="cal-mqtd">${ativas.length} consulta${ativas.length > 1 ? 's' : ''}</span>` : ''}<span class="cal-pontos">${pontos}</span></button>`;
   }).join('');
   return `<div class="cal-mes">${cab}${cel}</div>`;
@@ -5215,8 +5258,171 @@ const ACOES_CAL = {
   'cal-local': d => { const e = calEstado(), ls = calLocais().map(l => l.id); if (!e.off.length) e.off = ls.filter(x => x !== d.v); else if (e.off.includes(d.v)) e.off = e.off.filter(x => x !== d.v); else e.off = [...e.off, d.v]; if (ls.length && ls.every(x => e.off.includes(x))) e.off = []; calRedesenhar(); },
   'cal-todos': () => { calEstado().off = []; calRedesenhar(); },
   'cal-atualizar': () => calBuscar(true),
-  'cal-marcar': d => agNovo({local: d.local, data: d.data, hora: d.hora})
+  'cal-marcar': d => agNovo({local: d.local, data: d.data, hora: d.hora}),
+  'cal-livre': d => calMenuLivre(d),
+  'cal-cab': d => calMenuDia(d.v),
+  'cal-bloq-ver': d => calVerBloqueio(Number(d.id)),
+  'cal-bloquear': () => { const e = calEstado(), h = agHoje(); calModalBloquear({de: e.data < h ? h : e.data}); }
 };
+
+/* ---- 1.37.0: bloquear e desbloquear pelo calendário ----
+   Bloqueio = exceção "fechar" do app (POST /admin/agenda/bloqueio-periodo; simula antes) e desbloqueio = apagar
+   aquela exceção só (POST /admin/agenda/excecoes/:id/apagar). Vale no app e no robô; a Doctoralia não muda. */
+const CAL_AVISO_BLOQ = '🔒 Vale no app e no robô do WhatsApp. <b>Na Doctoralia não muda nada</b> — se quiser, bloqueie lá também.';
+const calBloqDoDia = d => (calEstado().bloqueios || []).filter(b => b.data === d);
+const calFaixaBloq = b => b.inicio ? `das ${b.inicio} às ${b.fim}` : 'o dia inteiro';
+function calAposBloqueio() {
+  const e = calEstado(); e.locaisEm = 0;
+  if (S.agc && S.agc.d) { S.agc.previa = null; agcBuscar(true); }
+  calInvalidar();
+}
+function calMenuLivre(d) {
+  const hora = agcHora(d.hora), fim = agcHora(d.fim);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d.data || '') || !hora) return;
+  const l = calLocal(d.local), varios = calLocais().filter(x => x.ativo).length > 1;
+  modal(`<h2>${esc(hora)}${fim ? '–' + esc(fim) : ''} · ${esc(agDiaSemana(d.data))}, ${fmtData(d.data)}</h2>
+    <p class="ag-suave" style="margin:0">Horário livre em <b>${esc(l.nome)}</b>.</p>
+    <div class="cal-menu"><button class="btn pri" data-m="marcar">📅 Marcar consulta</button>
+      ${fim ? `<button class="btn" data-m="este">🔒 Bloquear este horário — só ${esc(l.nome)}</button>${varios ? '<button class="btn" data-m="todos">🔒 Bloquear este horário — todos os locais</button>' : ''}` : ''}</div>
+    <div class="acoes"><button class="btn" data-m="nao">Fechar</button></div>`, (m, fechar) => {
+    m.querySelector('[data-m=nao]').onclick = fechar;
+    m.querySelector('[data-m=marcar]').onclick = () => { fechar(); agNovo({local: d.local, data: d.data, hora}); };
+    const b = (k, locais) => { const x = m.querySelector(`[data-m=${k}]`); if (x) x.onclick = () => { fechar(); calModalBloquear({de: d.data, ate: d.data, inicio: hora, fim, locais}); }; };
+    b('este', [l.id]); b('todos', calLocais().filter(x => x.ativo).map(x => x.id));
+  });
+}
+function calListaBloqueios(bs) {
+  return `<div class="cal-bl-lista">${bs.map(b => `<div><span class="grow">🔒 <b>${esc(calLocal(b.local).nome)}</b> · ${esc(calFaixaBloq(b))}${b.motivo ? ` · <i>${esc(b.motivo)}</i>` : ''}</span><button class="btn sm perigo" data-desb="${b.id}">Desbloquear</button></div>`).join('')}</div>`;
+}
+function calMenuDia(data) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data || '')) return;
+  const e = calEstado(), bs = calBloqDoDia(data).sort((a, b) => (a.inicio || '').localeCompare(b.inicio || ''));
+  const todos = calLocais().filter(x => x.ativo).map(x => x.id);
+  modal(`<h2>${esc(agDiaSemana(data))}, ${fmtData(data)}</h2>
+    <div class="cal-menu">${e.vista !== 'dia' ? '<button class="btn" data-m="abrir">📅 Abrir o dia</button>' : ''}
+      <button class="btn" data-m="todos">🔒 Bloquear o dia inteiro — todos os locais</button>
+      ${todos.length > 1 ? '<button class="btn" data-m="escolher">🔒 Bloquear o dia inteiro — escolher locais…</button>' : ''}</div>
+    ${bs.length ? `<h3 style="margin:.8rem 0 .2rem;font-size:1rem">Já bloqueado neste dia</h3>${calListaBloqueios(bs)}` : ''}
+    <p class="ag-suave" style="font-size:.88rem">${CAL_AVISO_BLOQ}</p>
+    <div class="acoes"><button class="btn" data-m="nao">Fechar</button></div>`, (m, fechar) => {
+    m.querySelector('[data-m=nao]').onclick = fechar;
+    const ab = m.querySelector('[data-m=abrir]'); if (ab) ab.onclick = () => { fechar(); calIr(x => { x.vista = 'dia'; x.data = data; }); };
+    m.querySelector('[data-m=todos]').onclick = () => { fechar(); calModalBloquear({de: data, ate: data, locais: todos}); };
+    const es = m.querySelector('[data-m=escolher]'); if (es) es.onclick = () => { fechar(); calModalBloquear({de: data, ate: data, locais: [], escolher: true}); };
+    m.querySelectorAll('[data-desb]').forEach(x => { x.onclick = () => { const b = bs.find(y => y.id === Number(x.dataset.desb)); fechar(); if (b) calDesbloquear(b); }; });
+  });
+}
+function calVerBloqueio(id) {
+  const b = (calEstado().bloqueios || []).find(x => x.id === id); if (!b) return;
+  modal(`<h2>🔒 Bloqueado</h2>
+    <p style="margin-top:0"><b>${esc(calLocal(b.local).nome)}</b> · ${esc(agDiaSemana(b.data))}, ${fmtData(b.data)} · ${esc(calFaixaBloq(b))}</p>
+    <p>${b.motivo ? `Motivo: <i>${esc(b.motivo)}</i>` : '<span class="ag-suave">Sem motivo anotado.</span>'}</p>
+    <p class="ag-suave" style="font-size:.88rem">${CAL_AVISO_BLOQ}</p>
+    <div class="acoes"><button class="btn" data-m="nao">Fechar</button><button class="btn perigo" data-m="desb">Desbloquear</button></div>`, (m, fechar) => {
+    m.querySelector('[data-m=nao]').onclick = fechar;
+    m.querySelector('[data-m=desb]').onclick = () => { fechar(); calDesbloquear(b); };
+  });
+}
+async function calDesbloquear(b) {
+  const nome = calLocal(b.local).nome;
+  const ok = await confirmar({titulo: 'Desbloquear?', ok: 'Desbloquear', perigo: true,
+    texto: `<b>${esc(nome)}</b> · ${fmtData(b.data)} · ${esc(calFaixaBloq(b))}${b.motivo ? ` (${esc(b.motivo)})` : ''}.<br>Os horários voltam a ficar livres no app e no robô (se não houver consulta). Só este bloqueio sai: outros dias e outros locais continuam como estão.`});
+  if (!ok || !S.chave) return;
+  try {
+    await agApi(`/admin/agenda/excecoes/${encodeURIComponent(b.id)}/apagar`, {metodo: 'POST'});
+    if (!S.chave) return;
+    auditar('Agenda do app: desbloqueado pelo calendário', `${nome} · ${fmtData(b.data)} · ${b.inicio ? b.inicio + '–' + b.fim : 'dia inteiro'}`); await salvar();
+    aviso('Desbloqueado no app e no robô.');
+  } catch (x) {
+    aviso(x.agStatus === 404 ? 'Esse bloqueio já não existia. Atualizei o calendário.' : x.message, 5000);
+  }
+  calAposBloqueio();
+}
+function calModalBloquear(pre = {}) {
+  const hoje = agHoje(), ls = calLocais().filter(l => l.ativo);
+  if (!ls.length) return aviso('Nenhum local ativo para bloquear.');
+  const de = /^\d{4}-\d{2}-\d{2}$/.test(pre.de || '') && pre.de >= hoje ? pre.de : hoje;
+  const ate = /^\d{4}-\d{2}-\d{2}$/.test(pre.ate || '') && pre.ate >= de ? pre.ate : de;
+  const comFaixa = !!(agcHora(pre.inicio) && agcHora(pre.fim)), marc = new Set(Array.isArray(pre.locais) ? pre.locais : ls.map(l => l.id));
+  modal(`<h2>Bloquear agenda</h2>
+    <p class="cal-aviso-bloq">${CAL_AVISO_BLOQ} Nenhuma consulta é cancelada.</p>
+    <div class="grid2"><label class="f"><span>De</span><input type="date" id="cb-de" min="${hoje}" value="${de}"></label>
+    <label class="f"><span>Até</span><input type="date" id="cb-ate" min="${hoje}" value="${ate}"></label></div>
+    <fieldset class="ag-modo"><legend>Horas</legend>
+      <label><input type="radio" name="cb-tipo" value="dia"${comFaixa ? '' : ' checked'}> <span><b>O dia inteiro</b></span></label>
+      <label><input type="radio" name="cb-tipo" value="faixa"${comFaixa ? ' checked' : ''}> <span><b>Só uma faixa de horas</b></span></label></fieldset>
+    <div class="grid2" id="cb-faixa"${comFaixa ? '' : ' hidden'}><label class="f"><span>Início</span><input type="text" id="cb-ini" inputmode="numeric" data-masc="hora" placeholder="13:00" maxlength="5" value="${comFaixa ? esc(pre.inicio) : ''}"></label>
+    <label class="f"><span>Fim</span><input type="text" id="cb-fim" inputmode="numeric" data-masc="hora" placeholder="18:00" maxlength="5" value="${comFaixa ? esc(pre.fim) : ''}"></label></div>
+    <fieldset class="ag-modo" id="cb-locais"><legend>Locais</legend>${ls.length > 1 ? `<label class="agc-check"><input type="checkbox" id="cb-todos"${ls.every(l => marc.has(l.id)) ? ' checked' : ''}> <span><b>Todos os locais</b></span></label>` : ''}${ls.map(l => `<label class="agc-check"><input type="checkbox" data-cb="${esc(l.id)}"${marc.has(l.id) ? ' checked' : ''}> <span>${esc(l.nome)}</span></label>`).join('')}</fieldset>
+    <label class="f"><span>Motivo (opcional, só para você — não escreva nome de paciente)</span><input type="text" id="cb-motivo" maxlength="80" placeholder="Ex.: congresso, reunião, férias"></label>
+    <div id="cb-resumo" role="status" aria-live="polite"></div>
+    <div class="erro" id="m-erro" role="alert"></div>
+    <div class="acoes"><button class="btn" data-m="nao">Cancelar</button><button class="btn pri" data-m="sim" disabled>Bloquear</button></div>`, (m, fechar) => {
+    const q = x => m.querySelector(x), er = q('#m-erro'), resumo = q('#cb-resumo'), botao = q('[data-m=sim]');
+    let simulado = null, vez = 0, timer = null;
+    const faixa = () => (m.querySelector('[name=cb-tipo]:checked') || {}).value === 'faixa';
+    const pedido = () => {
+      const de = q('#cb-de').value, ate = q('#cb-ate').value, locais = [...m.querySelectorAll('[data-cb]:checked')].map(c => c.dataset.cb);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(de) || !/^\d{4}-\d{2}-\d{2}$/.test(ate)) return {erro: 'Informe as datas.'};
+      if (de < agHoje()) return {erro: 'A data inicial já passou.'};
+      if (ate < de) return {erro: 'A data final vem antes da inicial.'};
+      if (calDifDias(de, ate) + 1 > 120) return {erro: 'No máximo 120 dias de uma vez.'};
+      if (!locais.length) return {erro: 'Escolha pelo menos um local.'};
+      if (S.agc && S.agc.d) { const r = agcPendentes().filter(p => p.tipo === 'exc' && locais.includes(p.id)); if (r.length) return {erro: `Salve ou desfaça antes as exceções em edição (aba Agenda) de ${r.map(p => p.nome).join(', ')}.`}; }
+      const corpo = {locais, de, ate, motivo: q('#cb-motivo').value.replace(/\s+/g, ' ').trim()};
+      if (faixa()) {
+        const ini = q('#cb-ini').value.trim(), fim = q('#cb-fim').value.trim();
+        if (!agcHora(ini) || !agcHora(fim) || agcMin(ini) >= agcMin(fim)) return {erro: 'Confira o início e o fim da faixa (HH:MM).', esperar: true};
+        corpo.inicio = ini; corpo.fim = fim;
+      }
+      return {corpo};
+    };
+    const chaveSim = c => JSON.stringify({...c, motivo: ''});   // o motivo não muda a conta
+    async function simular() {
+      const p = pedido(), minha = ++vez;
+      er.textContent = '';
+      if (p.erro) { resumo.innerHTML = ''; if (!p.esperar || q('#cb-fim').value.trim().length === 5) er.textContent = p.erro; return; }
+      resumo.innerHTML = '<p class="ag-suave">Conferindo o período…</p>';
+      try {
+        const j = await agApi('/admin/agenda/bloqueio-periodo', {metodo: 'POST', corpo: {...p.corpo, simular: true}});
+        if (minha !== vez || !document.body.contains(m)) return;
+        const cs = (Array.isArray(j.consultas) ? j.consultas : []).slice(0, 300).map(c => ({data: /^\d{4}-\d{2}-\d{2}$/.test(c.data) ? c.data : '', hora: agcHora(c.hora), local: agcTxt(c.localNome, 80) || agNomeLocal(agcTxt(c.local, 30)), nome: agcTxt(c.nome, 120)})).filter(c => c.data);
+        const n = agcInt(j.dias, 1, 400) ?? 0, subst = agcInt(j.excecoesSubstituidas, 0, 1e5) ?? 0, pul = agcInt(j.diasPulados, 0, 1e5) ?? 0;
+        const lv = j.livresQueSomem && typeof j.livresQueSomem === 'object' ? j.livresQueSomem : null, tot = lv ? agcInt(lv.total, 0, 1e6) : null;
+        const porL = lv && lv.porLocal && typeof lv.porLocal === 'object' ? p.corpo.locais.map(id => [calLocal(id).nome, agcInt(lv.porLocal[id], 0, 1e6) ?? 0]).filter(x => x[1]) : [];
+        const nada = pul >= n * p.corpo.locais.length;
+        resumo.innerHTML = `<div class="banner ${cs.length || nada ? 'alerta' : 'info'}"><span class="grow"><b>${n} dia${n > 1 ? 's' : ''}</b> · ${esc(p.corpo.locais.map(id => calLocal(id).nome).join(', '))}${p.corpo.inicio ? ` · das ${esc(p.corpo.inicio)} às ${esc(p.corpo.fim)}` : ' · dia inteiro'}.<br>
+          ${tot === null ? '' : tot ? `Somem <b>${tot} horário${tot > 1 ? 's' : ''} livre${tot > 1 ? 's' : ''}</b>${porL.length > 1 ? ` (${esc(porL.map(([a, b]) => a + ' ' + b).join(' · '))})` : ''}.<br>` : 'Nenhum horário livre some (não há horário livre nesse período).<br>'}
+          ${cs.length ? `<b>${cs.length} consulta${cs.length > 1 ? 's' : ''} já marcada${cs.length > 1 ? 's' : ''}</b> — continua${cs.length > 1 ? 'm' : ''} marcada${cs.length > 1 ? 's' : ''} (nada é cancelado).` : 'Nenhuma consulta marcada no período.'}
+          ${subst ? `<br>Substitui ${subst} exceç${subst > 1 ? 'ões' : 'ão'} desses dias.` : ''}${pul ? `<br>A faixa não entra em ${pul} dia${pul > 1 ? 's' : ''}/local (já há outra exceção nesse horário — veja na aba Agenda).` : ''}</span></div>
+          ${cs.length ? `<div class="cal-bl-cons">${cs.map(c => `<div><b>${esc(fmtData(c.data))} às ${esc(c.hora)}</b> · ${esc(c.local)} · ${esc(c.nome)}</div>`).join('')}</div>` : ''}`;
+        simulado = nada ? null : chaveSim(p.corpo); botao.disabled = nada;
+      } catch (x) { if (minha !== vez) return; resumo.innerHTML = ''; er.textContent = x.message; }
+    }
+    const mudou = ev => { if (ev && ev.isTrusted) m.dataset.sujo = '1'; simulado = null; botao.disabled = true; clearTimeout(timer); timer = setTimeout(simular, 400); };
+    m.querySelectorAll('[name=cb-tipo]').forEach(x => x.addEventListener('change', ev => { q('#cb-faixa').hidden = !faixa(); mudou(ev); }));
+    const todos = q('#cb-todos');
+    if (todos) todos.addEventListener('change', ev => { m.querySelectorAll('[data-cb]').forEach(c => { c.checked = todos.checked; }); mudou(ev); });
+    m.querySelectorAll('[data-cb]').forEach(c => c.addEventListener('change', ev => { if (todos) todos.checked = [...m.querySelectorAll('[data-cb]')].every(x => x.checked); mudou(ev); }));
+    ['#cb-de', '#cb-ate', '#cb-ini', '#cb-fim'].forEach(s => { q(s).addEventListener('input', mudou); q(s).addEventListener('change', mudou); });
+    q('#cb-motivo').addEventListener('input', () => { m.dataset.sujo = '1'; });
+    q('#cb-de').addEventListener('change', () => { const a = q('#cb-ate'); if (a.value < q('#cb-de').value) a.value = q('#cb-de').value; });
+    q('[data-m=nao]').onclick = () => { vez++; clearTimeout(timer); fechar(); };
+    botao.onclick = async () => {
+      const p = pedido(); if (p.erro) { er.textContent = p.erro; return; }
+      if (simulado !== chaveSim(p.corpo)) { botao.disabled = true; return simular(); }
+      botao.disabled = true; botao.textContent = 'Bloqueando…';
+      try {
+        await agApi('/admin/agenda/bloqueio-periodo', {metodo: 'POST', corpo: p.corpo});
+        if (!S.chave) return;
+        auditar('Agenda do app: bloqueado pelo calendário', `${fmtData(p.corpo.de)}${p.corpo.ate !== p.corpo.de ? ' a ' + fmtData(p.corpo.ate) : ''} · ${p.corpo.inicio ? p.corpo.inicio + '–' + p.corpo.fim : 'dia inteiro'} · ${p.corpo.locais.map(id => calLocal(id).nome).join(', ')}`); await salvar();
+        delete m.dataset.sujo; vez++; fechar(); aviso('Bloqueado no app e no robô. Na Doctoralia nada mudou.', 4500); calAposBloqueio();
+      } catch (x) { er.textContent = x.message; botao.disabled = false; botao.textContent = 'Bloquear'; }
+    };
+    if (pre.escolher) { const c = m.querySelector('[data-cb]'); if (c && !ehToque) c.focus(); resumo.innerHTML = '<p class="ag-suave">Escolha os locais.</p>'; }
+    else simular();
+  });
+}
 function calAoMudar(ev) {
   const el = ev.target; if (!el || !el.dataset || !el.dataset.cal || !S.chave || S.view.nome !== 'agenda-app') return;
   const e = calEstado();
@@ -5278,7 +5484,7 @@ function agcLimparLocal(l) {
   const excecoes = (Array.isArray(l.excecoes) ? l.excecoes : []).slice(0, 400).map(e => {
     const data = typeof e.data === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.data) ? e.data : '';
     if (!data || !['abrir', 'fechar'].includes(e.tipo)) return null;
-    return {data, tipo: e.tipo, inicio: agcHora(e.inicio), fim: agcHora(e.fim), motivo: agcTxt(e.motivo, 80)};
+    return {id: agcInt(e.id, 1, 1e12), data, tipo: e.tipo, inicio: agcHora(e.inicio), fim: agcHora(e.fim), motivo: agcTxt(e.motivo, 80)};   // id (1.37.0): o calendário desbloqueia uma só
   }).filter(Boolean);
   return {id, nome: agcTxt(l.nome, 80) || id, tipo: l.tipo === 'online' ? 'online' : 'presencial', selo: agcTxt(l.selo, 60), detalhe: agcTxt(l.detalhe, 200),
     endereco: agcTxt(l.endereco, 200), mapaUrl: agcUrl(l.mapaUrl), instrucao: agcTxt(l.instrucao, 300), linkVideo: agcUrl(l.linkVideo),
