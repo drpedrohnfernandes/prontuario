@@ -581,6 +581,9 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
 .cal-livre small{font-size:.68rem;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cal-livre:hover,.cal-livre:focus-visible{background:color-mix(in srgb,var(--c) 16%,#fff);border-style:solid}
 .cal-livre.so-voce{opacity:.75}
+.cal-livre.previsto{border-style:dotted;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 6%,#fff) 0 4px,#fff 4px 8px)}
+.cal-amostra.previsto{border:1px dotted #7d9a6a;background:repeating-linear-gradient(135deg,#f1f5ec 0 3px,#fff 3px 6px)}
+.cal-mliv{font-size:.72rem;color:#557a3e}.cal-mliv.previsto{opacity:.8;font-style:italic}
 .cal-fech{z-index:1;border:1px solid #e3cfc7;background:repeating-linear-gradient(135deg,#f6ebe7 0 6px,#fbf5f2 6px 12px);color:#7a3b2a;padding:.15rem .35rem}
 .cal-ocup{z-index:1;border:1px solid #dcd8cf;background:repeating-linear-gradient(135deg,#eeebe4 0 6px,#f7f5f0 6px 12px);color:#6b7268;padding:.15rem .35rem}
 .cal-fech small,.cal-ocup small{font-size:.68rem;white-space:nowrap}
@@ -730,7 +733,7 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
    Dados guardados só neste aparelho, criptografados (AES-256-GCM)
    com chave derivada da senha (PBKDF2-SHA256, 310 mil iterações).
    ============================================================ */
-const APP_VERSAO = '1.37.0';
+const APP_VERSAO = '1.38.0';
 const GOOGLE_CLIENT_ID_PADRAO = '49683390904-f22stdkgad331f0cmudrsj7k5lljum6d.apps.googleusercontent.com';
 const ITERACOES = 310000;
 const NOME_PASTA_DRIVE = 'Prontuário – Backups';
@@ -4975,6 +4978,7 @@ const ACOES_AG = {
    ============================================================ */
 const CAL_H_INI = 7, CAL_H_FIM = 22, CAL_HH = 60;   // grade das 7h às 22h; altura de uma hora (px)
 const CAL_TTL = 60000;
+const CAL_MAX_DIAS = 548;   // 1.38.0: o calendário do médico mostra livres/fechados até 18 meses à frente
 const CAL_CORES_FIXAS = {tele: '#2f6f9f', barnard: '#557a3e', apice: '#a2643a'};
 const CAL_CORES = ['#7a5ea8', '#2f8a84', '#b08a2e', '#b5577a', '#5a6b8c', '#8a6d3b', '#4f7f6a'];
 const CAL_DIAS_CAB = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB', 'DOM'];
@@ -5062,9 +5066,11 @@ async function calBuscar(forcar) {
   try {
     await calBuscarLocais(forcar);
     const hoje = agHoje(), deP = ini < hoje ? hoje : ini;
-    const prev = e.vista === 'mes' || deP > fim || deP > somarDias(hoje, 365) ? [] : calLocais().filter(l => l.ativo);
+    // 1.38.0: prévia do MÉDICO (medico: true): qualquer semana ou mês até 18 meses à frente, sem a janela de 8 semanas
+    // do paciente; um bloco só do intervalo na tela (até 42 dias). Depois da última leitura da Doctoralia: "previsto".
+    const prev = deP > fim || deP > somarDias(hoje, CAL_MAX_DIAS) ? [] : calLocais().filter(l => l.ativo);
     const [jr, ...jp] = await Promise.all([agApi(`/admin/reservas?de=${ini}&ate=${fim}`),
-      ...prev.map(l => agApi('/admin/agenda/previa', {metodo: 'POST', corpo: {local: l.id, de: deP, dias: Math.min(28, calDifDias(deP, fim) + 1)}}).then(agcLimparPrevia).catch(er => { if (er.ag401) throw er; return null; }))]);
+      ...prev.map(l => agApi('/admin/agenda/previa', {metodo: 'POST', corpo: {local: l.id, de: deP, dias: Math.min(42, calDifDias(deP, fim) + 1, CAL_MAX_DIAS - calDifDias(hoje, deP) + 1), medico: true}}).then(agcLimparPrevia).catch(er => { if (er.ag401) throw er; return null; }))]);
     if (!S.chave) return;
     const previas = {};
     prev.forEach((l, i) => { if (jp[i]) previas[l.id] = jp[i].dias; });
@@ -5122,10 +5128,11 @@ function calConteudo() {
       <button class="btn sm" data-act="cal-atualizar" ${carregando ? 'disabled' : ''}>Atualizar</button>${e.comBloq ? '<button class="btn sm" data-act="cal-bloquear" title="Bloquear dias ou horários no app e no robô">🔒 Bloquear</button>' : ''}<button class="btn sm pri" data-act="ag-novo">Novo agendamento</button></div>`;
   const erro = e.erro ? `<div class="banner alerta" role="alert"><span class="grow">${esc(e.erro)}</span><button class="btn sm" data-act="cal-atualizar">Tentar de novo</button></div>` : '';
   if (!c) return `${barra}${erro}${carregando ? '<div class="card vazio">Buscando a agenda…</div>' : ''}`;
-  const legenda = `<div class="cal-legenda ag-suave"><span><i class="cal-p-ok">✓</i> pago</span><span><i class="cal-p-pend">⏳</i> aguardando</span><span><i>💵</i> paga no dia</span><span><i>🎁</i> cortesia</span><span><i>✍</i> lançar à mão na Doctoralia</span>${e.vista !== 'mes' ? `<span><span class="cal-amostra livre"></span> horário livre (toque para ${e.comBloq ? 'marcar ou bloquear' : 'marcar'})</span>${e.comBloq ? '<span><span class="cal-amostra bloq"></span> 🔒 bloqueado no app (toque para ver ou desbloquear)</span>' : ''}<span><span class="cal-amostra fechado"></span> fechado</span><span><span class="cal-amostra ocup"></span> ocupado na Doctoralia</span>` : ''}</div>`;
-  const aviso2 = c.semPrevia && c.semPrevia.length && e.vista !== 'mes' ? `<p class="ag-suave" style="font-size:.88rem;margin:.2rem 0">Não consegui ver os horários livres de: ${esc(c.semPrevia.join(', '))}.</p>` : '';
+  const legenda = `<div class="cal-legenda ag-suave"><span><i class="cal-p-ok">✓</i> pago</span><span><i class="cal-p-pend">⏳</i> aguardando</span><span><i>💵</i> paga no dia</span><span><i>🎁</i> cortesia</span><span><i>✍</i> lançar à mão na Doctoralia</span>${calTemPrevisto(c) ? '<span title="Depois da última leitura da agenda da Doctoralia: o horário existe na grade, mas a ocupação de lá ainda não é conhecida"><span class="cal-amostra previsto"></span> previsto (Doctoralia ainda não lida)</span>' : ''}${e.vista !== 'mes' ? `<span><span class="cal-amostra livre"></span> horário livre (toque para ${e.comBloq ? 'marcar ou bloquear' : 'marcar'}; mais claro = só você marca)</span>${e.comBloq ? '<span><span class="cal-amostra bloq"></span> 🔒 bloqueado no app (toque para ver ou desbloquear)</span>' : ''}<span><span class="cal-amostra fechado"></span> fechado</span><span><span class="cal-amostra ocup"></span> ocupado na Doctoralia</span>` : ''}</div>`;
+  const aviso2 = c.semPrevia && c.semPrevia.length ? `<p class="ag-suave" style="font-size:.88rem;margin:.2rem 0">Não consegui ver os horários livres de: ${esc(c.semPrevia.join(', '))}.</p>` : '';
   return `${barra}${erro}${e.vista === 'mes' ? calMes(e, c, ini) : calGrade(e, c, ini, fim)}${aviso2}${legenda}`;
 }
+const calTemPrevisto = c => Object.entries(c.previas || {}).some(([lid, ds]) => calVisivel(lid) && ds.some(d => d.horarios.some(h => h.previsto && h.estado === 'livre')));
 const calResVisiveis = (c, e) => c.reservas.filter(r => calVisivel(r.local) && (e.canc || calAtivaRes(r)));
 
 // Itens de um dia na grade: consultas, horários livres, fechados e ocupados na Doctoralia
@@ -5155,7 +5162,7 @@ function calItensDoDia(e, c, data, agora) {
       if (!(fim > ini)) continue;
       if (h.estado === 'livre' || h.estado === 'fora_do_prazo') {
         if (data < agora.data || (data === agora.data && ini <= agora.min) || cobre(ini, fim) || !calVisivel(lid)) continue;
-        itens.push({tipo: 'livre', ini, fim, local: lid, hora: h.hora, soVoce: h.estado === 'fora_do_prazo', app: h.fonte === 'app'});
+        itens.push({tipo: 'livre', ini, fim, local: lid, hora: h.hora, soVoce: h.estado === 'fora_do_prazo' || h.soMedico, previsto: h.previsto, app: h.fonte === 'app'});
       } else if (h.estado === 'fechado') {
         if (cobre(ini, fim) || !calVisivel(lid) || (h.motivo !== 'fechado na Doctoralia' && bloqCobre(lid, ini, fim))) continue;
         itens.push({tipo: 'fechado', ini, fim, local: lid, motivo: h.motivo});
@@ -5214,7 +5221,7 @@ function calGrade(e, c, ini, fim) {
         const b = it.b, fx = b.inicio ? `${b.inicio}–${b.fim}` : 'dia inteiro';
         return `<button type="button" class="cal-bloq${b.inicio ? '' : ' fundo'}" style="${pos}" data-act="cal-bloq-ver" data-id="${b.id}" title="${esc(`Bloqueado no app · ${l.nome} · ${fx}${b.motivo ? ' · ' + b.motivo : ''}`)}" aria-label="${esc(`Bloqueado: ${l.nome}, ${fx}${b.motivo ? ', ' + b.motivo : ''}`)}. Ver ou desbloquear"><small>🔒 Bloqueado${it.ncol > 2 ? '' : ' · ' + esc(l.nome)}</small>${h >= 40 && b.motivo ? `<small class="cal-bloq-m">${esc(b.motivo)}</small>` : ''}</button>`;
       }
-      if (it.tipo === 'livre') return `<button type="button" class="cal-livre${it.soVoce ? ' so-voce' : ''}" style="${pos}" data-act="${e.comBloq ? 'cal-livre' : 'cal-marcar'}" data-local="${esc(it.local)}" data-data="${d}" data-hora="${esc(it.hora)}" data-fim="${esc(faixa.slice(-5))}" title="${esc(`${faixa} livre · ${l.nome}${it.soVoce ? ' · fora do prazo do paciente: só você marca' : ''}${it.app ? ' · horário só do app' : ''}`)}" aria-label="${e.comBloq ? 'Horário livre' : 'Marcar'} ${esc(l.nome)} em ${fmtData(d)} às ${esc(it.hora)}${e.comBloq ? ': marcar ou bloquear' : ''}"><span>${esc(it.hora)}</span><small>${it.ncol > 2 ? '' : 'livre · '}${esc(l.nome)}</small></button>`;
+      if (it.tipo === 'livre') return `<button type="button" class="cal-livre${it.soVoce ? ' so-voce' : ''}${it.previsto ? ' previsto' : ''}" style="${pos}" data-act="${e.comBloq ? 'cal-livre' : 'cal-marcar'}" data-local="${esc(it.local)}" data-data="${d}" data-hora="${esc(it.hora)}" data-fim="${esc(faixa.slice(-5))}" title="${esc(`${faixa} ${it.previsto ? 'livre previsto' : 'livre'} · ${l.nome}${it.previsto ? ' · além da última leitura da Doctoralia: lá pode já estar ocupado' : ''}${it.soVoce ? ' · fora da janela do paciente: só você marca' : ''}${it.app ? ' · horário só do app' : ''}`)}" aria-label="${e.comBloq ? 'Horário livre' : 'Marcar'} ${esc(l.nome)} em ${fmtData(d)} às ${esc(it.hora)}${e.comBloq ? ': marcar ou bloquear' : ''}"><span>${esc(it.hora)}</span><small>${it.ncol > 2 ? '' : (it.previsto ? 'previsto · ' : 'livre · ')}${esc(l.nome)}</small></button>`;
       if (it.tipo === 'fechado') return `<div class="cal-fech" style="${pos}" title="${esc(`${faixa} fechado · ${l.nome}${it.motivo ? ' · ' + it.motivo : ''}`)}"><small>Fechado${it.ncol > 2 ? '' : ' · ' + esc(l.nome)}</small></div>`;
       return `<div class="cal-ocup" style="${pos}" title="${esc(faixa)} ocupado na Doctoralia"><small>Doctoralia</small></div>`;
     }).join('');
@@ -5230,14 +5237,16 @@ function calGrade(e, c, ini, fim) {
   </div>`;
 }
 function calMes(e, c, ini) {
-  const mes = e.data.slice(0, 7), hoje = agHoje(), res = calResVisiveis(c, e);
+  const mes = e.data.slice(0, 7), hoje = agHoje(), res = calResVisiveis(c, e), agora = calAgora();
+  // 1.38.0: horários livres do dia (prévia do médico), como na semana: sem os que já passaram ou que uma consulta cobre
+  const livresDoDia = d => { const ls = calItensDoDia(e, c, d, agora).filter(x => x.tipo === 'livre'); return {n: ls.length, prev: ls.length > 0 && ls.every(x => x.previsto)}; };
   const cab = CAL_DIAS_CAB.map(x => `<div class="cal-mcab">${x}</div>`).join('');
   const cel = Array.from({length: 42}, (_, i) => {
     const d = somarDias(ini, i), doDia = res.filter(r => r.data === d), ativas = doDia.filter(calAtivaRes), fer = calFeriado(d);
     const pontos = doDia.slice(0, 8).map(r => `<span class="cal-ponto${calAtivaRes(r) ? '' : ' canc'}" style="--c:${calLocal(r.local).cor}" title="${esc(calLocal(r.local).nome)}"></span>`).join('') + (doDia.length > 8 ? `<small>+${doDia.length - 8}</small>` : '');
     return `<button type="button" class="cal-mdia${d.slice(0, 7) !== mes ? ' fora' : ''}${d === hoje ? ' hoje' : ''}${fer ? ' fer' : ''}${calDow(d) > 4 ? ' fds' : ''}" data-act="cal-dia" data-v="${d}" aria-label="${esc(agDiaSemana(d))}, ${fmtData(d)}${fer ? ', ' + esc(fer) : ''}: ${ativas.length ? ativas.length + ' consulta' + (ativas.length > 1 ? 's' : '') : 'nenhuma consulta'}. Abrir o dia">
       <span class="cal-mnum">${Number(d.slice(8))}</span>${fer ? `<span class="cal-fer">${esc(fer)}</span>` : ''}${(() => { const bs = calBloqDoDia(d).filter(b => calVisivel(b.local)); return bs.length ? `<span class="cal-mbloq" title="${esc('Bloqueado no app: ' + bs.map(b => calLocal(b.local).nome + ' ' + (b.inicio ? b.inicio + '–' + b.fim : 'dia inteiro')).join(' · '))}">🔒 ${bs.some(b => !b.inicio) ? 'Bloqueado' : 'Bloqueio parcial'}</span>` : ''; })()}
-      ${ativas.length ? `<span class="cal-mqtd">${ativas.length} consulta${ativas.length > 1 ? 's' : ''}</span>` : ''}<span class="cal-pontos">${pontos}</span></button>`;
+      ${ativas.length ? `<span class="cal-mqtd">${ativas.length} consulta${ativas.length > 1 ? 's' : ''}</span>` : ''}${(() => { if (d < hoje) return ''; const lv = livresDoDia(d); return lv.n ? `<span class="cal-mliv${lv.prev ? ' previsto' : ''}" title="${lv.prev ? 'Previstos: depois da última leitura da Doctoralia' : 'Horários livres'}">${lv.n} livre${lv.n > 1 ? 's' : ''}${lv.prev ? ' (prev.)' : ''}</span>` : ''; })()}<span class="cal-pontos">${pontos}</span></button>`;
   }).join('');
   return `<div class="cal-mes">${cab}${cel}</div>`;
 }
@@ -5509,7 +5518,7 @@ function agcLimparDados(j) {
     locais: (Array.isArray(j.locais) ? j.locais : []).slice(0, 50).map(agcLimparLocal).filter(Boolean),
     servicos: (Array.isArray(j.servicos) ? j.servicos : []).slice(0, 100).map(agcLimparServico).filter(Boolean),
     alteracoes: (Array.isArray(j.alteracoes) ? j.alteracoes : []).slice(0, 40).map(a => ({em: typeof a.em === 'string' && !isNaN(Date.parse(a.em)) ? a.em : '', quem: agcTxt(a.quem, 30), acao: agcTxt(a.acao, 40), resumo: agcTxt(a.resumo, 600)})),
-    padroes: {antecedenciaMin: agcInt(j.padroes && j.padroes.antecedenciaMin, 0, 10080) ?? 120, janelaDias: agcInt(j.padroes && j.padroes.janelaDias, 1, 365) ?? 60},
+    padroes: {antecedenciaMin: agcInt(j.padroes && j.padroes.antecedenciaMin, 0, 10080) ?? 120, janelaDias: agcInt(j.padroes && j.padroes.janelaDias, 1, 365) ?? 56},
     naDoctoralia: (Array.isArray(d.locaisNaDoctoralia) ? d.locaisNaDoctoralia : []).map(agcId).filter(Boolean)
   };
 }
@@ -5566,7 +5575,7 @@ function agcGradeParaApp(g) {
   const passoMin = num(g.passoMin, 10, 240, 'Duração do horário na Doctoralia'), intervaloMin = num(g.intervaloMin, 0, 120, 'Intervalo entre consultas');
   let antecedenciaMin = null, janelaDias = null;
   if (String(g.antecedenciaH).trim()) { const h = numReal(g.antecedenciaH); if (h === null || h < 0 || h > 168) erros.push('Antecedência mínima: de 0 a 168 horas (ou em branco para o padrão).'); else antecedenciaMin = Math.round(h * 60); }
-  if (String(g.janelaDias).trim()) janelaDias = num(g.janelaDias, 1, 365, 'Janela para agendar');
+  if (String(g.janelaDias).trim()) janelaDias = num(g.janelaDias, 1, 56, 'Janela máxima para o paciente agendar');
   const conferir = (lista, rot) => lista.map(f => {
     if (!agcHora(f.inicio) || !agcHora(f.fim)) { erros.push(`${rot}, ${AGC_DIAS[f.dia].toLowerCase()}: horário no formato HH:MM.`); return null; }
     if (agcMin(f.inicio) >= agcMin(f.fim)) { erros.push(`${rot}, ${AGC_DIAS[f.dia].toLowerCase()}: ${f.inicio}–${f.fim} termina antes de começar.`); return null; }
@@ -5656,7 +5665,7 @@ function agcTelaGrade() {
       ${g.origem === 'doctoralia' ? `<label class="f"><span>Duração de cada horário na Doctoralia (min)</span><input type="text" inputmode="numeric" data-agc="param" data-campo="passoMin" value="${esc(g.passoMin)}" maxlength="3"></label>` : ''}
       <label class="f"><span>Intervalo entre consultas (min)</span><input type="text" inputmode="numeric" data-agc="param" data-campo="intervaloMin" value="${esc(g.intervaloMin)}" maxlength="3"></label>
       <label class="f"><span>Antecedência mínima (horas)</span><input type="text" inputmode="decimal" data-agc="param" data-campo="antecedenciaH" value="${esc(g.antecedenciaH)}" placeholder="padrão: ${esc(padraoH)} h" maxlength="6"></label>
-      <label class="f"><span>Janela para agendar (dias)</span><input type="text" inputmode="numeric" data-agc="param" data-campo="janelaDias" value="${esc(g.janelaDias)}" placeholder="padrão: ${d.padroes.janelaDias} dias" maxlength="3"></label>
+      <label class="f"><span>Janela máxima para o paciente agendar (dias)</span><input type="text" inputmode="numeric" data-agc="param" data-campo="janelaDias" value="${esc(g.janelaDias)}" placeholder="padrão: ${d.padroes.janelaDias} dias" maxlength="2" aria-describedby="agc-janela-nota"><small id="agc-janela-nota" class="ag-suave">Vale só para o paciente (app e robô): até 56 dias (8 semanas). Você marca pelo Principal em qualquer data.</small></label>
     </div>
     <p class="ag-suave agc-nota">${g.origem === 'doctoralia' ? 'Os horários da Doctoralia seguem a duração de lá. Nos extras do app, um horário começa a cada (duração do serviço + intervalo).' : 'Um horário começa a cada (duração do serviço + intervalo), dentro de cada faixa.'} Antecedência e janela em branco usam o padrão do app.</p>
     ${g.origem === 'doctoralia' ? `<div class="banner info agc-separa" role="note"><span class="grow"><b>Horário novo vai em “Horários só do app”.</b> A parte da Doctoralia é só o espelho da agenda de lá: um horário posto nela que não esteja aberto na Doctoralia aparece ocupado e some do app.</span></div>
@@ -5715,9 +5724,9 @@ function agcTelaPrevia() {
 }
 function agcLimparPrevia(j) {
   const est = v => Object.prototype.hasOwnProperty.call(AGC_ESTADOS, v) ? v : 'fechado';
-  const dias = (Array.isArray(j.dias) ? j.dias : []).slice(0, 28).map(dd => ({
+  const dias = (Array.isArray(j.dias) ? j.dias : []).slice(0, 42).map(dd => ({
     data: typeof dd.data === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dd.data) ? dd.data : '', diaFechado: dd.diaFechado === true, motivoFechado: agcTxt(dd.motivoFechado, 60),
-    horarios: (Array.isArray(dd.horarios) ? dd.horarios : []).slice(0, 80).map(h => ({hora: agcHora(h.hora), fim: agcHora(h.fim) || '', estado: est(h.estado), motivo: agcTxt(h.motivo, 60), fonte: h.fonte === 'app' ? 'app' : h.fonte === 'fora_da_grade' ? 'fora_da_grade' : 'doctoralia'})).filter(h => h.hora)
+    horarios: (Array.isArray(dd.horarios) ? dd.horarios : []).slice(0, 80).map(h => ({hora: agcHora(h.hora), fim: agcHora(h.fim) || '', estado: est(h.estado), motivo: agcTxt(h.motivo, 60), fonte: h.fonte === 'app' ? 'app' : h.fonte === 'fora_da_grade' ? 'fora_da_grade' : 'doctoralia', previsto: h.previsto === true, soMedico: h.soMedico === true})).filter(h => h.hora)
   })).filter(dd => dd.data);
   const c = j.contagem || {}, n = v => agcInt(v, 0, 1e5) ?? 0;
   return {dias, servico: j.servico ? agcTxt(j.servico.nome, 60) : '', duracaoMin: agcInt(j.duracaoMin, 1, 600) ?? 60, valorCentavos: agcInt(j.valorCentavos, 0, 500000), contagem: {livre: n(c.livre), ocupado: n(c.ocupado), fechado: n(c.fechado)}};
@@ -5768,7 +5777,7 @@ async function agcSalvarGrade() {
   const v = g.valor, antes = agcGradeSalva(l), novasDoc = agcFaixasNovasDoc(v, antes);
   const linhas = [`<b>${esc(l.nome)}</b>: ${v.origem === 'app' ? 'grade só do app' : 'grade da Doctoralia + extras do app'}${antes.origem !== v.origem ? ` (antes: ${antes.origem === 'app' ? 'só app' : 'Doctoralia'})` : ''}.`,
     `${v.origem === 'app' ? 'Grade' : 'Doctoralia'}: ${esc(agcResumoFaixas(v.faixas))}.`, v.origem === 'app' ? '' : `Extras do app: ${esc(agcResumoFaixas(v.extras))}.`,
-    `Intervalo ${v.intervaloMin} min · antecedência ${v.antecedenciaMin === null ? 'padrão' : esc(fmtNum(v.antecedenciaMin / 60, 2)) + ' h'} · janela ${v.janelaDias === null ? 'padrão' : v.janelaDias + ' dias'}.`,
+    `Intervalo ${v.intervaloMin} min · antecedência ${v.antecedenciaMin === null ? 'padrão' : esc(fmtNum(v.antecedenciaMin / 60, 2)) + ' h'} · janela do paciente ${v.janelaDias === null ? 'padrão' : v.janelaDias + ' dias'}.`,
     novasDoc.length ? `<b>Atenção — faixa nova nos Horários da Doctoralia: ${esc(agcResumoFaixas(novasDoc))}.</b> Use só se este horário também estiver aberto na Doctoralia; senão ele aparecerá ocupado. Se for só do app, desfaça e ponha em “Horários só do app”.` : '',
     'Vale para os pacientes assim que salvar. Consultas já marcadas não mudam.'].filter(Boolean);
   if (!await confirmar({titulo: 'Salvar a grade?', texto: linhas.join('<br>'), ok: 'Salvar grade'})) return;
