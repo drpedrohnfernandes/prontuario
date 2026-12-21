@@ -733,7 +733,7 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
    Dados guardados só neste aparelho, criptografados (AES-256-GCM)
    com chave derivada da senha (PBKDF2-SHA256, 310 mil iterações).
    ============================================================ */
-const APP_VERSAO = '1.39.0';
+const APP_VERSAO = '1.39.1';
 const GOOGLE_CLIENT_ID_PADRAO = '49683390904-f22stdkgad331f0cmudrsj7k5lljum6d.apps.googleusercontent.com';
 const ITERACOES = 310000;
 const NOME_PASTA_DRIVE = 'Prontuário – Backups';
@@ -5525,7 +5525,7 @@ function agcLimparDados(j) {
     locais: (Array.isArray(j.locais) ? j.locais : []).slice(0, 50).map(agcLimparLocal).filter(Boolean),
     servicos: (Array.isArray(j.servicos) ? j.servicos : []).slice(0, 100).map(agcLimparServico).filter(Boolean),
     alteracoes: (Array.isArray(j.alteracoes) ? j.alteracoes : []).slice(0, 40).map(a => ({em: typeof a.em === 'string' && !isNaN(Date.parse(a.em)) ? a.em : '', quem: agcTxt(a.quem, 30), acao: agcTxt(a.acao, 40), resumo: agcTxt(a.resumo, 600)})),
-    padroes: {antecedenciaMin: agcInt(j.padroes && j.padroes.antecedenciaMin, 0, 10080) ?? 120, janelaDias: agcInt(j.padroes && j.padroes.janelaDias, 1, 365) ?? 56},
+    padroes: {antecedenciaMin: agcInt(j.padroes && j.padroes.antecedenciaMin, 0, 10080) ?? 120, janelaDias: agcInt(j.padroes && j.padroes.janelaDias, 1, 365) ?? 63},
     naDoctoralia: (Array.isArray(d.locaisNaDoctoralia) ? d.locaisNaDoctoralia : []).map(agcId).filter(Boolean)
   };
 }
@@ -5582,7 +5582,7 @@ function agcGradeParaApp(g) {
   const passoMin = num(g.passoMin, 10, 240, 'Duração do horário na Doctoralia'), intervaloMin = num(g.intervaloMin, 0, 120, 'Intervalo entre consultas');
   let antecedenciaMin = null, janelaDias = null;
   if (String(g.antecedenciaH).trim()) { const h = numReal(g.antecedenciaH); if (h === null || h < 0 || h > 168) erros.push('Antecedência mínima: de 0 a 168 horas (ou em branco para o padrão).'); else antecedenciaMin = Math.round(h * 60); }
-  if (String(g.janelaDias).trim()) janelaDias = num(g.janelaDias, 1, 56, 'Janela máxima para o paciente agendar');
+  if (String(g.janelaDias).trim()) janelaDias = num(g.janelaDias, 1, 63, 'Janela máxima para o paciente agendar');
   const conferir = (lista, rot) => lista.map(f => {
     if (!agcHora(f.inicio) || !agcHora(f.fim)) { erros.push(`${rot}, ${AGC_DIAS[f.dia].toLowerCase()}: horário no formato HH:MM.`); return null; }
     if (agcMin(f.inicio) >= agcMin(f.fim)) { erros.push(`${rot}, ${AGC_DIAS[f.dia].toLowerCase()}: ${f.inicio}–${f.fim} termina antes de começar.`); return null; }
@@ -5672,7 +5672,7 @@ function agcTelaGrade() {
       ${g.origem === 'doctoralia' ? `<label class="f"><span>Duração de cada horário na Doctoralia (min)</span><input type="text" inputmode="numeric" data-agc="param" data-campo="passoMin" value="${esc(g.passoMin)}" maxlength="3"></label>` : ''}
       <label class="f"><span>Intervalo entre consultas (min)</span><input type="text" inputmode="numeric" data-agc="param" data-campo="intervaloMin" value="${esc(g.intervaloMin)}" maxlength="3"></label>
       <label class="f"><span>Antecedência mínima (horas)</span><input type="text" inputmode="decimal" data-agc="param" data-campo="antecedenciaH" value="${esc(g.antecedenciaH)}" placeholder="padrão: ${esc(padraoH)} h" maxlength="6"></label>
-      <label class="f"><span>Janela máxima para o paciente agendar (dias)</span><input type="text" inputmode="numeric" data-agc="param" data-campo="janelaDias" value="${esc(g.janelaDias)}" placeholder="padrão: ${d.padroes.janelaDias} dias" maxlength="2" aria-describedby="agc-janela-nota"><small id="agc-janela-nota" class="ag-suave">Vale só para o paciente (app e robô): até 56 dias (8 semanas). Você marca pelo Principal em qualquer data.</small></label>
+      <label class="f"><span>Janela máxima para o paciente agendar (dias)</span><input type="text" inputmode="numeric" data-agc="param" data-campo="janelaDias" value="${esc(g.janelaDias)}" placeholder="padrão: ${d.padroes.janelaDias} dias" maxlength="2" aria-describedby="agc-janela-nota"><small id="agc-janela-nota" class="ag-suave">Vale só para o paciente (app e robô): até 63 dias (9 semanas). Você marca pelo Principal em qualquer data.</small></label>
     </div>
     <p class="ag-suave agc-nota">${g.origem === 'doctoralia' ? 'Os horários da Doctoralia seguem a duração de lá. Nos extras do app, um horário começa a cada (duração do serviço + intervalo).' : 'Um horário começa a cada (duração do serviço + intervalo), dentro de cada faixa.'} Antecedência e janela em branco usam o padrão do app.</p>
     ${g.origem === 'doctoralia' ? `<div class="banner info agc-separa" role="note"><span class="grow"><b>Horário novo vai em “Horários só do app”.</b> A parte da Doctoralia é só o espelho da agenda de lá: um horário posto nela que não esteja aberto na Doctoralia aparece ocupado e some do app.</span></div>
