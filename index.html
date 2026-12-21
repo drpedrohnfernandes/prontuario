@@ -733,7 +733,7 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
    Dados guardados só neste aparelho, criptografados (AES-256-GCM)
    com chave derivada da senha (PBKDF2-SHA256, 310 mil iterações).
    ============================================================ */
-const APP_VERSAO = '1.38.0';
+const APP_VERSAO = '1.39.0';
 const GOOGLE_CLIENT_ID_PADRAO = '49683390904-f22stdkgad331f0cmudrsj7k5lljum6d.apps.googleusercontent.com';
 const ITERACOES = 310000;
 const NOME_PASTA_DRIVE = 'Prontuário – Backups';
@@ -4393,7 +4393,9 @@ function agLimpar(o) {
     cobranca: agTem(AG_COBRANCAS, o.cobranca) ? o.cobranca : '', situacaoCobranca: agTem(AG_SITUACOES, o.situacaoCobranca) ? o.situacaoCobranca : '',
     pagoForaForma: agTem(AG_FORMAS_FORA, o.pagoForaForma) ? o.pagoForaForma : '', cobrancaLiberadaEm: iso(o.cobrancaLiberadaEm),
     // cancelar e remarcar pelo paciente
-    remarcadaDe: /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(t(o.remarcadaDe, 16)) ? t(o.remarcadaDe, 16) : '', canceladaEm: iso(o.canceladaEm), canceladaPeloPaciente: o.canceladaPor === 'paciente', canceladaPeloMedico: o.canceladaPor === 'admin',
+    remarcadaDe: /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(t(o.remarcadaDe, 16)) ? t(o.remarcadaDe, 16) : '', canceladaEm: iso(o.canceladaEm), canceladaPeloPaciente: o.canceladaPor === 'paciente', canceladaPeloMedico: o.canceladaPor === 'admin' && o.canceladaMotivo !== 'falta_pagamento',
+    // 1.39.0: reserva do paciente sem pagamento (mais de 48 h antes): vence 48 h antes; o app libera sozinho 24 h antes
+    canceladaPorFaltaDePagamento: o.canceladaMotivo === 'falta_pagamento', reservaSemPagamento: o.reservaSemPagamento === true && !!iso(o.pagarAte), pagarAte: iso(o.pagarAte), liberaEm: iso(o.liberaEm),
     devolucao: o.devolucao === 'pendente' || o.devolucao === 'feita' ? o.devolucao : '',
     // dinheiro: quanto entrou pelo app, por qual meio, a taxa descontada e quanto devolver (centavos)
     valorPagoCentavos: cent(o.valorPagoCentavos), metodoPago: agTem(AG_MEIOS, o.metodoPago) ? o.metodoPago : '', taxaCentavos: cent(o.taxaCentavos), devolucaoCentavos: cent(o.devolucaoCentavos),
@@ -4877,7 +4879,11 @@ function agConfigurar() {
 
 /* ---- tela ---- */
 // Etiqueta do pagamento: a situação da cobrança escolhida ao marcar (com o valor) ou, nas outras, como antes
+// 'dd/mm hh:mm' na Bahia (vencimento da reserva sem pagamento)
+const agVence = v => { const d = new Date(v); if (isNaN(d)) return ''; const z = {timeZone: 'America/Bahia'}; return d.toLocaleDateString('pt-BR', {...z, day: '2-digit', month: '2-digit'}) + ' ' + d.toLocaleTimeString('pt-BR', {...z, hour: '2-digit', minute: '2-digit'}); };
 function agEtiquetaPagamento(r) {
+  if (r.status === 'confirmada' && r.reservaSemPagamento) return `<span class="tag pend">${esc('Pendente · vence ' + agVence(r.pagarAte) + (Number.isFinite(r.valorCentavos) ? ' · ' + fmtReal(r.valorCentavos / 100) : ''))}</span>`;
+  if (r.status === 'cancelada' && r.canceladaPorFaltaDePagamento) return '<span class="tag ag-neutra">Liberada por falta de pagamento</span>';
   const sit = r.status === 'confirmada' || r.status === 'cancelada' ? agTem(AG_SITUACOES, r.situacaoCobranca) : undefined;
   if (sit) {
     const forma = r.situacaoCobranca === 'pago_fora' && AG_FORMAS_FORA[r.pagoForaForma] ? ' (' + AG_FORMAS_FORA[r.pagoForaForma] + ')' : '';
@@ -4919,7 +4925,7 @@ function telaAgendaApp() {
   const quem = r => `${esc(r.nome || 'Sem nome')}${r.telefone ? ' · ' + esc(agFmtTel(r.telefone)) : ''}`;
   const era = r => r.remarcadaDe ? `${fmtData(r.remarcadaDe.slice(0, 10))} às ${esc(r.remarcadaDe.slice(11))}` : '';
   const horario = x => `${fmtData(x.slice(0, 10))} às ${esc(x.slice(11))}`;
-  const porque = r => r.status === 'cancelada' ? (r.canceladaPeloMedico ? 'Consulta cancelada pelo consultório' : 'Consulta cancelada pelo paciente') : `Consulta remarcada para ${fmtData(r.data)}${r.hora ? ' às ' + esc(r.hora) : ''}`;
+  const porque = r => r.status === 'cancelada' ? (r.canceladaPorFaltaDePagamento ? 'Horário liberado por falta de pagamento' : r.canceladaPeloMedico ? 'Consulta cancelada pelo consultório' : 'Consulta cancelada pelo paciente') : `Consulta remarcada para ${fmtData(r.data)}${r.hora ? ' às ' + esc(r.hora) : ''}`;
   return `${cab}<div id="area-banner">${bannerArea()}</div>
   <p class="ag-suave" style="margin-top:0">Reservas feitas pelos pacientes no app e as que você marcar por aqui, de hoje até ${fmtData(ate)}. A lista é buscada na hora e não fica guardada neste aparelho.</p>
   <div class="row" style="margin-bottom:1rem"><button class="btn pri" data-act="ag-novo">Novo agendamento</button><button class="btn" data-act="ag-buscar" ${a.carregando ? 'disabled' : ''}>Atualizar</button><button class="btn" data-act="ag-google">Ver endereço para o Google Agenda</button><button class="btn sm link" data-act="ag-config">Configurações</button><span class="grow"></span><small role="status" class="ag-suave">${a.carregando ? 'Buscando as reservas…' : a.em ? 'Atualizado às ' + agHoraMin(a.em) : ''}</small></div>
@@ -5027,6 +5033,7 @@ const calVisivel = id => !calEstado().off.includes(id);
 function calPag(r) {
   if (['cancelada', 'expirada'].includes(r.status)) return ['✕', r.status === 'cancelada' ? 'Cancelada' : 'Expirada', 'cal-p-canc'];
   const s = r.situacaoCobranca;
+  if (r.status === 'confirmada' && r.reservaSemPagamento) return ['⏳', 'Pendente · vence ' + agVence(r.pagarAte), 'cal-p-pend'];
   if (r.pago || s === 'paga' || s === 'pago_fora') return ['✓', s === 'pago_fora' ? 'Pago por fora' : 'Pago', 'cal-p-ok'];
   if (s === 'cortesia') return ['🎁', 'Cortesia', 'cal-p-neutro'];
   if (s === 'no_dia' || (!s && AG_LOCAIS_CRC.includes(r.local) && r.status === 'confirmada')) return ['💵', 'Paga no dia', 'cal-p-neutro'];
@@ -6206,7 +6213,9 @@ function agFicha(id) {
   const fim = agFimHora(r), ativa = agAtiva(r), futura = agFutura(r), apagado = r.nome === '(apagado)';
   const valor = Number.isFinite(r.valorCentavos) ? fmtReal(r.valorCentavos / 100) : '';
   const sit = agTem(AG_SITUACOES, r.situacaoCobranca);
-  const pagamento = r.pago ? `Pago pelo app${r.metodoPago ? ' (' + esc(AG_MEIOS[r.metodoPago] || r.metodoPago) + ')' : ''}${r.valorPagoCentavos ? ' · ' + esc(fmtReal(r.valorPagoCentavos / 100)) : ''}`
+  const pagamento = r.status === 'confirmada' && r.reservaSemPagamento ? `Pendente · vence <b>${esc(agVence(r.pagarAte))}</b> (48 h antes). O paciente reservou sem pagar; se não pagar até <b>${esc(agVence(r.liberaEm))}</b> (24 h antes), o app libera o horário sozinho.`
+    : r.status === 'cancelada' && r.canceladaPorFaltaDePagamento ? 'Liberada pelo app por falta de pagamento (24 h antes). Nada foi cobrado.'
+    : r.pago ? `Pago pelo app${r.metodoPago ? ' (' + esc(AG_MEIOS[r.metodoPago] || r.metodoPago) + ')' : ''}${r.valorPagoCentavos ? ' · ' + esc(fmtReal(r.valorPagoCentavos / 100)) : ''}`
     : sit ? `${esc(sit[0])}${r.situacaoCobranca === 'pago_fora' && AG_FORMAS_FORA[r.pagoForaForma] ? ' (' + esc(AG_FORMAS_FORA[r.pagoForaForma]) + ')' : ''}` : agEtiquetaPagamento(r);
   const porqueEditar = apagado ? 'Os dados desta consulta antiga já foram apagados do app.' : '';
   const porqueMexer = !ativa ? `Consulta ${esc(rot.toLowerCase())}: não dá para remarcar${r.status === 'pago_sem_vaga' ? '' : ' nem cancelar'}.` : !futura ? 'O horário já passou: não dá para remarcar.' : '';
@@ -6500,7 +6509,7 @@ function relLimpar(j) {
   const g = x => ({nome: t(o(x).nome) || '—', agendamentos: relN(o(x).agendamentos), confirmadas: relN(o(x).confirmadas), canceladas: relN(o(x).canceladas), remarcadas: relN(o(x).remarcadas), recebido: relN(o(x).recebidoCentavos)});
   const v = o(j.valores), ar = o(v.aReceber), dv = o(v.devolucoes);
   return {de: relDia(j.de), ate: relDia(j.ate), agendamentos: relN(j.agendamentos), confirmadas: relN(j.confirmadas), aguardando: relN(j.aguardandoPagamento), pagoSemVaga: relN(j.pagoSemVaga),
-    canceladas: {total: relN(o(j.canceladas).total), paciente: relN(o(j.canceladas).peloPaciente), consultorio: relN(o(j.canceladas).peloConsultorio)},
+    canceladas: {total: relN(o(j.canceladas).total), paciente: relN(o(j.canceladas).peloPaciente), consultorio: relN(o(j.canceladas).peloConsultorio), faltaPagamento: relN(o(j.canceladas).porFaltaDePagamento)}, reservadasSemPagamento: relN(j.reservadasSemPagamento),
     remarcadas: {total: relN(o(j.remarcadas).total), paciente: relN(o(j.remarcadas).peloPaciente), medico: relN(o(j.remarcadas).peloMedico)},
     faltas: Number.isInteger(j.faltas) ? relN(j.faltas) : null,
     recebido: relN(v.recebidoAppCentavos), porFora: relN(v.pagoPorForaCentavos), aReceberApp: relN(ar.appCentavos), aReceberRecepcao: relN(ar.recepcaoCentavos), cortesia: relN(v.cortesia),
@@ -6556,7 +6565,7 @@ function relConteudo() {
   <div class="card"><h2 style="margin-top:0">Consultas</h2><div class="rel-nums">
     ${card('agendamentos', d.agendamentos, 'sem as reservas que expiraram sem pagar')}
     ${card('confirmadas', d.confirmadas)}
-    ${card('canceladas', d.canceladas.total, `${d.canceladas.paciente} pelo paciente · ${d.canceladas.consultorio} pelo consultório`)}
+    ${card('canceladas', d.canceladas.total, `${d.canceladas.paciente} pelo paciente · ${d.canceladas.consultorio} pelo consultório${d.canceladas.faltaPagamento ? ` · ${d.canceladas.faltaPagamento} por falta de pagamento` : ''}`)}${d.reservadasSemPagamento ? card('reservadas sem pagamento', d.reservadasSemPagamento) : ''}
     ${card('remarcadas', d.remarcadas.total, `${d.remarcadas.paciente} pelo paciente · ${d.remarcadas.medico} por você`)}
     ${card('faltas', d.faltas === null ? '—' : d.faltas, d.faltas === null ? 'o app ainda não tem marcação de falta' : '')}
     ${d.aguardando ? card('aguardando pagamento', d.aguardando) : ''}${d.pagoSemVaga ? card('pago sem vaga', d.pagoSemVaga) : ''}
