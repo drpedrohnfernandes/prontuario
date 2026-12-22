@@ -733,7 +733,7 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
    Dados guardados só neste aparelho, criptografados (AES-256-GCM)
    com chave derivada da senha (PBKDF2-SHA256, 310 mil iterações).
    ============================================================ */
-const APP_VERSAO = '1.39.1';
+const APP_VERSAO = '1.40.0';
 const GOOGLE_CLIENT_ID_PADRAO = '49683390904-f22stdkgad331f0cmudrsj7k5lljum6d.apps.googleusercontent.com';
 const ITERACOES = 310000;
 const NOME_PASTA_DRIVE = 'Prontuário – Backups';
@@ -5050,7 +5050,7 @@ async function calBuscarLocais(forcar) {
   try {
     const j = await agApi('/admin/agenda');
     const ls = agcLimparDados(j).locais.sort((a, b) => a.ordem - b.ordem || a.nome.localeCompare(b.nome, 'pt-BR'));
-    e.locais = ls.map(l => ({id: l.id, nome: l.nome, ativo: l.ativo}));
+    e.locais = ls.map(l => ({id: l.id, nome: l.nome, ativo: l.ativo, video: l.tipo === 'online' ? l.linkVideo : ''}));   // video (1.40.0): botão "Entrar na chamada" da ficha
     // 1.37.0: bloqueios do app (exceções "fechar", de hoje em diante), com o número de cada uma para desbloquear
     e.bloqueios = ls.flatMap(l => l.excecoes.filter(x => x.tipo === 'fechar' && x.id).map(x => ({id: x.id, local: l.id, data: x.data, inicio: x.inicio || '', fim: x.fim || '', motivo: x.motivo || ''})));
     e.comBloq = true;
@@ -6224,6 +6224,7 @@ function agFicha(id) {
     <div class="agf">
       <section><h3>Paciente</h3><p><b>${esc(r.nome || 'Sem nome')}</b></p>${r.telefone ? `<p>${esc(agFmtTel(r.telefone))}</p>` : ''}<p>${r.email ? esc(r.email) : '<span class="ag-suave">Sem e-mail</span>'}</p></section>
       <section><h3>Quando e onde</h3><p><b>${esc(agDiaSemana(r.data))}, ${fmtData(r.data)}${r.hora ? ` · ${esc(r.hora)}${fim ? '–' + esc(fim) : ''}` : ''}</b></p><p>${esc(r.localNome || r.local)}</p>${r.servicoNome ? `<p>${esc(r.servicoNome)}${r.duracaoMin ? ` (${r.duracaoMin} min)` : ''}</p>` : ''}</section>
+      ${r.status === 'confirmada' && r.data >= agHoje() ? '<section class="agf-largo" data-f="video" hidden></section>' : ''}
       <section><h3>Situação</h3><p><span class="tag ${cls}">${esc(rot)}</span>${r.bloqueadaEm ? ' <span class="tag azul">Bloqueada na Doctoralia</span>' : r.lancarAMao && r.status === 'confirmada' ? ' <span class="tag pend">Lançar à mão na Doctoralia</span>' : ''}</p>${r.remarcadaDe ? `<p class="ag-suave">Remarcada${r.remarcadaPor === 'medico' ? ' por você' : r.remarcadaPor === 'paciente' ? ' pelo paciente' : ''}; era ${fmtData(r.remarcadaDe.slice(0, 10))} às ${esc(r.remarcadaDe.slice(11))}</p>` : ''}${r.canceladaEm ? `<p class="ag-suave">Cancelada ${r.canceladaPeloMedico ? 'pelo consultório' : r.canceladaPeloPaciente ? 'pelo paciente' : ''} em ${esc(fmtDataHora(r.canceladaEm))}</p>` : ''}${r.devolucao ? `<p><span class="tag ${r.devolucao === 'pendente' ? 'ag-ruim' : 'ok'}">Devolução ${r.devolucao === 'pendente' ? 'pendente' : 'feita'}</span></p>` : ''}</section>
       <section><h3>Pagamento</h3><p>${pagamento}</p>${valor && r.situacaoCobranca !== 'cortesia' ? `<p>Valor: <b>${esc(valor)}</b></p>` : ''}${r.peloMedico && r.link && ativa ? `<p><button class="btn sm" data-f="link">${r.situacaoCobranca === 'aguardando' || r.status === 'aguardando_pagamento' ? 'Ver link de pagamento' : 'Ver link da consulta'}</button></p>` : ''}</section>
       <section><h3>Origem</h3><p>${r.peloMedico ? 'Marcada por você (Principal)' : 'Marcada pelo paciente no app'}</p></section>
@@ -6235,6 +6236,17 @@ function agFicha(id) {
     m.querySelector('[data-m=nao]').onclick = fechar;
     const em = (k, fn) => { const b = m.querySelector(`[data-f=${k}]`); if (b) b.onclick = () => { fechar(); fn(); }; };
     em('link', () => agModalLink(r)); em('editar', () => agEditar(r.id)); em('remarcar', () => agRemarcar(r.id)); em('cancelar', () => agCancelarFicha(r.id));
+    // Teleconsulta (1.40.0): entrar na sala e mandar o link ao paciente. A sala é a do cadastro do local (aba Agenda → Locais).
+    const cx = m.querySelector('[data-f=video]');
+    if (cx) (async () => {
+      try { await calBuscarLocais(); } catch (e) { return; }
+      const l = (calEstado().locais || []).find(x => x.id === r.local), v = l && l.video;
+      if (!v || !document.body.contains(m) || !S.chave) return;
+      const num = digitos(r.telefone), tel = num.length === 10 || num.length === 11 ? '55' + num : num;
+      const texto = `Oi, ${String(r.nome || '').trim().split(/\s+/)[0]}! Aqui é do consultório do Dr. Pedro. Sua teleconsulta é ${r.data === agHoje() ? 'hoje' : 'dia ' + fmtData(r.data).slice(0, 5)}${r.hora ? ' às ' + r.hora : ''}, por este link: ${v}`;
+      cx.innerHTML = `<h3>Chamada de vídeo</h3><p style="display:flex;flex-wrap:wrap;gap:.5rem"><a class="btn pri" href="${esc(v)}" target="_blank" rel="noopener noreferrer">🎥 Entrar na chamada</a>${tel.length >= 12 ? `<a class="btn" style="color:inherit" href="https://wa.me/${tel}?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener noreferrer">Mandar o link no WhatsApp</a>` : ''}</p>${r.reservaSemPagamento ? '<p class="ag-suave">Esta consulta ainda não foi paga.</p>' : ''}`;
+      cx.hidden = false;
+    })();
   });
 }
 
