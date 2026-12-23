@@ -259,16 +259,21 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
   .voltar{display:inline-flex;margin-bottom:.8rem}
   .cols{grid-template-columns:1fr}
   .main{padding:1rem 1rem 3rem}
-  .topbar .nav .txt{display:none}
+  .topbar .nav{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.15;padding:.25rem .3rem;min-width:52px}
+  .topbar .nav .txt{font-size:.68rem}
+  .topbar .so-largo{display:none}
 }
+.topbar .so-largo{display:contents}
+@media (max-width:900px){.topbar .so-largo{display:none}}
+@media (min-width:901px){.topbar .so-cel{display:none}}
 @media (max-width:600px){ .grid2,.grid3{grid-template-columns:1fr} .topbar .marca small{display:none} }
 /* Celular estreito (360–420 px): a barra de cima cabe inteira (o cadeado não some) e botão de texto longo quebra a linha em vez de vazar */
 @media (max-width:420px){
   .topbar{gap:.1rem;padding-left:.55rem;padding-right:.4rem}
   .topbar .marca{font-size:1.05rem}
-  .topbar .nav{padding:.45rem .42rem;min-width:40px}
+  .topbar .nav{padding:.25rem .2rem;min-width:50px}
 }
-@media (max-width:350px){ .topbar .nav{padding:.45rem .28rem;min-width:36px} .topbar .marca{font-size:.98rem} }
+@media (max-width:350px){ .topbar .nav{padding:.25rem .1rem;min-width:45px} .topbar .marca{font-size:.9rem} }
 @media (max-width:600px){ .btn{white-space:normal;text-align:center} }
 
 /* Guia visual dos remédios (tela e impressão) */
@@ -493,6 +498,7 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
 .chk-g,.chk-a{border-radius:10px;padding:.65rem .85rem;margin-bottom:.5rem}
 .chk-g{background:#f9e3da;border:1px solid #e3b5a2;color:#6d2814}.chk-a{background:#fbecd9;border:1px solid #f0d3ac;color:#6b4a1f}
 .chk-m summary{cursor:pointer;color:var(--suave);padding:.3rem 0;min-height:36px}
+.rx-qs{display:flex;gap:.5rem;flex-wrap:wrap;margin:-.3rem 0 .7rem}.rx-qs:empty{display:none}
 .dc-h{margin:1rem 0 .3rem}.dc-l{display:flex;gap:.65rem;align-items:flex-start;padding:.5rem 0;border-top:1px dashed var(--linha);cursor:pointer}.dc-l input{width:22px;height:22px;min-height:0;margin:.1rem 0 0;flex-shrink:0;accent-color:var(--musgo)}.dc-l small{display:block;color:var(--suave)}.dc-ok{width:22px;text-align:center;color:var(--musgo);font-weight:700;flex-shrink:0}
 .dc-b{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.55rem}
 .ir-l{margin-top:.6rem;max-height:55vh;overflow:auto}.ir-l button{display:flex;justify-content:space-between;gap:1rem;width:100%;text-align:left;border:0;background:transparent;padding:.65rem .75rem;border-radius:9px;cursor:pointer;min-height:44px}.ir-l button.on,.ir-l button:hover{background:var(--musgo-claro)}.ir-l small{color:var(--suave)}
@@ -501,14 +507,23 @@ table.aud th{color:var(--suave);font-weight:600;font-size:.82rem}
 body.discreto .sidebar .plist,body.discreto .meudia .md-q b,body.discreto[data-v=inicio] .ret-item,body.discreto[data-v=inicio] .so-medico,body.discreto[data-v=inicio] .main .card:not(.meudia),body.discreto[data-v=agenda-app] .ag-lin,body.discreto[data-v=agenda-app] .cal-ev,body.discreto [data-area-banner],body.discreto table.aud td:nth-child(3),body.discreto .modal .agf section:first-child p{filter:blur(7px);user-select:none}
 body.discreto .sidebar .plist,body.discreto[data-v=inicio] .so-medico{pointer-events:none}
 body.discreto .sidebar.revela .plist{filter:none;pointer-events:auto}
+body.discreto #bg-res:not(.mostra) .card{filter:blur(7px);pointer-events:none;user-select:none}
+.so-discreto{display:none}body.discreto .so-discreto{display:flex}
 #toast{left:12px;right:12px;margin:0 auto;width:fit-content;max-width:min(90vw,560px);transform:translateY(20px)}#toast.on{transform:none}
-.modal .acoes{position:sticky;bottom:-1.3rem;background:var(--branco);padding:.7rem 0 1.3rem;margin-bottom:-1.3rem;z-index:2}
+body:has(.modal) #toast{bottom:auto !important;top:6px !important}
+.ret-item:has([data-act^=pag-]){flex-wrap:wrap}.ret-item>.btn.link{min-width:0;white-space:normal;flex-wrap:wrap}
+@media(max-width:600px){.main .barra-acoes .btn{flex:1 1 auto;padding:.5em .6em;font-size:.92rem}}
+.topbar .marca small{opacity:.92}
+body:has(.barra-acoes) #toast{bottom:auto;top:calc(72px + env(safe-area-inset-top,0px))}
+@media(max-width:600px){.barra-acoes>:is(p,small,span):not(#salvo):not(#esc-res){display:none}}
+.main .barra-acoes{bottom:-3rem}
+.modal .acoes:last-child{position:sticky;bottom:-1.3rem;background:var(--branco);padding:.7rem 0 1.3rem;margin-bottom:-1.3rem;z-index:2}
 .barra-acoes{background:var(--bege);border-top:1px solid var(--linha);padding:.7rem 0 .6rem;z-index:3}
 .modal:focus{outline:none}
 .r20-a{color:#a34d30 !important}.tag.ruim{color:#8f3f25}
 .ret-item .btn.link{text-align:left;justify-content:flex-start}
 @media(max-width:900px){.apoio-topo{flex-wrap:nowrap;overflow-x:auto}.apoio-topo .aba,.apoio-topo .ocultar{flex:none}.apoio-p[data-p=r20]{max-height:none}}
-@media(max-width:900px),(pointer:coarse){.btn.sm,.btn.link,.topbar .nav,.apoio-topo .aba,.sug,.chk-m summary{min-height:44px}}
+@media(max-width:900px),(pointer:coarse){.btn.sm,.btn.link,.topbar .nav,.apoio-topo .aba,.sug,.chk-m summary,.abas-lista .aba{min-height:44px}.ret-item .btn.link{min-height:44px !important}.card details>summary{min-height:44px;padding-top:.65rem}.modal a[data-m=nav]{display:inline-block;padding:.75rem 0}}
 .dia-cel{display:none}
 .sidebar.buscando .dia-cel{display:none !important}
 @media (max-width:900px){.shell:not(.detalhe) .sidebar{overflow:auto}.shell:not(.detalhe) .plist{overflow:visible;flex:none}.shell:not(.detalhe) .dia-cel{display:block;padding:.7rem .7rem 0}.dia-cel .card{margin-bottom:.7rem;padding:.9rem 1rem}}
@@ -771,7 +786,7 @@ body.cortina::after{content:'';position:fixed;inset:0;z-index:9999;background:li
    Dados guardados só neste aparelho, criptografados (AES-256-GCM)
    com chave derivada da senha (PBKDF2-SHA256, 310 mil iterações).
    ============================================================ */
-const APP_VERSAO = '1.41.0';
+const APP_VERSAO = '1.42.0';
 const GOOGLE_CLIENT_ID_PADRAO = '49683390904-f22stdkgad331f0cmudrsj7k5lljum6d.apps.googleusercontent.com';
 const ITERACOES = 310000;
 const NOME_PASTA_DRIVE = 'Prontuário – Backups';
@@ -897,8 +912,8 @@ const Store = {
       catch (e) { if (n || (e && e.name === 'QuotaExceededError')) throw e; this.db = null; }
   },
   async get(k) { if (k in Memoria) return Memoria[k]; try { return await this.tx('readonly', s => s.get(k)); } catch (e) { this.volatil = true; } },
-  async set(k, v) {
-    try { await this.tx('readwrite', s => s.put(v, k)); delete Memoria[k]; this.volatil = 'cofre' in Memoria; return true; }
+  async set(k, v, junto) {
+    try { await this.tx('readwrite', s => { const q = s.put(v, k); if (junto) junto(s); return q; }); delete Memoria[k]; this.volatil = 'cofre' in Memoria; return true; }
     catch (e) { this.volatil = true; this.semEspaco = !!e && e.name === 'QuotaExceededError'; Memoria[k] = v; return false; }
   },
   async del(k) {
@@ -935,13 +950,13 @@ async function gravarCofre(c) {
     if (!atual) { if (S.dados === c.dados) bloquear('Os dados deste aparelho foram apagados em outra janela.'); return false; }
     if ((atual.rev || '') !== S.rev) {
       if (atual.salt !== c.salt && !(S.trocaSalt === c.salt && atual.rev === S.trocaRev)) { S.pendente = c.dados; if (S.dados === c.dados) bloquear('A senha foi trocada em outra janela. Entre com a senha nova: o que você estava gravando será juntado.'); return false; }
-      if (atual.salt === c.salt) try { juntarOutraJanela(await decifrar(c.chave, atual), c.dados); } catch (e) { console.warn('outra janela', e); await Store.set('cofre-outra', atual); }   // não deu para juntar: guarda a outra versão inteira
+      if (atual.salt === c.salt) try { juntarOutraJanela(await decifrar(c.chave, atual), c.dados); } catch (e) { console.warn('outra janela', e); await Store.set('cofre-outra', atual); S._outra = true; aviso('⚠ Não consegui juntar o que outra janela gravou. Guardei aquela versão: Backup › Cópias deste aparelho.', 12000); }   // não deu para juntar: guarda a outra versão inteira
     }
   }
   const rev = uid(), base = baseDe(c.dados), reg = {v: 1, salt: c.salt, rev, ...await cifrar(c.chave, c.dados)};
-  let ok = await Store.set('cofre', reg);
-  if (!ok && Store.semEspaco) { await apagarCopias(); ok = await Store.set('cofre', reg); }
-  if (ok) { S.rev = rev; S.base = base; avisarJanelas(rev); return true; }
+  const lr = limparRapidos(base); let ok = await Store.set('cofre', reg, lr.na);
+  if (!ok && Store.semEspaco) { await apagarCopias(); ok = await Store.set('cofre', reg, lr.na); }
+  if (ok) { S.rev = rev; S.base = base; avisarJanelas(rev); lr.fim(); return true; }
   if (S.dados === c.dados) setTimeout(() => aviso('⚠ Não consegui gravar neste aparelho (pode ser falta de espaço). Faça um backup agora, antes de fechar.', 12000), 50);
   return false;
 }
@@ -1198,7 +1213,7 @@ async function telaBloqueio() {
         await filaCofre; const cofre = await Store.get('cofre'); if (!cofre) return telaBloqueio();   // lê de novo: outra janela pode ter gravado
         const chave = await derivarChave(senha, unb64(cofre.salt));
         const dados = await decifrar(chave, cofre);
-        S.chave = chave; S.senha = senha; S.saltB64 = cofre.salt; S.dados = Object.assign(DADOS_VAZIOS(), dados); S.rev = cofre.rev || ''; S.trocaSalt = null; S.base = baseDe(S.dados); ajustarQtdMeds();
+        S.chave = chave; S.senha = senha; S.saltB64 = cofre.salt; S.dados = Object.assign(DADOS_VAZIOS(), dados); S.rev = cofre.rev || ''; S.trocaSalt = null; S.base = baseDe(S.dados); await trazerRapidos(chave, cofre.salt, S.dados); ajustarQtdMeds();
         S.dados.settings = Object.assign(DADOS_VAZIOS().settings, dados.settings || {});
         if (!S.dados.settings.googleClientId) S.dados.settings.googleClientId = GOOGLE_CLIENT_ID_PADRAO;
         copiaDoDia(cofre);
@@ -1286,9 +1301,10 @@ function render() {
       ${nav('busca-geral','Buscar','🔍')}
       <button class="nav${S.discreto ? ' on' : ''}" id="b-discreto" data-act="discreto" aria-pressed="${!!S.discreto}" title="Modo discreto: esconde os nomes dos outros pacientes">🙈 <span class="txt">Discreto</span></button>
       ${nav('agenda-app','Agenda','📅')}
-      ${nav('backup','Backup','⇅', precisaBackup() ? '<span class="ponto"></span>' : '')}
+      <span class="so-largo">${nav('backup','Backup','⇅', precisaBackup() ? '<span class="ponto"></span>' : '')}
       ${nav('auditoria','Acessos','☰')}
-      ${nav('config','Ajustes','⚙')}
+      ${nav('config','Ajustes','⚙')}</span>
+      <button class="nav so-cel" data-act="menu-mais" aria-haspopup="dialog" title="Mais">⋯ <span class="txt">Mais</span>${precisaBackup() ? '<span class="ponto"></span>' : ''}</button>
       <button class="nav" data-act="bloquear" title="Bloquear">🔒 <span class="txt">Bloquear</span></button>
     </header>
     <div class="body">
@@ -1304,7 +1320,7 @@ function render() {
       <main class="main" id="main">${telaPrincipal()}</main>
     </div></div>`;
   const b = $('#busca');
-  const marcaBusca = () => { const n = b.value.trim().length, sb = b.closest('.sidebar'); sb.classList.toggle('buscando', n > 0); sb.classList.toggle('revela', n >= 4); }; marcaBusca();
+  const marcaBusca = () => { const n = b.value.trim().length, sb = b.closest('.sidebar'); sb.classList.toggle('buscando', n > 0); const q = semAcento(b.value.trim()); sb.classList.toggle('revela', n >= 4 && S.dados.patients.filter(p => ativo(p) && casaPaciente(p, q)).length <= 3); }; marcaBusca();
   b.addEventListener('input', () => { S.busca = b.value; marcaBusca(); $('#plist').innerHTML = listaPacientes(); $('#abas-lista').innerHTML = abasLista(); });
   if (v === 'registro') ligarFormRegistro();
   if (v === 'receita') ligarReceita();
@@ -1426,7 +1442,9 @@ function telaPaciente() {
   const meds = p.medicacoes || [];
   const ativas = meds.filter(m => !m.fim), suspensas = meds.filter(m => m.fim);
   const temPrimeira = regs.some(r => r.tipo === 'primeira');
+  const deHoje = regs.filter(r => ['primeira', 'evolucao'].includes(r.tipo) && r.data === hojeStr() && !anulado(r)).sort((a, b) => b.criadoEm.localeCompare(a.criadoEm))[0], ft = deHoje && Object.entries(passosFeitos(deHoje)).filter(x => x[1]).map(x => ({receita: 'receita', relatorio: 'relatório', exames: 'exames', resumo: 'resumo para o paciente', retorno: 'retorno'}[x[0]]));
   return `${btnVoltar()}
+  ${deHoje ? `<div class="banner info passos"><span>Consulta de hoje registrada.${ft.length ? ' Feito: ' + ft.join(', ') + '.' : ''}</span><button class="btn sm pri" data-act="depois-consulta" data-id="${deHoje.id}">Próximos passos</button></div>` : ''}
   <div class="card"><div class="phead">
     <div class="avatar">${esc(iniciais(p.nome))}</div>
     <div class="grow"><h1>${esc(p.nome)}</h1>
@@ -1977,7 +1995,7 @@ function telaFormRegistro() {
       <input type="text" id="cid-input" list="cid-lista" placeholder="Digite o código ou o nome (ex.: F41.1, ansiedade) e escolha" autocomplete="off">
       <datalist id="cid-lista">${CIDS.map(([c, n]) => `<option value="${c} – ${esc(n)}">`).join('')}</datalist></label>`;
     const val = esc(r.campos[k] || '');
-    if (tipo === 'sel') return `<label class="f"><span>${esc(rot)}</span><select data-c="${k}">${extra.map(o => `<option value="${esc(o)}" ${(r.campos[k] || '') === o ? 'selected' : ''}>${o ? esc(o) : 'Selecione…'}</option>`).join('')}</select></label>`;
+    if (tipo === 'sel') return `<label class="f"><span>${esc(rot)}</span><select data-c="${k}">${extra.map(o => `<option value="${esc(o)}" ${(r.campos[k] || '') === o ? 'selected' : ''}>${o ? esc(o) : 'Selecione…'}</option>`).join('')}</select>${k === 'ris_ideacao' ? '<small style="opacity:.8">O programa avisa se achar no relato uma frase de risco. Sem aviso não quer dizer sem risco: vale a sua avaliação.</small>' : ''}</label>`;
     const sugs = Array.isArray(extra) ? `<div class="sugs">${extra.map(t => { const [rotulo, v] = Array.isArray(t) ? t : [t, t]; return `<button type="button" class="sug${Array.isArray(t) ? ' atalho' : ''}" data-act="sug" data-c="${k}" data-t="${esc(v)}">${esc(rotulo)}</button>`; }).join('')}</div>` : '';
     if (tipo === 'linha') return `<label class="f"><span>${esc(rot)}</span><input type="text" data-c="${k}" value="${val}"></label>${sugs}`;
     return `<label class="f"><span>${esc(rot)}</span><textarea data-c="${k}" rows="${tipo === 'longo' ? 6 : 3}">${val}</textarea></label>${sugs}`;
@@ -2002,22 +2020,40 @@ function telaFormRegistro() {
   </form>`;
 }
 function chipsCID() { return (S.rascunho.cid || []).map((c, i) => `<span class="chip">${esc(c)}<button type="button" data-act="tirar-cid" data-i="${i}" aria-label="Remover">×</button></span>`).join(''); }
-let rascunhoT, rascunhoPendente = false;
+let rascunhoT, rapidoT = null, rascunhoPendente = false;
+const rapidos = {};   // rascunhos já guardados à parte e ainda fora do cofre: chave → JSON
+// Guarda só o rascunho, cifrado, numa chave pequena (milissegundos, mesmo com cofre grande). Ao entrar, volta para o cofre.
+async function gravarRapido() {
+  clearTimeout(rapidoT); rapidoT = null; const r = S.rascunho, d = S.dados; if (!S.chave || !r) return;
+  const k = r.chave, j = JSON.stringify(r), pac = {salt: S.saltB64, ...await cifrar(S.chave, r)};
+  if (d.drafts[k] !== r) return;   // finalizado ou descartado nesse meio-tempo
+  rapidos[k] = j;
+  await Store.tx('readwrite', s => { const q = s.get('rascunhos'); q.onsuccess = () => s.put({...q.result, [k]: pac}, 'rascunhos'); return q; }).catch(() => {});
+}
+// Tira os rascunhos à parte na MESMA transação que grava o cofre: se a aba cair, ou valem os dois passos ou nenhum
+function limparRapidos(base) {
+  const feitos = Object.entries(rapidos).filter(([k, v]) => !(k in base.drafts) || base.drafts[k] === v);
+  return {na: s => { if (!feitos.length) return; const q = s.get('rascunhos'); q.onsuccess = () => { const m = {...q.result}; feitos.forEach(([k]) => delete m[k]); s.put(m, 'rascunhos'); }; },
+    fim: () => feitos.forEach(([k, v]) => { if (rapidos[k] === v) delete rapidos[k]; })};
+}
+async function trazerRapidos(chave, salt, d, pular = () => false) {
+  for (const [k, p] of Object.entries((await Store.get('rascunhos')) || {})) if (p.salt === salt && !pular(k)) try { d.drafts[k] = await decifrar(chave, p); rapidos[k] = JSON.stringify(d.drafts[k]); } catch (e) {}
+}
 function gravarRascunhoJa() {
   if (!rascunhoPendente) return; clearTimeout(rascunhoT); rascunhoPendente = false;
-  if (!S.rascunho || !S.chave) return;
-  S.dados.drafts[S.rascunho.chave] = S.rascunho; salvar().catch(() => {});
+  if (!S.chave) return;
+  gravarRapido().catch(() => {}); salvar().catch(() => {});
 }
 function guardarRascunho() {
   $('#salvo') && ($('#salvo').textContent = 'Salvando…');
+  S.dados.drafts[S.rascunho.chave] = S.rascunho;   // já na memória: trocar de tela não perde
+  if (!rapidoT) rapidoT = setTimeout(() => gravarRapido().catch(() => {}), 700);   // não reinicia a cada tecla
   clearTimeout(rascunhoT); rascunhoPendente = true;
   rascunhoT = setTimeout(async () => {
-    rascunhoPendente = false;
-    if (!S.rascunho || !S.chave) return;
-    S.dados.drafts[S.rascunho.chave] = S.rascunho;
-    await salvar();
+    rascunhoPendente = false; if (!S.chave) return;
+    const t0 = performance.now(); await salvar(); S.msGravar = performance.now() - t0;
     $('#salvo') && ($('#salvo').textContent = 'Rascunho salvo ' + new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));
-  }, 700);
+  }, Math.min(10000, Math.max(700, (S.msGravar || 0) * 4)));
 }
 function ligarFormRegistro() {
   const f = $('#f-registro');
@@ -2136,7 +2172,7 @@ function suspenderMedicacao(pid, id) {
 const NOTIF_B = ['alprazolam','bromazepam','clobazam','clonazepam','cloxazolam','clordiazepoxido','diazepam','estazolam','flunitrazepam','flurazepam','lorazepam','midazolam','nitrazepam','zolpidem','zopiclona','eszopiclona','fenobarbital'];
 const NOTIF_A = ['metilfenidato','lisdexanfetamina','anfetamina','dextroanfetamina','morfina','metadona','oxicodona','fentanil','tapentadol','codeina'];
 function exigeNotificacao(nome) {
-  const n = semAcento(nome);
+  const n = semAcento(nome + ' ' + principiosDe(nome).map(x => x.p).join(' '));   // Venvanse, Rivotril…: reconhece pela marca também
   if (NOTIF_A.some(x => n.includes(x))) return 'A (amarela)';
   if (NOTIF_B.some(x => n.includes(x))) return 'B (azul)';
   return null;
@@ -2270,6 +2306,7 @@ function telaReceita() {
       <label class="f"><span>Dose / concentração</span><input type="text" data-rx="dose" data-i="${i}" value="${esc(it.dose)}" placeholder="ex.: 50 mg"></label></div>
       <div class="grid2"><label class="f"><span>Forma farmacêutica</span><input type="text" data-rx="forma" data-i="${i}" value="${esc(it.forma)}" placeholder="ex.: comprimido" list="rx-formas"></label>
       <label class="f"><span>Quantidade</span><input type="text" data-rx="qtd" data-i="${i}" value="${esc(it.qtd)}" placeholder="ex.: 30 comprimidos"></label></div>
+      <div class="rx-qs" data-qs="${i}">${sugQtd(it, i)}</div>
       <label class="f"><span>Como usar</span><textarea data-rx="pos" data-i="${i}" rows="${Math.min(6, Math.max(2, String(it.pos || '').split('\n').length + 1))}" placeholder="ex.: Tomar 1 comprimido pela manhã, uso contínuo">${esc(it.pos)}</textarea></label>
     </div>`).join('')}</div>
     <datalist id="rx-lista">${[...new Set((p.medicacoes || []).map(m => m.nome).filter(Boolean))].map(n => `<option value="${esc(n)}">`).join('')}</datalist>
@@ -2300,6 +2337,7 @@ function ligarReceita() {
     const el = e.target, r = S.receitaRasc; if (!r) return;
     if (el.id === 'rx-tipo') { r.tipo = el.value; rerenderReceita(); }
     if (el.id === 'rx-semdata') r.semData = el.checked;
+    if (['pos', 'forma', 'qtd'].includes(el.dataset.rx)) { const q = document.querySelector(`[data-qs="${el.dataset.i}"]`); if (q) q.innerHTML = sugQtd(r.itens[el.dataset.i], el.dataset.i); }
     if (el.dataset.rx === 'nome') rerenderReceita();
     else if (el.dataset.rx === 'dose') { const k = $('#rx-check'); if (k) k.innerHTML = checagemDaReceita(r); }
     if (el.id === 'rx-modelo' && el.value !== '') {
@@ -2417,7 +2455,7 @@ async function gerarReceita(carimbo) {
   if (!r.data) return aviso('Informe a data.');
   const notif = itens.filter(i => exigeNotificacao(i.nome));
   const graves = checarPrescricao(itens, p).filter(x => x.n === 'grave');
-  const ok = await confirmar({titulo:'Gerar receita?', texto:`${graves.length ? htmlChecagem(graves) : ''}${notif.length ? `<b>Atenção:</b> ${notif.map(i => esc(i.nome)).join(', ')} exige notificação de receita própria (talão da Vigilância). Esta folha não substitui a notificação.<br><br>` : ''}${r.editId ? 'A versão anterior da receita fica guardada no histórico.' : 'A receita fica registrada no prontuário. Enquanto não for assinada digitalmente, você ainda pode editá-la.'}`, ok: r.editId ? 'Salvar e imprimir' : 'Gerar e imprimir'});
+  const ok = (!r.editId && !graves.length && !notif.length) || await confirmar({titulo:'Gerar receita?', texto:`${graves.length ? htmlChecagem(graves) : ''}${notif.length ? `<b>Atenção:</b> ${notif.map(i => esc(i.nome)).join(', ')} exige notificação de receita própria (talão da Vigilância). Esta folha não substitui a notificação.<br><br>` : ''}${r.editId ? 'A versão anterior da receita fica guardada no histórico.' : 'A receita fica registrada no prontuário. Enquanto não for assinada digitalmente, você ainda pode editá-la.'}`, ok: r.editId ? 'Salvar e imprimir' : 'Gerar e imprimir'});
   if (!ok) return;
   const dados = {tipo: r.tipo, data: r.data, itens, orientacoes: r.orientacoes.trim(), carimbo: !!carimbo, semData: !!r.semData};
   const s = S.dados.settings;
@@ -3113,8 +3151,9 @@ async function abrirPdfImpressao(html, folha, desc, pid, nomeArq) {
     url = URL.createObjectURL(new Blob([bytes], {type: 'application/pdf'}));
   };
   try { await gerar(); }
-  catch (e) { console.warn('pdf da impressão', e); aviso('Não consegui gerar o PDF; abrindo a tela de imprimir do navegador.', 6000); return imprimirNavegador(html); }
-  const ios = ehIOS();
+  catch (e) { console.warn('pdf da impressão', e); if (!S.chave) return; aviso('Não consegui gerar o PDF; abrindo a tela de imprimir do navegador.', 6000); return imprimirNavegador(html); }
+  if (!S.chave) return URL.revokeObjectURL(url);   // bloqueou enquanto gerava
+  const ios = ehIOS(), rf = S.fluxo && S.dados.records.find(x => x.id === S.fluxo), fluxo = rf && rf.patientId === (pid || S.view.pid) && !anulado(rf);
   const podeCompartilhar = () => { try { return !!(navigator.canShare && navigator.canShare({files: [new File([bytes], nome, {type: 'application/pdf'})]})); } catch (e) { return false; } };
   modal(`<h2>PDF pronto</h2>
     <p style="margin-top:0">${esc(desc || '')}<br><span style="font-size:.88rem;color:var(--suave)">Folha ${folha.orient === 'paisagem' ? 'deitada' : 'em pé'} · sem o endereço do site no rodapé.${ios ? ' No iPad, toque em <b>Imprimir</b> e escolha “Imprimir” na lista.' : ''}</span></p>
@@ -3123,11 +3162,13 @@ async function abrirPdfImpressao(html, folha, desc, pid, nomeArq) {
       <button class="btn pri" data-m="imp">Imprimir</button>
       <button class="btn" data-m="abrir">Abrir PDF</button>
       <button class="btn" data-m="baixar">Baixar PDF</button>
+      ${fluxo ? '<button class="btn" data-m="passos">Próximo passo</button>' : ''}
       <button class="btn link" data-m="fechar">Fechar</button></div>
     <p style="font-size:.82rem;color:var(--suave);margin:.8rem 0 0"><a href="#" data-m="nav">Usar a tela de imprimir do navegador</a> (pode sair o endereço do site)</p>`, (m, fechar) => {
     const abrir = () => { const w = window.open(url, '_blank'); if (!w) location.href = url; };
     const baixar = () => { const a = document.createElement('a'); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); auditar('PDF baixado', nome, pid); salvar(); };
     m.querySelector('[data-m=fechar]').onclick = () => { fechar(); setTimeout(() => URL.revokeObjectURL(url), 60000); };
+    if (fluxo) m.querySelector('[data-m=passos]').onclick = () => { fechar(); setTimeout(() => URL.revokeObjectURL(url), 60000); depoisDaConsulta(rf.id); };
     m.querySelector('[data-m=abrir]').onclick = abrir;
     m.querySelector('[data-m=baixar]').onclick = baixar;
     m.querySelector('[data-m=nav]').onclick = e => { e.preventDefault(); fechar(); imprimirNavegador(html); };
@@ -3195,6 +3236,7 @@ function juntarPaciente(ex, p) {
   ex.medicacoes = meds.filter(m => !fora.has(m.id)); return novo;
 }
 function mesclar(inc, d = S.dados) {
+  inc = {...inc, patients: (inc.patients || []).filter(x => x && x.id), records: (inc.records || []).filter(x => x && x.id), audit: (inc.audit || []).filter(x => x && x.id && x.em)};   // item estragado não impede de juntar o resto
   const cont = {pacientes:0, atualizados:0, registros:0};
   for (const p of inc.patients || []) {
     const i = d.patients.findIndex(x => x.id === p.id);
@@ -3435,6 +3477,7 @@ function trocarSenha() {
       const salt = crypto.getRandomValues(new Uint8Array(16));
       const novaChave = await derivarChave(n, salt); await filaCofre; if (!S.chave) return;
       const antes = await Store.get('cofre'); if (antes && (antes.rev || '') !== S.rev) await salvar();   // junta o que outra janela gravou, ainda com a senha antiga
+      if (!S.chave) return; await trazerRapidos(S.chave, S.saltB64, S.dados, k => k in rapidos || (S.rascunho && S.rascunho.chave === k));   // texto pendente de outra janela, ainda com a senha antiga
       if (!S.chave) return; S.chave = novaChave; S.saltB64 = b64(salt); S.senha = n; S.trocaSalt = S.saltB64; S.trocaRev = S.rev;
       auditar('Senha trocada'); const ok = await salvar(); if (!S.chave) return; S.trocaSalt = null;
       if (!ok) return er.textContent = 'Não consegui gravar a senha nova (falta de espaço?). Se fechar agora, vale a senha antiga. Faça um backup.';
@@ -3448,7 +3491,7 @@ async function apagarTudo() {
     m.querySelector('[data-m=nao]').onclick = fechar;
     m.querySelector('[data-m=sim]').onclick = async () => {
       if (m.querySelector('#m-c').value.trim().toUpperCase() !== 'APAGAR') return aviso('Digite APAGAR para confirmar.');
-      await filaCofre; await naFila(async () => { await Store.del('cofre'); await apagarCopias(); }); rascunhoPendente = false; fechar(); bloquear('Dados apagados deste aparelho.');
+      await filaCofre; await naFila(async () => { await Store.del('cofre'); await Store.del('rascunhos'); await apagarCopias(); }); rascunhoPendente = false; fechar(); bloquear('Dados apagados deste aparelho.');
     };
   });
 }
@@ -7973,11 +8016,12 @@ function telaBuscaGeral() {
   return `${btnVoltar()}<h1 style="font-size:1.5rem;margin:.3rem 0 .8rem">Buscar no prontuário</h1>
     <div class="form-sec" style="padding-top:.9rem"><label class="f"><span>Medicação, CID, palavra ou nome</span><input type="search" id="bg-q" value="${esc(S.buscaG.q)}" placeholder="ex.: lítio · F31 · ideação · Maria" autocomplete="off"></label>
     <div class="apoio-topo" style="display:flex;flex-wrap:wrap;gap:.35rem;padding-bottom:.9rem">${chip('Usa lítio', 'lítio')}${chip('Usa clozapina', 'clozapina')}${chip('Usa valproato', 'valpro')}${chip('CID F31', 'F31')}${chip('CID F32/F33', 'F3')}${chip('LMEs a renovar', '', 'lme')}${chip('Retornos atrasados', '', 'ret')}${chip('Pagamentos pendentes', '', 'pag')}</div></div>
+    <div class="banner info so-discreto"><span>Modo discreto: os resultados estão escondidos.</span><button class="btn sm" data-act="bg-mostrar">Mostrar resultados</button></div>
     <div id="bg-res">${resultadosBusca()}</div>`;
 }
 function ligarBuscaGeral() {
   const i = $('#bg-q'); if (!i) return;
-  i.addEventListener('input', () => { S.buscaG.q = i.value; S.buscaG.f = ''; $('#bg-res').innerHTML = resultadosBusca(); document.querySelectorAll('[data-act=bg-chip]').forEach(b => b.classList.toggle('on', !b.dataset.f && b.dataset.q === i.value)); });
+  i.addEventListener('input', () => { S.buscaG.q = i.value; S.buscaG.f = ''; $('#bg-res').classList.remove('mostra'); $('#bg-res').innerHTML = resultadosBusca(); document.querySelectorAll('[data-act=bg-chip]').forEach(b => b.classList.toggle('on', !b.dataset.f && b.dataset.q === i.value)); });
   if (!ehToque) i.focus();
 }
 function trecho(txt, qn) {
@@ -8676,16 +8720,21 @@ function temTermo(txt, re, estrito) {
   while ((m = g.exec(t))) {
     if (m.index === g.lastIndex) g.lastIndex++;
     const frase = t.slice(Math.max(0, m.index - 220), m.index).split(/[.;:\n]|\b(?:mas|porem|refere|relata|teve|tem|apresentou|apresenta|evoluiu|com)\b/).pop(), ult = t.slice(Math.max(0, m.index - 220), m.index).split(/[.;\n]/).pop();
-    if (RE_NEGA.test(estrito ? frase.split(',').pop() : frase) || (!estrito && RE_FAMILIA.test(ult))) continue;
+    if (RE_NEGA.test(estrito ? frase.split(',').pop() : frase) || (!estrito && RE_FAMILIA.test(ult.split(',').pop()))) continue;
     return palavraInteira(txt, t, m.index, m[0].length);
   }
   return '';
 }
 // Risco de suicídio: só cala quando a negação está colada ao termo ("nega ideação suicida"). Na dúvida, avisa.
-const RE_RISCO = /suicid|autoles|automutil|se cort(a|ou|ava)\b|vontade de morrer|desejo de morrer|quer(ia)? morrer|nao quer(ia)? (mais )?viver|tirar a (propria )?vida|\bse matar|acabar com (tudo|a (propria )?vida)|pensamentos? de morte|(estar|estivesse|esteja) mort[oa]/g;
+const RE_RISCO = /suicid|autoles|automutil|autoexterm|\btae\b|se cort(a|ou|ava)\b|cort(ou|ava|a) os pulsos|morrer\b|nao (quer|queria) (mais )?viver|sem vontade de viver|nao acordar mais|vida nao vale|nao aguenta mais viver|(queria|vontade de|quer) sumir|tomou (veneno|chumbinho)|(ingestao|intoxicacao) \w* ?(intencional|proposital)|tirar a (propria )?vida|\bse (matar|enforcar|jogar)\b|acabar com (tudo|a (propria )?vida)|(pensamentos?|ideias?|ideacao) de morte|(estar|estivesse|esteja) mort[oa]/g;
+const RE_NEGA_RISCO = /\b(?:nega|negou|negando|sem|ausencia de|nao (?:apresenta|refere|relata|tem|ha|houve))\s+(?:(?:relatos?|historico|historia|qualquer|atualmente|no momento|risco|comportamentos?|ideacao|ideias?|pensamentos?|vontade|desejo|planos?|planejamento|tentativas?|intencao|autolesao|autolesoes|automutilacao|autoexterminio|suicidas?|suicidio|morrer|se matar|morte|ativa|passiva|de|em|ou|e|nem|que quer)[\s,]*)*$/;
 function temRisco(txt) {
   const t = semAcento(txt); let m; RE_RISCO.lastIndex = 0;
-  while ((m = RE_RISCO.exec(t))) { const an = t.slice(0, m.index).split(/[.;\n]|\b(?:mas|porem|refere|relata|com|tem)\b/).pop(); if (!/\b(nega|negou|sem|ausencia de)\s+(?:(?:qualquer|ideacao|ideias?|pensamentos?|planos?|planejamento|tentativas?|intencao|autolesao|autolesoes|suicida|suicidio|morrer|se matar|morte|de|ou|e|nem)[\s,]*)*$/.test(an)) return palavraInteira(txt, t, m.index, m[0].length); }
+  while ((m = RE_RISCO.exec(t))) {
+    const an = t.slice(0, m.index).split(/[.;\n]|\b(?:mas|porem|com)\b/).pop(), de = t.slice(m.index);
+    if (!/^sem vontade/.test(m[0]) && (RE_NEGA_RISCO.test(an) || /^suicid\w*\s*(:|esta)?\s*(ausentes?|nega(da|do)?|nao(?=\s*(?:[.,;\n]|$)))(?![\w])/.test(de) || /\b(mae|pai|irma|irmao|ti[oa]|avo|prim[oa]|amig[oa]|familiar)\s+(?:(?:que|se|ja|cometeu|morreu|faleceu|por|de|tentou|fez)\s+)*$/.test(t.slice(0, m.index)) && !/\b(com|da|do|morte|apos|a|ao)\s+(?:(?:o|a|seu|sua)\s+)?(mae|pai|irma|irmao|ti[oa]|avo|prim[oa]|amig[oa]|familiar)\b[^.;]*$/.test(t.slice(0, m.index)) && /^suicid|^tae|^autoext/.test(de))) continue;
+    return palavraInteira(txt, t, m.index, m[0].length);
+  }
   return '';
 }
 // Mostra a palavra como o médico escreveu (o termo procurado costuma ser só o começo dela)
@@ -8695,11 +8744,20 @@ function palavraInteira(orig, t, i, n) { const o = String(orig || '').length ===
 // itens: [{nome, dose, pos}] do que está sendo prescrito; o resto vem das medicações em uso e do que foi citado no relato
 // n: grave · atencao · uso (combinação que já estava em uso, na mesma dose: fica recolhida) · lembrete
 const valorQtd = v => { v = String(v || '').trim(); if (/^meio?a?$/i.test(v)) return 0.5; const x = {'½': 0.5, '¼': 0.25, um: 1, uma: 1, dois: 2, duas: 2, 'três': 3}[v.toLowerCase()]; if (x) return x; const m = v.match(/^(\d+)([½¼])$/); return m ? +m[1] + (m[2] === '½' ? 0.5 : 0.25) : numBR(v) || 0; };
-// Quantas unidades por dia: pelo esquema (1-0-1) ou pelo texto; numa titulação ("meio por 6 dias, depois 1") vale a maior
+// Unidades por dia: só quando a posologia inteira é reconhecida; qualquer outra coisa ("8/8h", "por semana", "se dor") devolve null (não calcula nem sugere)
+const RE_UN_DIA = /^(?:tomar )?Q(?: (?:pela manha|de manha|manha|no almoco|a tarde|tarde|a noite|noite|ao deitar|antes de dormir|em jejum|apos o almoco|por dia|ao dia))?(?:(?:, | e )Q (?:pela manha|de manha|manha|no almoco|a tarde|tarde|a noite|noite|ao deitar))*(?:,? uso continuo)?[\s.]*$/;
+function valUn(v) { v = String(v).trim(); const w = {meio: 0.5, meia: 0.5, um: 1, uma: 1, dois: 2, duas: 2, tres: 3}[v]; if (w) return w; const m = v.match(/^(\d+)?\s*(?:e )?(1\/2|½|1\/4|¼)$/); return m ? +(m[1] || 0) + (/2$|½/.test(m[2]) ? 0.5 : 0.25) : numBR(v) || 0; }
+function unidadesTrecho(t) {
+  t = semAcento(t).replace(/\s+/g, ' ').trim(); let soma = 0;
+  if (/^\(?[\d½¼.,/ ]+(?:-[\d½¼.,/ ]+){2,3}\)?[.\s]*$/.test(t)) { const e = lerEsquema(t); return e ? e.split('-').reduce((a, v) => a + valUn(v), 0) || null : null; }
+  t = t.replace(/(\d+ (?:e )?1\/[24]|1\/[24]|\d+[½¼]|[½¼]|\d+(?:[.,]\d+)?|\bmeio|\bmeia|\buma?|\bdois|\bduas|\btres)\s*(?:de )?(?:comprimidos?|capsulas?|cps?|cpr|caps)(?![a-z])( e (?:meio|meia|1\/4))?/g, (_, a, b) => { soma += valUn(a) + (b ? (/4/.test(b) ? 0.25 : 0.5) : 0); return 'Q'; });
+  return soma > 0 && RE_UN_DIA.test(t) ? soma : null;
+}
+// titulação ("meio por 6 dias, depois 1"): para a dose máxima vale o maior trecho
 function unidadesDia(i) {
-  const e = lerEsquema(i.esquema || i.pos || ''); if (e) return e.split('-').reduce((a, v) => a + valorQtd(v), 0);
-  const t = String(i.pos || ''), qs = [...t.matchAll(/(\d+[½¼]|\d+(?:[.,]\d+)?|½|¼|\bmeio|\bum|\bdois|\bduas|\btrês)\s+(?:comprimid|cáps|caps|cps?\b)/gi)].map(m => valorQtd(m[1])); if (!qs.length) return 1;
-  return /depois|em seguida|por \d+ dias|semana/i.test(t) ? Math.max(...qs) : qs.reduce((a, x) => a + x, 0);
+  if (i.esquema) return unidadesTrecho(i.esquema); const t = String(i.pos || '').trim(); if (!t) return null;
+  if (!RE_TITULA.test(t)) return unidadesTrecho(t);
+  const xs = t.split(/[,.;]?\s*(?:\bdepois(?: disso)?\b|\bem seguida\b)[\s,:]*|[\n;]|\.\s/i).map(x => unidadesTrecho(x.replace(/,?\s*(?:por|durante)\s+\d+\s+(?:dias?|semanas?)/i, '').replace(/^[\s,.]+|[\s,]+$/g, ''))).filter(x => x > 0); return xs.length ? Math.max(...xs) : null;
 }
 function checarPrescricao(itens, p, opts = {}) {
   const out = [], vistos = new Set();
@@ -8714,7 +8772,9 @@ function checarPrescricao(itens, p, opts = {}) {
     if (!m.fim && !s) por(m.nome, {dose: m.dose, pos: m.posologia}, false, 'em uso');
     else for (const x of principiosDe(m.nome)) if (s || diasEntre(m.fim, hojeStr()) < (x.p === 'fluoxetina' ? 35 : 14)) saindo.push({p: x.p, cls: x.cls, novo: false, fonte: s ? 'suspenso hoje' : 'parou em ' + fmtData(m.fim)});
   }
-  if (opts.texto) for (const x of PRINCIPIOS) if (x.cls.has('texto') && !L.has(x.p) && temTermo(opts.texto, x.re)) L.set(x.p, {p: x.p, cls: x.cls, nome: x.p, i: {}, novo: true, fonte: 'citado no texto'});
+  const anteriores = registrosDe(p.id).filter(r => !anulado(r) && ['primeira', 'evolucao', 'doctoralia'].includes(r.tipo) && r.id !== opts.id).map(r => Object.values(r.campos).filter(v => typeof v === 'string').join('\n')).join('\n');
+  const parou = x => { const t = semAcento(opts.texto); const m = x.re.exec(t); return !!m && (/\b(usou|usava|parou( de usar)?|suspendeu|deixou de usar)\b[^.;,]{0,25}$/.test(t.slice(0, m.index)) || /^[^.;\n]{0,30}\b(ja parou|parou|suspendeu|nao usa mais)\b/.test(t.slice(m.index))); };
+  if (opts.texto) for (const x of PRINCIPIOS) if (x.cls.has('texto') && !L.has(x.p) && temTermo(opts.texto, x.re) && !parou(x)) L.set(x.p, {p: x.p, cls: x.cls, nome: x.p, i: {}, novo: !temTermo(anteriores, x.re), fonte: 'citado no texto'});
   const l = [...L.values()], c = k => l.filter(x => x.cls.has(k)), um = n => L.get(n), todos = [...l, ...saindo.filter(x => !L.has(x.p))], ct = k => todos.filter(x => x.cls.has(k)), ut = n => todos.find(x => x.p === n);
   const rot = x => x.p + (x.fonte ? ` (${x.fonte})` : '');
   const par = (as, bs, n, f) => { for (const a of as) for (const b of bs) if (a && b && a.p !== b.p) add(a.novo || b.novo || opts.tudo ? n : 'uso', `<b>${esc(rot(a))} + ${esc(rot(b))}</b>: ${f}`, [a.p, b.p].sort().join('|') + f.slice(0, 20)); };
@@ -8764,17 +8824,17 @@ function checarPrescricao(itens, p, opts = {}) {
   if (alergia) { const al = new Set(principiosDe(alergia).map(x => x.p)), ta = semAcento(alergia); for (const x of l) if (al.has(x.p) && (opts.tudo || !['em uso', 'citado no texto'].includes(x.fonte))) add('grave', `<b>Alergia registrada a ${esc(x.p)}</b> (“${esc(alergia.slice(0, 90))}”).`, 'al' + x.p); for (const i of novos) { const w = normMed(i.nome).split(' ')[0]; if (w.length > 4 && !principiosDe(i.nome).length && ta.includes(w)) add('grave', `<b>${esc(i.nome)}</b>: aparece no campo de alergias.`, 'al' + w); } }
   if (tem('bupropiona')) { const h = procura(/convuls|epilep|bulimi|anorexia nervosa/); if (h || cidCom(/^F50\.[0-3]|^G40/)) add('grave', `<b>bupropiona</b>: contraindicada em bula se há epilepsia ou convulsão, bulimia ou anorexia nervosa${h ? ` (“${esc(h.a)}” em ${fmtData(h.d)})` : ''}.`); if (cidCom(/^F1[03]/)) add(cidCom(/^F1[03]\.[34]/) ? 'grave' : 'atencao', '<b>bupropiona</b>: contraindicada em bula na parada abrupta de álcool ou de sedativo (convulsão).'); }
   const fertil = p.sexo === 'Feminino' && id !== null && id >= 10 && id <= 55;
-  if (p.sexo !== 'Masculino') { const g = opts.texto && temTermo(opts.texto, /\bgestante|\bgravida|\bgravidez|\bgestacao/) || (hist[0] && diasEntre(hist[0].data, hojeStr()) < 200 && temTermo(hist[0].campos.subjetivo || '', /\bgestante|\besta gravida|\bgravidez atual/)); if (g) for (const x of l) if (['valproato', 'carbamazepina', 'topiramato', 'lítio', 'paroxetina', 'isotretinoína'].includes(x.p)) add('grave', `<b>${esc(x.p)} e “${esc(g)}” no relato</b>: risco para o feto. Rever a indicação.`, 'g' + x.p); else if (x.cls.has('bzd')) add('atencao', `<b>${esc(x.p)} e “${esc(g)}” no relato</b>: evitar uso contínuo na gestação.`, 'g' + x.p); }
+  if (p.sexo !== 'Masculino') { const g = opts.texto && temTermo(opts.texto, /\bgestante\b|\b(?:esta|estou|encontra-se) gravida|\bgravida de|\b(?:gravidez|gestacao) (?:atual|em curso|de \d+ (?:semanas?|meses))/) || (hist[0] && diasEntre(hist[0].data, hojeStr()) < 200 && temTermo(hist[0].campos.subjetivo || '', /\bgestante|\besta gravida|\bgravidez atual/)); if (g) for (const x of l) if (['valproato', 'carbamazepina', 'topiramato', 'lítio', 'paroxetina', 'isotretinoína'].includes(x.p)) add('grave', `<b>${esc(x.p)} e “${esc(g)}” no relato</b>: risco para o feto. Rever a indicação.`, 'g' + x.p); else if (x.cls.has('bzd')) add('atencao', `<b>${esc(x.p)} e “${esc(g)}” no relato</b>: evitar uso contínuo na gestação.`, 'g' + x.p); }
   if (tem('valproato') && fertil) add('grave', '<b>valproato em idade fértil</b>: teratogênico. Evitar; se indispensável, contracepção eficaz, Beta-hCG e termo registrado.');
   for (const n of ['topiramato', 'carbamazepina']) if (tem(n) && fertil) add('atencao', `<b>${n} em idade fértil</b>: teratogênico e pode reduzir o anticoncepcional. Conversar sobre contracepção.`);
   if (tem('lítio')) { if (fertil) add('lembrete', '<b>lítio</b> em idade fértil: conversar sobre gestação e contracepção.'); const h = procura(/insuficiencia renal|doenca renal|renal cronic/); if (h || id >= 65) add('atencao', `<b>lítio</b>${h ? `: “${esc(h.a)}” no prontuário` : ` aos ${id} anos`}. Função renal antes e litemia-alvo mais baixa.`); }
   if (tem('isotretinoína')) add('atencao', '<b>isotretinoína</b>: acompanhar humor e ideação suicida; teratogênica.');
-  const lam = um('lamotrigina'); if (lam && lam.novo && !(p.medicacoes || []).some(m => chaveMed(m.nome) === 'lamotrigina' && !m.fim)) { const mg = numBR((String(lam.i.dose || '').match(/[\d.,]+/) || [''])[0]) * unidadesDia(lam.i); if (mg > 25) add('grave', `<b>lamotrigina começando em ${fmtNum(mg)} mg/dia</b>: a bula começa com 25 mg/dia por 2 semanas (Stevens-Johnson). Se for continuação, ignore.`); }
+  const lam = um('lamotrigina'); if (lam && lam.novo && !(p.medicacoes || []).some(m => chaveMed(m.nome) === 'lamotrigina' && !m.fim)) { const mg = numBR((String(lam.i.dose || '').match(/[\d.,]+/) || [''])[0]) * (unidadesDia(lam.i) || 0); if (mg > 25) add('grave', `<b>lamotrigina começando em ${fmtNum(mg)} mg/dia</b>: a bula começa com 25 mg/dia por 2 semanas (Stevens-Johnson). Se for continuação, ignore.`); }
   const est = cl('estim');
   if (est.length) {
-    const nome = est[0].p, h = procura(/taquicard|palpita|arritm|cardiopat|hipertens[ao]|\bsopro|sincope/), ub = regs.filter(r => r.tipo === 'monitor' && (r.campos.pa || r.campos.fc)).sort(ordDesc)[0], s = opts.sinais || (ub && ub.data === hojeStr() ? ub.campos : {}), fc = numBR(s.fc), pa = interpPA(s.pa), hoje = [s.pa && 'PA ' + esc(s.pa), s.fc && 'FC ' + esc(s.fc)].filter(Boolean).join(', '), alto = (pa && pa.cls !== 'ok') || fc > 100;
+    const nome = est[0].p, h = procura(/taquicard|palpita|arritm|cardiopat|hipertens[ao]|\bsopro|sincope/), ub = regs.filter(r => r.tipo === 'monitor' && (r.campos.pa || r.campos.fc)).sort(ordDesc)[0], s = opts.sinais || (ub && ub.data === hojeStr() ? ub.campos : {}), fc = numBR(s.fc), pa = interpPA(s.pa), hoje = [s.pa && `PA ${esc(s.pa)}${pa && pa.cls !== 'ok' ? ` (${esc(pa.txt.toLowerCase().split(' (')[0])})` : ''}`, s.fc && `FC ${esc(s.fc)}${fc > 100 ? ' (acima de 100)' : ''}`].filter(Boolean).join(', '), alto = (pa && pa.cls !== 'ok') || fc > 100;
     const u = ub;
-    if (hoje && alto) add('atencao', `<b>${nome}</b>: hoje ${hoje}${fc > 100 ? ' (FC acima de 100)' : ''}${pa && pa.cls !== 'ok' ? `${fc > 100 ? ',' : ''} PA: ${esc(pa.txt.toLowerCase().split(' (')[0])}` : ''}. Rever antes de iniciar ou aumentar.${h ? ` Já houve “${esc(h.a)}” em ${fmtData(h.d)}.` : ''}`);
+    if (hoje && alto) add('atencao', `<b>${nome}</b>. Hoje: ${hoje}. Rever antes de iniciar ou aumentar.${h ? ` Já houve “${esc(h.a)}” em ${fmtData(h.d)}.` : ''}`);
     else if (h) add('atencao', `<b>${nome}</b>: há registro de “${esc(h.a)}” em ${fmtData(h.d)}.${hoje ? ` Hoje: ${hoje}.` : ' Conferir PA e frequência cardíaca antes e depois de iniciar.'}`);
     if (!hoje && (!u || diasEntre(u.data, hojeStr()) > 180)) add('atencao', `<b>${nome}</b>: sem PA ou frequência cardíaca registrada${u ? ' há mais de 6 meses' : ''}. A bula pede acompanhar as duas.`);
     if (cidCom(/^F(2\d|30|31)/)) add('atencao', `<b>${nome}</b>: há CID de psicose ou transtorno bipolar no prontuário. Risco de piora ou virada.`);
@@ -8783,7 +8843,7 @@ function checarPrescricao(itens, p, opts = {}) {
   if (cl('ad').length && cidCom(/^F3[01]/) && !l.some(x => ['lítio', 'valproato', 'lamotrigina', 'carbamazepina'].includes(x.p) || x.cls.has('ap'))) add('atencao', '<b>Antidepressivo com CID de bipolar</b> e sem estabilizador ou antipsicótico em uso: risco de virada.');
   if (cl('ap').length && cidCom(/^F0[0-3]|^G30/)) add('grave', `<b>${esc(cl('ap')[0].p)} em demência</b>: alerta de bula de maior mortalidade em idosos. Menor dose e reavaliar em semanas.`);
   if (id !== null && id >= 65) { if (cl('bzd').length) add('atencao', `<b>${esc(cl('bzd')[0].p)} aos ${id} anos</b>: maior risco de queda, confusão e fratura (critérios de Beers).`); if (cl('tric').length) add('atencao', `<b>${esc(cl('tric')[0].p)} aos ${id} anos</b>: efeito anticolinérgico, queda e arritmia (critérios de Beers).`); if (cl('isrs').length || cl('irsn').length) add('lembrete', `Antidepressivo aos ${id} anos: dosar sódio nas primeiras semanas.`); }
-  for (const x of l) { if (x.fonte && !opts.tudo) continue; const mg = numBR((String(x.i.dose || '').match(/[\d.,]+/) || [''])[0]); if (!/mg(?!\/)/i.test(x.i.dose || '') || !(mg > 0)) continue; const dia = mg * unidadesDia(x.i);
+  for (const x of l) { if (x.fonte && !opts.tudo) continue; const mg = numBR((String(x.i.dose || '').match(/[\d.,]+/) || [''])[0]); if (!/mg(?!\/)/i.test(x.i.dose || '') || !(mg > 0)) continue; const dia = mg * (unidadesDia(x.i) || 1);   // sem saber a posologia, vale pelo menos uma unidade
     if (x.p === 'citalopram' && (dia > 40 || (dia > 20 && id >= 60))) add('atencao', `<b>citalopram ${fmtNum(dia)} mg/dia</b>: acima do máximo de bula (40 mg; 20 mg a partir dos 60 anos) por risco de QT.`);
     if (x.p === 'escitalopram' && (dia > 20 || (dia > 10 && id >= 65))) add('atencao', `<b>escitalopram ${fmtNum(dia)} mg/dia</b>: acima do máximo de bula (20 mg; 10 mg em idosos).`); }
   if (cl('ad').length && id !== null && id < 25) add('lembrete', `Antidepressivo aos ${id} anos: acompanhar ideação suicida e agitação nas primeiras semanas e a cada mudança de dose (alerta de bula até 24 anos).`);
@@ -8810,15 +8870,20 @@ const RE_SAL = /^(?:[oa] )?(?:(?:carbonato|cloridrato|maleato|hemifumarato|fumar
 // O que PODE sobrar na linha depois de tirar remédio, dose e esquema. Qualquer outra coisa ("em dias alternados", "só se", "tirar", "da manhã") manda a linha para conferência.
 const RE_SOBRA = /^[\s().,;:=–-]*(uso continuo|continuo|mantid[oa]|manter|hoje|via oral|vo|1 caixa|2 caixas|fazer pa)?[\s().,;:–-]*$/;
 const RE_LIVRE = /^\(?(uso continuo|sos\b.*|se (crise|insonia|necessario|ansiedade|agitacao)\b.*|(0?\d+([.,]\d+)?|[½¼]|1\/[24]|meio|meia|um|uma|dois|duas)\s*(cps?|cpr|comp\w*|caps\w*|gotas?)\b.*|((pela|de|a|à) )?(manha|noite|tarde)|ao deitar|antes de dormir)[\s.)]*$/;
-const RE_FIM = /\b(tirar|tirei|cessar|off|contraindic\w*|previ[oa]|prévi[oa]|suspen\w*|alergi\w*|alternad\w*|exceto|menos)\b/;
+const RE_FIM = /\b(paus\w*|recus\w*|antes (era|eram|de ontem)|era|eram|acabar|trocar|tirar|tirei|cessar|off|contraindic\w*|previ[oa]|prévi[oa]|suspen\w*|alergi\w*|alternad\w*|exceto|menos)\b/;
 // Título que muda o sentido das linhas de baixo: "Suspender:", "Medicações prévias:", "Se não melhorar:"
-const RE_CABECA = /^(suspen\w*|retirar|interromper|parar|troc\w*|substitu\w*|se|caso|considerar|avaliar|previ\w*|ja usou|usou|historico|medicac\w* (em uso )?(previ|suspens|anterior)\w*|uso previo|alternativa|plano b|futuro|proxim\w*)\b/;
+const RE_CABECA = /^(uso (anterior|passado|pregresso)|nao toler\w*|a suspender|desmame|retirada|nao (usar|tolerou|respondeu|iniciar)|evitar|contraindic\w*|alergi\w*|falhas?|ja (tentou|fez)|opc\w*|sem resposta|suspen\w*|retirar|interromper|parar|troc\w*|substitu\w*|se|caso|considerar|avaliar|previ\w*|ja usou|usou|historico|medicac\w* (em uso )?(previ|suspens|anterior)\w*|uso previo|alternativa|plano b|futuro|proxim\w*)\b/;
 function lerConduta(txt) {
-  const meds = [], duvida = []; let cabeca = false;
+  const meds = [], duvida = []; let cabeca = false, fixa = false, ult = -1, antes = '';
   for (const bruta of String(txt || '').split('\n')) {
-    let l = bruta.trim().replace(/^(\d{1,2}\s*[).:]\s*|\d{1,2}\s*[–-]\s+|[-•*▪]\s*)/, ''); if (!l) { cabeca = false; continue; }
+    let l = bruta.trim().replace(/^(\d{1,2}\s*[).:]\s*|\d{1,2}\s*[–-]\s+|[-•*▪]\s*)/, ''); if (!l) { if (!fixa) cabeca = false; continue; }
     const n = semAcento(l), pr = principiosDe(l), doses = n.replace(/\d+(?:[.,]\d+)?\s*(?:mg|mcg)?\s*(?:para|p\/|pra|→|->)\s*(?=\d)/, '').match(/\d+(?:[.,]\d+)?\s*(?:mg|mcg)(?!\/)/g) || [];
-    if (!pr.length && !RE_DOSE.test(l)) { if (/:\s*$/.test(l)) cabeca = RE_CABECA.test(n); else if (RE_CABECA.test(n) && n.length < 30) cabeca = true; continue; }
+    if (!pr.length && meds.length && ult === meds.length) {   // linha que continua a de cima
+      const u = meds[meds.length - 1], e = /^\(?[\d½¼.,/ –—-]+\)?[\s.]*$/.test(l) && lerEsquema(l);
+      if (e && !u.suspende) { if (!u.esquema && !u.livre && !u.gotas && !/\/ml/i.test(u.dose) && e.split('-').every(v => valorQtd(v) <= 6) && /[1-9½¼]/.test(e)) u.esquema = e; else { meds.pop(); duvida.push(antes + ' / ' + l); } continue; }
+      if (/^(por \d|ate |e (parar|suspend)|suspend|parar|depois|em seguida|em dias|dias? (sim|alternad)|se |aument|reduz|a partir|so (na|no|em|se)|(usar|tomar) so|somente|apenas|quando)/.test(n)) { meds.pop(); duvida.push(antes + ' / ' + l); continue; }
+    }
+    if (!pr.length && !RE_DOSE.test(l)) { if (/:\s*$/.test(l)) cabeca = fixa = RE_CABECA.test(n); else if (RE_CABECA.test(n) && n.length < 30) cabeca = true; continue; }
     const naoLi = () => duvida.push(bruta.trim()); if (cabeca) { naoLi(); continue; }
     if (/^(explico|orient|solicit|encaminh|exames?\b|retorno|relatorio|atestado|psicoterapia|colher|dosar|litemia)/.test(n)) continue;
     const ini = /^(suspendo|suspender|suspensa|suspenso|interromper|interrompo|retirar|retiro)\b/.test(n);
@@ -8844,11 +8909,11 @@ function lerConduta(txt) {
     if (!ini) {
       const gt = /\bgotas?\b/i.test(l) || /\/ml/i.test(d ? d[0] : ''), sr = semAcento(resto);
       if (/(\b(em|a|ate|por|desde)|\d|[\/>+-])$/.test(semAcento(nome)) && !RE_SUFIXO.test(nome.split(' ').pop()) || /^\s*[\/+-]\s*\d+([.,]\d+)?\s*(mg|mcg)/.test(sr) || RE_FIM.test(sr)) { naoLi(); continue; }
-      if (esquema) { const q = esquema.split('-').map(valorQtd); if (!q.some(x => x > 0) || q.some(x => x > (gt ? 40 : 6)) || !RE_SOBRA.test(sr.replace(RE_ESQ, '$1'))) { naoLi(); continue; } }
+      if (esquema) { const q = esquema.split('-').map(valorQtd); if (!q.some(x => x > 0) || q.some(x => x > (gt ? 40 : 6) || (gt && x % 1)) || !RE_SOBRA.test(sr.replace(RE_ESQ, '$1'))) { naoLi(); continue; } }
       else if (sr.trim() && !RE_SOBRA.test(sr) && !RE_LIVRE.test(sr.replace(/^[\s:,;.)–-]+/, '').trim())) { naoLi(); continue; }
     }
     meds.push({nome: nome === nome.toUpperCase() ? nome.toLowerCase().replace(/(^|[\s/(])([a-zà-ú])/g, (_, a, b) => a + b.toUpperCase()).replace(/\b(Xr|Cr|Sr|Er|Od|Xl|La|Sl|Odt)\b/g, x => x.toUpperCase()) : nome,
-      dose: para ? `${para[1]} ${para[2].toLowerCase()}` : d ? `${d[1]} ${d[2].toLowerCase().replace('/ml', '/mL')}` : '', esquema, livre: esquema ? '' : resto.replace(/^[\s:,;.)–-]+/, '').trim(), gotas: /\bgotas?\b/i.test(l), suspende: ini});
+      dose: para ? `${para[1]} ${para[2].toLowerCase()}` : d ? `${d[1]} ${d[2].toLowerCase().replace('/ml', '/mL')}` : '', esquema, livre: esquema ? '' : resto.replace(/^[\s:,;.)–-]+/, '').trim(), gotas: /\bgotas?\b/i.test(l), suspende: ini}); ult = meds.length; antes = bruta.trim();
   }
   return {meds, duvida};
 }
@@ -8897,31 +8962,57 @@ async function aplicarMudancas(p, ms, data) {
 function depoisDaConsulta(id) {
   const r = S.dados.records.find(x => x.id === id); if (!r || !['primeira', 'evolucao'].includes(r.tipo)) return;
   const p = paciente(r.patientId), {meds, duvida} = lerConduta(r.campos.conduta), recente = r.data >= somarDias(hojeStr(), -7);
-  const ms = recente ? mudancasDaConduta(p, meds) : [], presc = meds.filter(m => !m.suspende), ret = retornoPrevisto(p.id), prev = ret && ret.ult.id === r.id ? ret.prev : null;
+  const ms = recente ? mudancasDaConduta(p, meds) : [], presc = meds.filter(m => !m.suspende), ret = retornoPrevisto(p.id), prev = ret && ret.ult.id === r.id ? ret.prev : null, ft = passosFeitos(r), ja = k => ft[k] ? '✓ ' : '';
+  S.fluxo = r.id;
   const linha = (x, i) => { const nm = x.m ? `<b>${esc(x.m.nome)}</b> ${esc(x.m.dose)}${x.m.esquema ? ' (' + esc(x.m.esquema) + ')' : ''}` : `<b>${esc(x.ex.nome)}</b> ${esc(x.ex.dose || '')}`;
     const t = {nova: 'incluir em “Medicações em uso”', mudar: `atualizar${x.mudaDose ? ` (era ${esc(x.ex && x.ex.dose || 'sem dose')})` : ' a posologia'}`, suspender: 'suspender', igual: 'já está em uso, sem mudança', fora: 'não aparece na conduta. Suspender?'}[x.tipo] + (x.nota ? ` (${esc(x.nota)})` : '');
     return x.tipo === 'igual' ? `<div class="dc-l"><span class="dc-ok">✓</span><span>${nm}<small>${t}</small></span></div>` : `<label class="dc-l"><input type="checkbox" data-dc="${i}"${x.on ? ' checked' : ''}><span>${nm}<small>${t}</small></span></label>`; };
-  modal(`<h2>Consulta salva. E agora?</h2>
+  modal(`<h2>${Object.values(ft).some(Boolean) ? 'Próximos passos' : 'Consulta salva. E agora?'}</h2>
     <p style="margin-top:0" class="ag-suave">${esc(p.nome)} · ${fmtData(r.data)}</p>
-    ${ms.length ? `<h3 class="dc-h">Medicações lidas da conduta</h3>${ms.map(linha).join('')}<p class="ag-suave" style="font-size:.85rem;margin:.4rem 0 0">Confira. Os itens marcados serão aplicados ao continuar.</p>` : meds.length || duvida.length || !recente ? '' : '<p class="ag-suave">Não encontrei medicação com dose na conduta. Para eu ler, escreva por exemplo: <b>Sertralina 50 mg (1-0-0)</b>.</p>'}
+    ${ms.length ? `<h3 class="dc-h">Medicações lidas da conduta</h3>${ms.map(linha).join('')}${ms.some(x => x.tipo !== 'igual') ? '<p class="ag-suave" style="font-size:.85rem;margin:.4rem 0 0">Confira. Os itens marcados serão aplicados ao continuar.</p>' : ''}` : meds.length || duvida.length || !recente ? '' : '<p class="ag-suave">Não encontrei medicação com dose na conduta. Para eu ler, escreva por exemplo: <b>Sertralina 50 mg (1-0-0)</b>.</p>'}
     ${recente && duvida.length ? `<div class="chk"><div class="chk-a"><b>Não li com segurança: ajuste à mão em “Medicações em uso”</b><ul>${duvida.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>` : ''}
     <h3 class="dc-h">Próximo passo</h3>
     <div class="dc-b">
-      ${presc.length ? '<button class="btn pri" data-p="receita">Receita com estes itens</button>' : '<button class="btn" data-p="receita">Fazer receita</button>'}
-      <button class="btn" data-p="relatorio">Relatório médico</button>
-      <button class="btn" data-p="retorno">Marcar retorno${prev ? ` (~${fmtData(prev).slice(0, 5)})` : ''}</button>
-      <button class="btn" data-p="resumo">Resumo para o paciente</button>
-      <button class="btn" data-p="exames">Pedir exames</button>
+      ${presc.length ? `<button class="btn${ft.receita ? '' : ' pri'}" data-p="receita">${ja('receita')}Receita com estes itens</button>` : `<button class="btn" data-p="receita">${ja('receita')}Fazer receita</button>`}
+      <button class="btn" data-p="relatorio">${ja('relatorio')}Relatório médico</button>
+      <button class="btn" data-p="retorno">${ja('retorno')}Marcar retorno${prev ? ` (~${fmtData(prev).slice(0, 5)})` : ''}</button>
+      <button class="btn" data-p="resumo">${ja('resumo')}Resumo para o paciente</button>
+      <button class="btn" data-p="exames">${ja('exames')}Pedir exames</button>
     </div>
-    <div class="acoes"><button class="btn" data-m="nao">Fechar sem aplicar</button><button class="btn pri" data-m="ok">${ms.some(x => x.tipo !== 'igual') ? 'Aplicar e fechar' : 'Concluir'}</button></div>`, (m, fechar) => {
+    <div class="acoes">${ms.some(x => x.tipo !== 'igual') ? '<button class="btn" data-m="nao">Não aplicar</button><button class="btn pri" data-m="ok">Aplicar e fechar</button>' : '<button class="btn" data-m="nao">Fechar</button>'}</div>`, (m, fechar) => {
     m.querySelectorAll('[data-dc]').forEach(c => c.addEventListener('change', () => { ms[+c.dataset.dc].on = c.checked; }));
     m.querySelector('[data-m=nao]').onclick = fechar;
     let indo = false;
     const ir = fn => async () => { if (indo || !S.chave) return; indo = true; const n = await aplicarMudancas(p, ms, r.data); if (!S.chave) return; fechar(); if (n) render(); fn(n); };
-    m.querySelector('[data-m=ok]').onclick = ir(n => aviso(n ? `Medicações em uso: ${pl(n, 'mudança aplicada', 'mudanças aplicadas')}.` : 'Tudo certo.'));
+    const bOk = m.querySelector('[data-m=ok]'); if (bOk) bOk.onclick = ir(n => aviso(n ? `Medicações em uso: ${pl(n, 'mudança aplicada', 'mudanças aplicadas')}.` : 'Tudo certo.'));
     const em = {receita: () => receitaDaConduta(p, presc), relatorio: () => { abrirDocumento(p.id); escolherModeloDoc('rel_objetivo'); }, exames: () => abrirDocumento(p.id), resumo: () => resumoParaPaciente(p, presc, prev),
       retorno: () => agLigada() ? agNovo({paciente: p, data: prev && prev >= agHoje() ? prev : '', soDia: true}) : aviso('A Agenda do app ainda não está ligada neste aparelho.')};
     m.querySelectorAll('[data-p]').forEach(b => b.onclick = ir(em[b.dataset.p]));
+  });
+}
+// Quantidade calculada pelo esquema: aparece como botão, nunca preenche sozinha. Só para posologia fixa em comprimido ou cápsula.
+function sugQtd(it, i) {
+  if (!it || (it.qtd || '').trim() || RE_TITULA.test(it.pos || '')) return '';
+  const cap = /c[aá]ps/i.test((it.pos || '') + (it.forma || '')), un = cap ? ['cápsula', 'cápsulas'] : ['comprimido', 'comprimidos']; if (!cap && !/comprimid|\bcps?\b/i.test((it.pos || '') + (it.forma || ''))) return '';
+  const dia = unidadesDia(it), curto = principiosDe(it.nome).some(x => x.cls.has('estim') || x.cls.has('bzd')) || exigeNotificacao(it.nome); if (!(dia > 0 && dia <= 12)) return '';
+  return (curto ? [30] : [30, 60]).map(d => { const q = Math.ceil(dia * d - 1e-9); return `<button type="button" class="btn sm" data-act="rx-qtd" data-i="${i}" data-q="${q} ${un[q === 1 ? 0 : 1]}" data-f="${un[0]}">${d} dias: ${q} ${un[1]}</button>`; }).join('');
+}
+// O que já foi feito depois desta consulta (lido do prontuário, então vale também ao voltar mais tarde)
+function passosFeitos(r) {
+  const regs = registrosDe(r.patientId).filter(x => !anulado(x) && (x.criadoEm || '') >= (r.criadoEm || '') && x.id !== r.id), doc = re => regs.some(x => x.tipo === 'documento' && re.test(semAcento(`${x.campos.tipoDoc || ''} ${x.campos.titulo || ''}`)));
+  return {receita: regs.some(x => x.tipo === 'receita'), relatorio: doc(/relatorio|laudo/), exames: doc(/exame/), resumo: (S.dados.audit || []).some(a => a.acao === 'Resumo para o paciente' && a.pid === r.patientId && (a.em || '') >= (r.criadoEm || '')),
+    retorno: ((S.agApp || {}).reservas || []).some(x => x.status === 'confirmada' && x.data > r.data && (agFichaDe(x) || {}).id === r.patientId)};
+}
+// Sair da tela pelos menus: avisa se há algo digitado que não vira rascunho
+function sairCom(fn) {
+  if (S.sujo && TELAS_SEM_RASCUNHO.has(S.view.nome)) return confirmar({titulo: 'Sair sem salvar?', texto: 'O que você digitou nesta tela ainda não foi salvo e será perdido.', ok: 'Sair sem salvar', nao: 'Continuar aqui', perigo: true}).then(ok => { if (ok) { S.sujo = false; fn(); } });
+  gravarRascunhoJa(); fn();
+}
+function menuMais() {
+  const l = [['ir', 'backup', '⇅ Backup' + (precisaBackup() ? ' (há novidade sem backup)' : '')], ['ir', 'config', '⚙ Ajustes'], ['ir', 'auditoria', '☰ Acessos'], ['ir-para', '', '🔎 Ir para (paciente ou ação)']];
+  modal(`<h2>Mais</h2><div class="ir-l">${l.map(([a, v, t]) => `<button type="button" data-a="${a}" data-v="${v}">${esc(t)}</button>`).join('')}</div><div class="acoes"><button class="btn" data-m="nao">Fechar</button></div>`, (m, fechar) => {
+    m.querySelector('[data-m=nao]').onclick = fechar;
+    m.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { fechar(); b.dataset.a === 'ir' ? sairCom(() => ACOES.ir({v: b.dataset.v})) : irPara(); });
   });
 }
 function receitaDaConduta(p, presc) {
@@ -8940,10 +9031,11 @@ function resumoParaPaciente(p, presc, prev) {
   modal(`<h2>Resumo para o paciente</h2><p style="margin-top:0">Revise antes de mandar. O diagnóstico não entra. A mensagem cita os remédios: confirme se o número é só dele${p.telefone ? ` (<b>${esc(p.telefone)}</b>)` : ''}.</p>
     <label class="f"><span>Mensagem</span><textarea id="m-res" rows="12">${esc(txt)}</textarea></label>
     <div class="acoes"><button class="btn" data-m="nao">Fechar</button><button class="btn" data-m="copiar">Copiar</button>${tel.length >= 12 ? '<button class="btn pri" data-m="zap">Abrir no WhatsApp</button>' : ''}</div>`, (m, fechar) => {
+    const rf = S.fluxo && S.dados.records.find(x => x.id === S.fluxo && x.patientId === p.id), volta = () => { fechar(); if (rf) depoisDaConsulta(rf.id); };   // veio da consulta: volta aos próximos passos
     const v = () => m.querySelector('#m-res').value, reg = c => { auditar('Resumo para o paciente', c, p.id); salvar(); };
-    m.querySelector('[data-m=nao]').onclick = fechar;
+    m.querySelector('[data-m=nao]').onclick = volta;
     m.querySelector('[data-m=copiar]').onclick = async () => { try { await navigator.clipboard.writeText(v()); aviso('Mensagem copiada.'); reg('copiado'); } catch (e) { aviso('Não consegui copiar. Selecione o texto e copie.'); } };
-    const z = m.querySelector('[data-m=zap]'); if (z) z.onclick = () => { window.open(`https://wa.me/${tel}?text=${encodeURIComponent(v())}`, '_blank', 'noopener,noreferrer'); reg('aberto no WhatsApp'); fechar(); };
+    const z = m.querySelector('[data-m=zap]'); if (z) z.onclick = () => { window.open(`https://wa.me/${tel}?text=${encodeURIComponent(v())}`, '_blank', 'noopener,noreferrer'); reg('aberto no WhatsApp'); volta(); };
   });
 }
 
@@ -8959,7 +9051,7 @@ function conferirRegistro(r) {
   const c = r.campos || {}, p = paciente(r.patientId), out = [], ex = c.exame || '';
   for (const [a, b, rot] of CONTRADICOES_EEM) { const te0 = semAcento(ex), mx = te0.match(a), x = mx && palavraInteira(ex, te0, mx.index, mx[0].length), y = temTermo(ex, b, rot !== 'sensopercepção'); if (x && y) out.push(`Exame mental, ${rot}: aparecem “${esc(x)}” e “${esc(y)}”.`); }
   const fem = /\b(normoprosexica|eutimica|normobulica|colaborativa|orientada auto)\b/, masc = /\b(normoprosexico|eutimico|normobulico|colaborativo|orientado auto)\b/, te = semAcento(ex);
-  if ((p.sexo === 'Masculino' && fem.test(te)) || (p.sexo === 'Feminino' && masc.test(te))) out.push(`Exame mental no gênero trocado (cadastro: ${esc(p.sexo.toLowerCase())}).`);
+  if ((p.sexo === 'Masculino' && fem.test(te)) || (p.sexo === 'Feminino' && masc.test(te.replace(/(humor|afeto|pensamento) (eutimico|normoprosexico)/g, '')))) out.push(`Exame mental no gênero trocado (cadastro: ${esc(p.sexo.toLowerCase())}).`);
   const relato = [c.subjetivo, c.queixa, c.hda, c.avaliacao].filter(Boolean).join('\n'), risco = temRisco(relato);
   if (!c.ris_ideacao) out.push(risco ? `O relato cita “${esc(risco)}” e a <b>ideação suicida não foi preenchida</b>.` : 'Ideação suicida não preenchida.');
   else if (c.ris_ideacao === 'Ausente' && risco) out.push(`O relato cita “${esc(risco)}” e a ideação está como “Ausente”.`);
@@ -8970,7 +9062,7 @@ function conferirRegistro(r) {
 }
 function textoConferencia(r) {
   const cf = conferirRegistro(r); if (!['primeira', 'evolucao'].includes(r.tipo)) return '';
-  const p = paciente(r.patientId), {meds} = lerConduta(r.campos.conduta), ck = meds.length ? checarPrescricao(meds.filter(m => !m.suspende), p, {texto: [r.campos.subjetivo, r.campos.adesao, r.campos.ant_clinicos].filter(Boolean).join('\n'), suspensos: meds.filter(m => m.suspende).map(m => m.nome), sinais: r.sinais, cid: r.cid}) : [];
+  const p = paciente(r.patientId), {meds} = lerConduta(r.campos.conduta), ck = meds.length ? checarPrescricao(meds.filter(m => !m.suspende), p, {texto: [r.campos.subjetivo, r.campos.adesao, r.campos.ant_clinicos].filter(Boolean).join('\n'), suspensos: meds.filter(m => m.suspende).map(m => m.nome), sinais: r.sinais, cid: r.cid, id: r.editId}) : [];
   return (cf.length ? `<div class="chk"><div class="chk-a"><b>Vale conferir</b><ul>${cf.map(x => `<li>${x}</li>`).join('')}</ul></div></div>` : '') + htmlChecagem(ck);
 }
 
@@ -9094,7 +9186,7 @@ function irPara() {
     const inp = m.querySelector('#m-ir'), box = m.querySelector('#m-ir-l'); let ls = [], sel = 0;
     const des = () => { const q = semAcento(inp.value.trim()); ls = [...(q && (!S.discreto || q.length >= 4) ? S.dados.patients.filter(x => ativo(x) && casaPaciente(x, q)).slice(0, 7) : S.discreto ? [] : pacientesRecentes().slice(0, 4)).map(x => [x.nome, () => abrirPaciente(x.id), 'Paciente']), ...acoes.filter(a => !q || q.split(/\s+/).every(t => semAcento(a[0]).includes(t)))].slice(0, 12); sel = Math.min(sel, Math.max(0, ls.length - 1));
       box.innerHTML = ls.map((x, i) => `<button type="button" role="option" aria-selected="${i === sel}" class="${i === sel ? 'on' : ''}" data-i="${i}">${esc(x[0])}${x[2] ? `<small>${x[2]}</small>` : ''}</button>`).join('') || '<div class="vazio" style="padding:1rem">Nada encontrado.</div>'; };
-    const vai = i => { const x = ls[i]; if (!x) return; fechar(); if (S.sujo && TELAS_SEM_RASCUNHO.has(S.view.nome)) return confirmar({titulo: 'Sair sem salvar?', texto: 'O que você digitou nesta tela ainda não foi salvo e será perdido.', ok: 'Sair sem salvar', nao: 'Continuar aqui', perigo: true}).then(ok => { if (ok) { S.sujo = false; x[1](); } }); gravarRascunhoJa(); x[1](); };
+    const vai = i => { const x = ls[i]; if (!x) return; fechar(); sairCom(x[1]); };
     inp.addEventListener('input', () => { sel = 0; des(); });
     inp.addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : ls.length - 1)) % (ls.length || 1); des(); } else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); vai(sel); } });
     box.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) vai(+b.dataset.i); });
@@ -9104,8 +9196,10 @@ function irPara() {
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && String(e.key).toLowerCase() === 'k' && S.chave) { e.preventDefault(); irPara(); } });
 
 /* ---- modo discreto (tela compartilhada ou paciente ao lado) e cortina ao sair do app ---- */
-function alternarDiscreto() { S.discreto = !S.discreto; document.body.classList.toggle('discreto', S.discreto); const b = $('#b-discreto'); if (b) { b.classList.toggle('on', S.discreto); b.setAttribute('aria-pressed', S.discreto); } aviso(S.discreto ? 'Modo discreto ligado: os nomes dos outros pacientes ficam escondidos.' : 'Modo discreto desligado.'); }
-document.addEventListener('visibilitychange', () => { document.body.classList.toggle('cortina', document.visibilityState === 'hidden'); });
+try { if (sessionStorage.getItem('discreto') === '1') { S.discreto = true; document.body.classList.add('discreto'); } } catch (e) {}
+function alternarDiscreto() { S.discreto = !S.discreto; try { sessionStorage.setItem('discreto', S.discreto ? '1' : ''); } catch (e) {} document.body.classList.toggle('discreto', S.discreto); const b = $('#b-discreto'); if (b) { b.classList.toggle('on', S.discreto); b.setAttribute('aria-pressed', S.discreto); } aviso(S.discreto ? 'Modo discreto ligado: os nomes dos outros pacientes ficam escondidos.' : 'Modo discreto desligado.'); }
+document.addEventListener('visibilitychange', () => { document.body.classList.toggle('cortina', document.visibilityState === 'hidden'); if (document.visibilityState === 'hidden') gravarRascunhoJa(); });
+window.addEventListener('pagehide', () => gravarRascunhoJa());
 window.addEventListener('pageshow', () => document.body.classList.remove('cortina'));
 
 /* ---- cópias de segurança automáticas ----
@@ -9121,9 +9215,9 @@ async function copiaDoDia(cofre) {
 }
 async function apagarCopias() { try { for (const x of (await Store.get('copias')) || []) await Store.del('copia-' + x.dia); await Store.del('copias'); await Store.del('cofre-outra'); S._copias = []; } catch (e) {} }
 async function recuperarCopia(dia) {
-  const c = await Store.get('copia-' + dia); if (!c) return aviso('Essa cópia não está mais neste aparelho.');
-  if (!(await confirmar({titulo: 'Recuperar desta cópia?', texto: `Vou juntar a cópia de <b>${fmtData(dia)}</b> com os dados de agora. Volta o que estiver faltando; nada é apagado.`, ok: 'Recuperar'}))) return;
-  try { await importarObjeto({app: 'prontuario', formato: 1, ...c}, 'cópia deste aparelho de ' + fmtData(dia)); } catch (e) { aviso(e.message, 6000); }
+  const c = await Store.get(dia === 'outra' ? 'cofre-outra' : 'copia-' + dia); if (!c) return aviso('Essa cópia não está mais neste aparelho.');
+  if (!(await confirmar({titulo: 'Recuperar desta cópia?', texto: `Vou juntar a cópia ${dia === 'outra' ? 'da outra janela' : `de <b>${fmtData(dia)}</b>`} com os dados de agora. Volta o que estiver faltando; nada é apagado.`, ok: 'Recuperar'}))) return;
+  try { await importarObjeto({app: 'prontuario', formato: 1, ...c}, 'cópia deste aparelho ' + (dia === 'outra' ? '(outra janela)' : 'de ' + fmtData(dia))); if (dia === 'outra') { await Store.del('cofre-outra'); S._outra = false; render(); } } catch (e) { aviso(e.message, 6000); }
 }
 async function bkLiberado() { const h = await pastaBk(); try { return !!h && (await h.queryPermission({mode: 'readwrite'})) === 'granted'; } catch (e) { return false; } }
 async function pastaBk() { if (S._pastaBk === undefined) S._pastaBk = (await Store.get('pastaBackup')) || null; return S._pastaBk; }
@@ -9152,15 +9246,17 @@ async function escolherPastaBk() {
   catch (e) { if (e.name !== 'AbortError') aviso('O navegador não deixa usar essa pasta. Escolha uma subpasta, por exemplo Documentos\\Backup Principal.', 7000); }
 }
 function cartaoCopias() {
-  if (S._copias === undefined || S._pastaBk === undefined) Promise.all([Store.get('copias'), bkLiberado()]).then(([l, lib]) => { S._copias = l || []; S._bkLib = lib; if (S.chave && S.view.nome === 'backup') render(); });
+  if (S._copias === undefined || S._pastaBk === undefined || S._outra === undefined) Promise.all([Store.get('copias'), bkLiberado(), Store.get('cofre-outra')]).then(([l, lib, o]) => { S._outra = !!o; S._copias = l || []; S._bkLib = lib; if (S.chave && S.view.nome === 'backup') render(); });
   const l = S._copias || [];
   return `${temPasta() ? `<div class="card"><h2>Backup automático neste computador</h2><p style="margin-top:0">${S._pastaBk ? `${S._bkLib === false ? '<b class="r20-a">Falta a permissão do navegador:</b> toque em “Fazer agora” e escolha permitir em todas as visitas. ' : ''}Pasta: <b>${esc(S._pastaBk.name)}</b>. Quando há novidade, salvo sozinho a cada 12 horas e guardo os 10 últimos, criptografados.` : 'Escolha uma pasta uma vez e o backup passa a sair sozinho. Se for uma pasta do Google Drive ou do OneDrive no computador, ele já sobe para a nuvem, criptografado.'}</p>
       <div class="row"><button class="btn${S._pastaBk ? '' : ' pri'}" data-act="bk-pasta">${S._pastaBk ? 'Trocar a pasta' : 'Escolher a pasta'}</button>${S._pastaBk ? '<button class="btn pri" data-act="bk-agora">Fazer agora</button>' : ''}</div></div>` : ''}
+    ${S._outra ? '<div class="card"><h2>Versão de outra janela</h2><p style="margin-top:0">Não foi possível juntar sozinho.</p><button class="btn pri" data-act="copia-recuperar" data-dia="outra">Recuperar</button></div>' : ''}
     ${l.length ? `<div class="card"><h2>Cópias deste aparelho</h2><p style="margin-top:0">Como os dados estavam no primeiro acesso de cada dia. Servem para recuperar algo que sumiu; não substituem o backup fora do aparelho.</p>${l.map(x => `<div class="ret-item"><div><b>${fmtData(x.dia)}</b><small style="display:block;color:var(--suave)">guardada ${fmtDataHora(x.em)}</small></div><button class="btn sm" data-act="copia-recuperar" data-dia="${esc(x.dia)}">Recuperar</button></div>`).join('')}</div>` : ''}`;
 }
 setInterval(() => { if (S.chave) backupAutomatico(false); }, 10 * 60000);
 
 const ACOES_FAC = {
+  'bg-mostrar': () => $('#bg-res').classList.add('mostra'),
   'ir-para': () => irPara(), 'discreto': () => alternarDiscreto(),
   'md-atender': d => { const r = agReserva(d.id), p = r && agFichaDe(r); if (p) abrirRegistro(registrosDe(p.id).some(x => ['primeira', 'evolucao', 'doctoralia'].includes(x.tipo) && !anulado(x)) ? 'evolucao' : 'primeira', p.id); },
   'rasc-abrir': d => { const x = S.dados.drafts[d.k]; if (!x) return render(); if (x.editId) return editarRegistro(x.editId); S.rascunho = x; S.view = {nome: 'registro', pid: x.patientId}; render(); },
@@ -9194,6 +9290,8 @@ const ACOES = {
   'abrir-paciente': d => abrirPaciente(d.id),
   'novo-registro': d => abrirRegistro(d.tipo, d.pid, d.ref),
   'nova-receita': d => abrirReceita(d.pid),
+  'rx-qtd': d => { const it = S.receitaRasc.itens[Number(d.i)]; it.qtd = d.q; if (!(it.forma || '').trim()) it.forma = d.f; rerenderReceita(); },
+  'menu-mais': () => menuMais(),
   'rx-mais': () => { S.receitaRasc.itens.push(itemVazio()); rerenderReceita(); },
   'rx-tirar': d => { S.receitaRasc.itens.splice(Number(d.i), 1); rerenderReceita(); },
   'rx-copiar': () => { const r = S.receitaRasc; r.itens = r.itens.filter(i => (i.nome || '').trim()).concat(r.sugestoes.map(x => ({...x}))); r.sugestoes = null; rerenderReceita(); },
