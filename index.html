@@ -560,6 +560,22 @@ body.cortina::after{content:'';position:fixed;inset:0;z-index:9999;background:li
 .agf p{margin:.1rem 0;overflow-wrap:anywhere}
 .agf .agf-obs{white-space:pre-wrap}
 .agf-largo{grid-column:1/-1}
+/* 1.43.0: presença e semanas de retorno */
+.agp-b{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:.4rem;margin:.2rem 0 .3rem}
+.agp-b .btn{min-height:52px;font-weight:600;font-size:.9rem;padding:.3em .1em;justify-content:center;line-height:1.2}
+.agp-b .btn.on{background:var(--musgo);border-color:var(--musgo);color:#fff}
+.agp-b .btn.agp-nao_responde.on{background:var(--terracota);border-color:var(--terracota)}
+.agp-b .btn.agp-remarcar.on{background:var(--azul);border-color:var(--azul)}
+.agp-c{display:flex;gap:.6rem;align-items:center;min-height:44px;cursor:pointer}
+.agp-c input{width:20px;height:20px;min-height:0;flex:none;margin:0}
+.agp-c small{display:block;color:var(--suave)}
+.agf .agp-n{font-size:.88rem}
+.sem-ret{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:-.2rem 0 .2rem}
+.sem-rot{font-size:.85rem;color:var(--suave);margin-right:.2rem}
+.sem-b{border:1px solid var(--linha);background:#fff;color:var(--texto);border-radius:10px;min-width:44px;min-height:44px;font:inherit;font-weight:600;cursor:pointer;font-variant-numeric:tabular-nums}
+.sem-b:hover{background:var(--musgo-claro);color:var(--texto)}
+.sem-b.on{background:var(--musgo);border-color:var(--musgo);color:#fff}
+.sem-data{font-size:.9rem;margin:.1rem 0 .8rem;min-height:1.3em;color:var(--suave)}
 .agf-botoes{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:.4rem 0 .2rem}
 .agf-botoes .btn{min-height:56px;font-size:1.05rem;font-weight:600}
 .agf-porque{font-size:.85rem;color:#5f665c;margin:.2rem 0 .6rem}
@@ -786,7 +802,7 @@ body.cortina::after{content:'';position:fixed;inset:0;z-index:9999;background:li
    Dados guardados só neste aparelho, criptografados (AES-256-GCM)
    com chave derivada da senha (PBKDF2-SHA256, 310 mil iterações).
    ============================================================ */
-const APP_VERSAO = '1.42.0';
+const APP_VERSAO = '1.43.0';
 const GOOGLE_CLIENT_ID_PADRAO = '49683390904-f22stdkgad331f0cmudrsj7k5lljum6d.apps.googleusercontent.com';
 const ITERACOES = 310000;
 const NOME_PASTA_DRIVE = 'Prontuário – Backups';
@@ -1997,6 +2013,7 @@ function telaFormRegistro() {
     const val = esc(r.campos[k] || '');
     if (tipo === 'sel') return `<label class="f"><span>${esc(rot)}</span><select data-c="${k}">${extra.map(o => `<option value="${esc(o)}" ${(r.campos[k] || '') === o ? 'selected' : ''}>${o ? esc(o) : 'Selecione…'}</option>`).join('')}</select>${k === 'ris_ideacao' ? '<small style="opacity:.8">O programa avisa se achar no relato uma frase de risco. Sem aviso não quer dizer sem risco: vale a sua avaliação.</small>' : ''}</label>`;
     const sugs = Array.isArray(extra) ? `<div class="sugs">${extra.map(t => { const [rotulo, v] = Array.isArray(t) ? t : [t, t]; return `<button type="button" class="sug${Array.isArray(t) ? ' atalho' : ''}" data-act="sug" data-c="${k}" data-t="${esc(v)}">${esc(rotulo)}</button>`; }).join('')}</div>` : '';
+    if (k === 'retorno') return `<label class="f"><span>${esc(rot)}</span><input type="text" data-c="${k}" value="${val}" placeholder="Toque nas semanas abaixo ou escreva"></label><div id="ret-sem">${semanasBotoes(semanasDoTexto(r.campos[k]), r.data, 'data-act="ret-sem"')}</div>`;
     if (tipo === 'linha') return `<label class="f"><span>${esc(rot)}</span><input type="text" data-c="${k}" value="${val}"></label>${sugs}`;
     return `<label class="f"><span>${esc(rot)}</span><textarea data-c="${k}" rows="${tipo === 'longo' ? 6 : 3}">${val}</textarea></label>${sugs}`;
   };
@@ -2075,8 +2092,11 @@ function ligarFormRegistro() {
   }
   mostrarTempo();
   f.addEventListener('submit', e => { e.preventDefault(); finalizarRegistro(); });
+  f.addEventListener('input', e => { if ((e.target.dataset && e.target.dataset.c === 'retorno') || e.target.id === 'r-data') setTimeout(pintarSemanas, 0); });
   f.addEventListener('toggle', e => { if (e.target.dataset && e.target.dataset.sec) S.secAberta = {chave: S.rascunho.chave, aberta: e.target.open}; }, true);
 }
+// Botões de semanas do campo Retorno: acompanham o que foi escrito e a data do atendimento
+function pintarSemanas() { const c = $('#ret-sem'), f = document.querySelector('#f-registro [data-c="retorno"]'); if (c && f && S.rascunho) c.innerHTML = semanasBotoes(semanasDoTexto(f.value), S.rascunho.data, 'data-act="ret-sem"'); }
 // Tempo desde que a consulta foi aberta (some depois de 4 horas: aí é rascunho antigo)
 function mostrarTempo() { const el = $('#r-tempo'), t = S.rascunho && S.rascunho.inicioEm ? Date.now() - Date.parse(S.rascunho.inicioEm) : NaN; if (el) el.textContent = t >= 60000 && t < 4 * 3600e3 ? `aberta há ${Math.floor(t / 60000)} min` : ''; }
 setInterval(() => { if (S.chave && S.view.nome === 'registro') mostrarTempo(); }, 30000);
@@ -2116,6 +2136,7 @@ async function finalizarRegistro(assinarDepois) {
   S.abertos.add(r.refId || salvo.id);
   abrirPaciente(r.patientId);
   aviso(r.editId ? 'Alterações salvas. A versão anterior ficou no histórico.' : 'Registro salvo.' + (pagLancado ? ' Pagamento pendente lançado.' : ''));
+  if (['primeira', 'evolucao'].includes(salvo.tipo)) agReverDaConsulta(salvo);
   if (assinarDepois) await assinarDireto(salvo.id);
   if (!r.editId && S.chave && !$('#modal-root .modal')) { depoisDaConsulta(salvo.id); $('#toast').classList.remove('on'); }
 }
@@ -4577,6 +4598,7 @@ async function agApi(caminho, {metodo = 'GET', corpo} = {}) {
   } finally { clearTimeout(t); }
 }
 // O conteúdo vem da internet: só entram os campos esperados, como texto simples e com tamanho limitado
+const AG_PRESENCA = {compareceu: 'Compareceu', nao_responde: 'Não responde', remarcar: 'Remarcar'};
 function agLimpar(o) {
   if (!o || typeof o !== 'object') return null;
   const t = (v, max) => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max) : '';
@@ -4608,6 +4630,8 @@ function agLimpar(o) {
     // "Rever em" (fidelização, 19/12/2026): em quantas semanas rever o paciente e a data que isso dá
     reverSemanas: Number.isInteger(o.reverSemanas) && o.reverSemanas >= 1 && o.reverSemanas <= 52 ? o.reverSemanas : null,
     reverEm: /^\d{4}-\d{2}-\d{2}$/.test(t(o.reverEm, 10)) ? t(o.reverEm, 10) : '',
+    // 1.43.0: o que aconteceu na consulta (o robô lê e manda a mensagem de cada caso). temPresenca: o app já tem isto.
+    temPresenca: 'presenca' in o, presenca: agTem(AG_PRESENCA, o.presenca) ? o.presenca : '', presencaMensagem: o.presencaMensagem !== false, opiniaoDeixada: o.opiniaoDeixada === true,
     // Apice (19/12/2026): data de nascimento informada no agendamento, para a mensagem à CRC
     nascimento: /^\d{4}-\d{2}-\d{2}$/.test(t(o.nascimento, 10)) ? t(o.nascimento, 10) : '',
     // Aviso à CRC que o app acompanha (depois da migração do app): o que falta avisar e quando/por quem foi avisado.
@@ -4689,7 +4713,7 @@ function agFichaDe(r) {
 const agCamposDe = r => [['nome', 'Nome', r.nome], ['telefone', 'Telefone / WhatsApp', agFmtTel(r.telefone)], ['email', 'E-mail', r.email], ['cpf', 'CPF', agFmtCpf(r.cadastro && r.cadastro.cpf)], ['endereco', 'Endereço', agEndereco(r.cadastro)]].filter(x => x[2]);
 const agFaltando = (p, r) => agCamposDe(r).filter(([k]) => k !== 'nome' && !String(p[k] || '').trim());
 const agListaCampos = cs => cs.map(([, rot, v]) => `<b>${esc(rot)}:</b> ${esc(v)}`).join('<br>');
-const agReserva = id => ((S.agApp || {}).reservas || []).find(x => x.id === id) || calReservas().find(x => x.id === id);
+const agReserva = id => ((S.agApp || {}).reservas || []).find(x => x.id === id) || calReservas().find(x => x.id === id) || (S.agAvulsas || []).find(x => x.id === id);
 async function agCriarFicha(id) {
   const r = agReserva(id); if (!r) return;
   if (!r.nome) return aviso('Esta reserva veio sem nome. Cadastre o paciente pelo botão “+ Novo paciente”.', 6000);
@@ -4741,11 +4765,42 @@ async function agCancelar(id) {
   agBuscar(true);
 }
 
+// 1.43.0: semanas de retorno, em botões (consulta e ficha da Agenda), como o Dr. Pedro pediu: de 2 a 16.
+const SEMANAS_RETORNO = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
+const semanasDoTexto = t => { const m = /^\s*(?:em\s+|retorno em\s+)?(\d{1,2})\s*(?:semanas?|sem\.?)\s*$/i.exec(String(t || '')); return m && +m[1] >= 1 && +m[1] <= 52 ? +m[1] : 0; };
+function semanasBotoes(atual, base, atributos) {
+  return `<div class="sem-ret" role="group" aria-label="Retorno em quantas semanas"><span class="sem-rot">Semanas</span>${SEMANAS_RETORNO.map(n => `<button type="button" class="sem-b${n === atual ? ' on' : ''}" ${atributos} data-n="${n}" aria-pressed="${n === atual}" aria-label="${n} semanas${base ? ', por volta de ' + fmtData(somarDias(base, n * 7)) : ''}">${n}</button>`).join('')}</div><p class="sem-data" aria-live="polite">${atual && base ? `${SEMANAS_RETORNO.includes(atual) ? '' : `${atual} ${atual === 1 ? 'semana' : 'semanas'}: `}por volta de <b>${fmtData(somarDias(base, atual * 7))}</b>` : ''}</p>`;
+}
+// A consulta deste paciente na Agenda do app, no dia do registro (confirmada). Se a lista carregada não tem o dia, busca.
+async function agReservaDoDia(pid, data) {
+  const acha = l => l.find(x => x.status === 'confirmada' && x.data === data && (agFichaDe(x) || {}).id === pid);
+  const ja = acha([...((S.agApp || {}).reservas || []), ...calReservas(), ...(S.agAvulsas || [])]); if (ja || !agLigada()) return ja || null;
+  const j = await agApi(`/admin/reservas?de=${data}&ate=${data}`);
+  S.agAvulsas = (Array.isArray(j.reservas) ? j.reservas : []).map(agLimpar).filter(Boolean);
+  return acha(S.agAvulsas) || null;
+}
+// Muda a consulta nas listas já carregadas (sem buscar tudo de novo)
+function agMudarLocal(id, campos) { for (const l of [(S.agApp || {}).reservas || [], calReservas(), S.agAvulsas || []]) for (const x of l) if (x.id === id) Object.assign(x, campos); }
+async function agGravarRever(r, semanas) {
+  const j = await agApi('/admin/reservas/' + encodeURIComponent(r.id) + '/rever', {metodo: 'POST', corpo: {semanas}});
+  agMudarLocal(r.id, {reverSemanas: Number.isInteger(j.reverSemanas) ? j.reverSemanas : null, reverEm: /^\d{4}-\d{2}-\d{2}$/.test(j.reverEm || '') ? j.reverEm : ''});
+}
+// Consulta salva com "Retorno: N semanas": a mesma combinação vai para a Agenda do app (o robô lembra uma semana antes)
+async function agReverDaConsulta(reg) {
+  const n = semanasDoTexto((reg.campos || {}).retorno); if (!n || !agLigada()) return;
+  try {
+    const r = await agReservaDoDia(reg.patientId, reg.data); if (!r || !S.chave || r.reverSemanas === n) return;
+    await agGravarRever(r, n); if (!S.chave) return;
+    auditar('Agenda do app: combinado quando rever o paciente'); await salvar();
+    aviso(`Retorno em ${n} semanas anotado na Agenda.`);
+  } catch (e) { if (S.chave) aviso('O retorno ficou no prontuário, mas não foi para a Agenda: ' + e.message, 7000); }
+}
+
 // "Rever em" (fidelização, 19/12/2026): o médico diz em quantas semanas quer rever o paciente. Uma semana antes,
 // se ele não tiver outra consulta marcada, o robô do WhatsApp oferece os horários (só paciente particular).
 async function agRever(id) {
   const r = agReserva(id); if (!r || r.status !== 'confirmada') return;
-  const atual = r.reverSemanas || 0, opcoes = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 26, 52];
+  const atual = r.reverSemanas || 0, opcoes = SEMANAS_RETORNO.slice();
   if (atual && !opcoes.includes(atual)) opcoes.push(atual), opcoes.sort((a, b) => a - b);
   const semanas = await new Promise(resolve => modal(`<h2>Quando rever ${esc(r.nome || 'o paciente')}?</h2>
     <p style="margin-top:0">Consulta de ${fmtData(r.data)}${r.hora ? ' às ' + esc(r.hora) : ''}. Uma semana antes da data combinada, se ele não tiver outra consulta marcada, o robô do WhatsApp oferece os horários.</p>
@@ -5427,7 +5482,7 @@ function calGrade(e, c, ini, fim) {
       const faixa = `${it.hora || (String(Math.floor(it.ini / 60)).padStart(2, '0') + ':' + String(it.ini % 60).padStart(2, '0'))}–${String(Math.floor(it.fim / 60) % 24).padStart(2, '0')}:${String(it.fim % 60).padStart(2, '0')}`;
       if (it.tipo === 'res') {
         const r = it.r, [ic, rot, cls] = calPag(r), canc = !calAtivaRes(r), curto = h < 44, alto = h >= 90;
-        return `<button type="button" class="cal-ev${canc ? ' canc' : ''}${curto ? ' curto' : alto ? ' alto' : ''}" style="${pos}" data-act="ag-ficha" data-id="${esc(r.id)}" aria-label="${esc(r.nome || 'Paciente sem nome')}, ${faixa}, ${esc(l.nome)}. ${esc(rot)}${r.lancarAMao && !canc ? '. Lançar à mão na Doctoralia' : ''}. Abrir a consulta"><span class="cal-ev-h">${faixa}<span class="cal-ic"><i class="${cls}" title="${esc(rot)}">${ic}</i>${r.lancarAMao && !canc ? '<i title="Lançar à mão na Doctoralia">✍</i>' : ''}</span></span><b>${esc(r.nome || 'Sem nome')}</b>${curto ? '' : `<small>${esc(l.nome)}${r.servicoNome && r.servicoNome !== 'Consulta' ? ' · ' + esc(r.servicoNome) : ''}</small>`}</button>`;
+        return `<button type="button" class="cal-ev${canc ? ' canc' : ''}${curto ? ' curto' : alto ? ' alto' : ''}" style="${pos}" data-act="ag-ficha" data-id="${esc(r.id)}" aria-label="${esc(r.nome || 'Paciente sem nome')}, ${faixa}, ${esc(l.nome)}. ${esc(rot)}${r.lancarAMao && !canc ? '. Lançar à mão na Doctoralia' : ''}. Abrir a consulta"><span class="cal-ev-h">${faixa}<span class="cal-ic">${r.presenca && !canc ? `<i title="${AG_PRESENCA[r.presenca]}">${{compareceu: '✓', nao_responde: '?', remarcar: '↻'}[r.presenca]}</i>` : ''}<i class="${cls}" title="${esc(rot)}">${ic}</i>${r.lancarAMao && !canc ? '<i title="Lançar à mão na Doctoralia">✍</i>' : ''}</span></span><b>${esc(r.nome || 'Sem nome')}</b>${curto ? '' : `<small>${esc(l.nome)}${r.servicoNome && r.servicoNome !== 'Consulta' ? ' · ' + esc(r.servicoNome) : ''}</small>`}</button>`;
       }
       if (it.tipo === 'bloq') {
         const b = it.b, fx = b.inicio ? `${b.inicio}–${b.fim}` : 'dia inteiro';
@@ -6390,6 +6445,7 @@ function agModalRemarcada(antes, r, email, lancarAMao) {
    O app confere tudo de novo (POST /admin/reservas/:id/editar e /cancelar). Nenhum dinheiro se move por aqui:
    pago pelo app trava valor e cobrança; a devolução, quando cabe, fica pendente para o estorno à mão no Asaas. */
 Object.assign(AG_ERROS, {
+  ainda_nao_aconteceu: 'A consulta ainda não aconteceu: marque depois do horário.',
   pagamento_no_app: 'O paciente já pagou esta consulta pelo app: valor e cobrança ficam travados. Para devolver, cancele e faça o estorno no Asaas.',
   cobranca_do_app: 'Esta consulta foi marcada pelo paciente no app: o valor e a cobrança não mudam por aqui.',
   cobranca_travada: 'Só dá para mudar valor e cobrança de uma consulta confirmada.',
@@ -6430,6 +6486,7 @@ function agFicha(id) {
       <section><h3>Paciente</h3><p><b>${esc(r.nome || 'Sem nome')}</b></p>${r.telefone ? `<p>${esc(agFmtTel(r.telefone))}</p>` : ''}<p>${r.email ? esc(r.email) : '<span class="ag-suave">Sem e-mail</span>'}</p></section>
       <section><h3>Quando e onde</h3><p><b>${esc(agDiaSemana(r.data))}, ${fmtData(r.data)}${r.hora ? ` · ${esc(r.hora)}${fim ? '–' + esc(fim) : ''}` : ''}</b></p><p>${esc(r.localNome || r.local)}</p>${r.servicoNome ? `<p>${esc(r.servicoNome)}${r.duracaoMin ? ` (${r.duracaoMin} min)` : ''}</p>` : ''}</section>
       ${r.status === 'confirmada' && r.data >= agHoje() ? '<section class="agf-largo" data-f="video" hidden></section>' : ''}
+      ${r.status === 'confirmada' && !futura && !apagado ? `<section class="agf-largo agp" data-f="presenca">${agPresencaHtml(r)}</section>` : ''}
       <section><h3>Situação</h3><p><span class="tag ${cls}">${esc(rot)}</span>${r.bloqueadaEm ? ' <span class="tag azul">Bloqueada na Doctoralia</span>' : r.lancarAMao && r.status === 'confirmada' ? ' <span class="tag pend">Lançar à mão na Doctoralia</span>' : ''}</p>${r.remarcadaDe ? `<p class="ag-suave">Remarcada${r.remarcadaPor === 'medico' ? ' por você' : r.remarcadaPor === 'paciente' ? ' pelo paciente' : ''}; era ${fmtData(r.remarcadaDe.slice(0, 10))} às ${esc(r.remarcadaDe.slice(11))}</p>` : ''}${r.canceladaEm ? `<p class="ag-suave">Cancelada ${r.canceladaPeloMedico ? 'pelo consultório' : r.canceladaPeloPaciente ? 'pelo paciente' : ''} em ${esc(fmtDataHora(r.canceladaEm))}</p>` : ''}${r.devolucao ? `<p><span class="tag ${r.devolucao === 'pendente' ? 'ag-ruim' : 'ok'}">Devolução ${r.devolucao === 'pendente' ? 'pendente' : 'feita'}</span></p>` : ''}</section>
       <section><h3>Pagamento</h3><p>${pagamento}</p>${valor && r.situacaoCobranca !== 'cortesia' ? `<p>Valor: <b>${esc(valor)}</b></p>` : ''}${r.peloMedico && r.link && ativa ? `<p><button class="btn sm" data-f="link">${r.situacaoCobranca === 'aguardando' || r.status === 'aguardando_pagamento' ? 'Ver link de pagamento' : 'Ver link da consulta'}</button></p>` : ''}</section>
       <section><h3>Origem</h3><p>${r.peloMedico ? 'Marcada por você (Principal)' : 'Marcada pelo paciente no app'}</p></section>
@@ -6441,6 +6498,7 @@ function agFicha(id) {
     m.querySelector('[data-m=nao]').onclick = fechar;
     const em = (k, fn) => { const b = m.querySelector(`[data-f=${k}]`); if (b) b.onclick = () => { fechar(); fn(); }; };
     em('link', () => agModalLink(r)); em('editar', () => agEditar(r.id)); em('remarcar', () => agRemarcar(r.id)); em('cancelar', () => agCancelarFicha(r.id));
+    agPresencaLigar(m, r.id);
     // Teleconsulta (1.40.0): entrar na sala e mandar o link ao paciente. A sala é a do cadastro do local (aba Agenda → Locais).
     const cx = m.querySelector('[data-f=video]');
     if (cx) (async () => {
@@ -6453,6 +6511,55 @@ function agFicha(id) {
       cx.hidden = false;
     })();
   });
+}
+
+/* ---- 1.43.0: como foi a consulta (compareceu, não responde, remarcar), opinião no Google e semanas de retorno ----
+   O robô lê a marca e só escreve ao paciente 10 minutos depois: dá tempo de desfazer. Sem marca nenhuma, ele pergunta
+   ao Dr. Pedro no WhatsApp, no dia útil seguinte. */
+function agPresencaHtml(r) {
+  if (!r.temPresenca) return '<h3>Como foi?</h3><p class="ag-suave">Aparece aqui depois que o app receber a atualização do banco.</p>';
+  const p = r.presenca, liga = p ? r.presencaMensagem : r._pedir !== false;
+  const nota = !p ? 'Sem marcar nada, o robô te pergunta no WhatsApp no dia útil seguinte.'
+    : p === 'compareceu' ? (r.opiniaoDeixada ? 'Anotado. Esse paciente já deixou opinião: o robô não pede de novo.' : liga ? 'Anotado. O robô pede a opinião daqui a uns 10 minutos, das 9h às 20h.' : 'Anotado. O robô não pede opinião.')
+    : !liga ? 'Anotado. O robô não manda nada: esse contato é seu.'
+    : p === 'nao_responde' ? 'Anotado. Daqui a uns 10 minutos o robô pergunta se está tudo bem (das 9h às 20h). Sem resposta, tenta de novo em 2 e em 7 dias.' : 'Anotado. Daqui a uns 10 minutos o robô oferece um novo horário (das 9h às 20h). Sem resposta, tenta mais uma vez em 5 dias.';
+  return `<h3>Como foi?</h3>
+    <div class="agp-b" role="group" aria-label="O que aconteceu na consulta">${Object.entries(AG_PRESENCA).map(([k, t]) => `<button type="button" class="btn agp-${k}${p === k ? ' on' : ''}" data-pre="${k}" aria-pressed="${p === k}">${t}</button>`).join('')}</div>
+    ${!p || p === 'compareceu' ? `<label class="agp-c"><input type="checkbox" data-pre-msg${liga && !r.opiniaoDeixada ? ' checked' : ''}${r.opiniaoDeixada ? ' disabled' : ''}> <span>Pedir opinião no Google</span></label><label class="agp-c"><input type="checkbox" data-pre-op${r.opiniaoDeixada ? ' checked' : ''}> <span>Já deixou opinião (não pedir mais)</span></label>`
+      : `<label class="agp-c"><input type="checkbox" data-pre-msg${liga ? ' checked' : ''}> <span>O robô manda a mensagem<small>Se esse paciente te preocupa, desmarque e ligue você.</small></span></label>`}
+    <p class="ag-suave agp-n" role="status">${nota}${p ? ' Tocou errado? Toque de novo no mesmo botão para desfazer.' : ''}</p>
+    <h3 style="margin-top:.7rem">Retorno em</h3>${semanasBotoes(r.reverSemanas || 0, r.data, 'data-ret')}`;
+}
+function agPresencaLigar(m, id) {
+  const cx = m.querySelector('[data-f=presenca]'); if (!cx) return;
+  let ocupado = false;
+  const pintar = foco => { const x = agReserva(id); if (!x || !document.body.contains(cx)) return; cx.innerHTML = agPresencaHtml(x); ligar(); const el = foco && cx.querySelector(foco); if (el) el.focus({preventScroll: true}); };
+  const gravar = async (fn, foco) => {
+    if (ocupado || !S.chave) return; ocupado = true; cx.setAttribute('aria-busy', 'true');
+    cx.querySelectorAll('button,input').forEach(b => { b.disabled = true; });
+    try { await fn(); } catch (e) { if (S.chave) aviso(e.message, 6000); }
+    ocupado = false; cx.removeAttribute('aria-busy'); if (S.chave) pintar(foco);
+  };
+  const mandar = async corpo => {
+    const j = await agApi('/admin/reservas/' + encodeURIComponent(id) + '/presenca', {metodo: 'POST', corpo});
+    agMudarLocal(id, {presenca: agTem(AG_PRESENCA, j.presenca) ? j.presenca : '', presencaMensagem: j.presencaMensagem !== false, opiniaoDeixada: j.opiniaoDeixada === true});
+    // A opinião vale para a pessoa: as outras consultas do mesmo telefone também mudam na tela
+    const eu = agReserva(id); if (eu && eu.telefone) for (const l of [(S.agApp || {}).reservas || [], calReservas()]) for (const x of l) if (x.telefone === eu.telefone) x.opiniaoDeixada = eu.opiniaoDeixada;
+    if (!S.chave) return; auditar('Agenda do app: presença na consulta', AG_PRESENCA[j.presenca] || 'desfeita'); await salvar(); calRedesenhar();
+  };
+  const ligar = () => {
+    cx.querySelectorAll('[data-pre]').forEach(b => { b.onclick = () => {
+      const x = agReserva(id), k = b.dataset.pre, c = cx.querySelector('[data-pre-msg]');
+      // A caixa só vale para o mesmo tipo de mensagem: de "compareceu" para os outros (ou o contrário) volta a marcada
+      const usaCaixa = k === 'compareceu' && (!x.presenca || x.presenca === 'compareceu') && c && !c.disabled;
+      gravar(() => mandar({presenca: x.presenca === k ? null : k, mensagem: usaCaixa ? c.checked : true}), `[data-pre="${k}"]`);
+    }; });
+    const msg = cx.querySelector('[data-pre-msg]'), op = cx.querySelector('[data-pre-op]');
+    if (msg) msg.onchange = () => { const x = agReserva(id); if (!x.presenca) return agMudarLocal(id, {_pedir: msg.checked}); gravar(() => mandar({presenca: x.presenca, mensagem: msg.checked}), '[data-pre-msg]'); };
+    if (op) op.onchange = () => { const x = agReserva(id); gravar(() => mandar({presenca: x.presenca || null, mensagem: x.presenca ? x.presencaMensagem : true, opiniaoDeixada: op.checked}), '[data-pre-op]'); };
+    cx.querySelectorAll('[data-ret]').forEach(b => { b.onclick = () => { const x = agReserva(id), n = +b.dataset.n; gravar(async () => { await agGravarRever(x, x.reverSemanas === n ? null : n); auditar('Agenda do app: combinado quando rever o paciente'); await salvar(); }, `[data-ret][data-n="${n}"]`); }; });
+  };
+  ligar();
 }
 
 function agEditar(id) {
@@ -8963,6 +9070,7 @@ function depoisDaConsulta(id) {
   const r = S.dados.records.find(x => x.id === id); if (!r || !['primeira', 'evolucao'].includes(r.tipo)) return;
   const p = paciente(r.patientId), {meds, duvida} = lerConduta(r.campos.conduta), recente = r.data >= somarDias(hojeStr(), -7);
   const ms = recente ? mudancasDaConduta(p, meds) : [], presc = meds.filter(m => !m.suspende), ret = retornoPrevisto(p.id), prev = ret && ret.ult.id === r.id ? ret.prev : null, ft = passosFeitos(r), ja = k => ft[k] ? '✓ ' : '';
+  const rv = agLigada() && [...((S.agApp || {}).reservas || []), ...calReservas(), ...(S.agAvulsas || [])].find(x => x.status === 'confirmada' && x.temPresenca && x.data === r.data && !agFutura(x) && (agFichaDe(x) || {}).id === p.id);
   S.fluxo = r.id;
   const linha = (x, i) => { const nm = x.m ? `<b>${esc(x.m.nome)}</b> ${esc(x.m.dose)}${x.m.esquema ? ' (' + esc(x.m.esquema) + ')' : ''}` : `<b>${esc(x.ex.nome)}</b> ${esc(x.ex.dose || '')}`;
     const t = {nova: 'incluir em “Medicações em uso”', mudar: `atualizar${x.mudaDose ? ` (era ${esc(x.ex && x.ex.dose || 'sem dose')})` : ' a posologia'}`, suspender: 'suspender', igual: 'já está em uso, sem mudança', fora: 'não aparece na conduta. Suspender?'}[x.tipo] + (x.nota ? ` (${esc(x.nota)})` : '');
@@ -8978,6 +9086,7 @@ function depoisDaConsulta(id) {
       <button class="btn" data-p="retorno">${ja('retorno')}Marcar retorno${prev ? ` (~${fmtData(prev).slice(0, 5)})` : ''}</button>
       <button class="btn" data-p="resumo">${ja('resumo')}Resumo para o paciente</button>
       <button class="btn" data-p="exames">${ja('exames')}Pedir exames</button>
+      ${rv ? `<button class="btn" data-p="presenca">${rv.presenca ? '✓ ' : ''}Compareceu e opinião</button>` : ''}
     </div>
     <div class="acoes">${ms.some(x => x.tipo !== 'igual') ? '<button class="btn" data-m="nao">Não aplicar</button><button class="btn pri" data-m="ok">Aplicar e fechar</button>' : '<button class="btn" data-m="nao">Fechar</button>'}</div>`, (m, fechar) => {
     m.querySelectorAll('[data-dc]').forEach(c => c.addEventListener('change', () => { ms[+c.dataset.dc].on = c.checked; }));
@@ -8985,7 +9094,7 @@ function depoisDaConsulta(id) {
     let indo = false;
     const ir = fn => async () => { if (indo || !S.chave) return; indo = true; const n = await aplicarMudancas(p, ms, r.data); if (!S.chave) return; fechar(); if (n) render(); fn(n); };
     const bOk = m.querySelector('[data-m=ok]'); if (bOk) bOk.onclick = ir(n => aviso(n ? `Medicações em uso: ${pl(n, 'mudança aplicada', 'mudanças aplicadas')}.` : 'Tudo certo.'));
-    const em = {receita: () => receitaDaConduta(p, presc), relatorio: () => { abrirDocumento(p.id); escolherModeloDoc('rel_objetivo'); }, exames: () => abrirDocumento(p.id), resumo: () => resumoParaPaciente(p, presc, prev),
+    const em = {receita: () => receitaDaConduta(p, presc), relatorio: () => { abrirDocumento(p.id); escolherModeloDoc('rel_objetivo'); }, exames: () => abrirDocumento(p.id), resumo: () => resumoParaPaciente(p, presc, prev), presenca: () => agFicha(rv.id),
       retorno: () => agLigada() ? agNovo({paciente: p, data: prev && prev >= agHoje() ? prev : '', soDia: true}) : aviso('A Agenda do app ainda não está ligada neste aparelho.')};
     m.querySelectorAll('[data-p]').forEach(b => b.onclick = ir(em[b.dataset.p]));
   });
@@ -9319,6 +9428,7 @@ const ACOES = {
   'doc-cfm': () => levarDocAoCFM(),
   'doc-reimprimir': d => { const r = S.dados.records.find(x => x.id === d.id); let dd; try { dd = JSON.parse(r.campos.dadosDoc); } catch (e) { return aviso('Não foi possível ler este documento.'); } dd.carimbo = d.carimbo === '1'; imprimirFolha(htmlDocumento(dd, paciente(r.patientId)), 'portrait', 'Reimpressão – ' + dd.titulo + ' – ' + paciente(r.patientId).nome, r.patientId); },
   'sug': (d, el) => { const f = document.querySelector(`#f-registro [data-c="${d.c}"]`); if (!f) return; const atual = f.value.trim(); const at = d.t.startsWith('§') && ATALHOS_TXT[d.t.slice(1)]; const t = at ? at(paciente(S.rascunho.patientId)) : d.t; f.value = !atual ? t : at ? atual + '\n' + t : (atual.endsWith('.') || atual.endsWith(';') ? atual + ' ' : atual + '; ') + t; S.rascunho.campos[d.c] = f.value; guardarRascunho(); },
+  'ret-sem': d => { const f = document.querySelector('#f-registro [data-c="retorno"]'), n = +d.n; if (!f || !S.rascunho) return; f.value = semanasDoTexto(f.value) === n ? '' : `${n} semanas`; S.rascunho.campos.retorno = f.value; guardarRascunho(); pintarSemanas(); const b = document.querySelector(`#ret-sem [data-n="${n}"]`); if (b) b.focus({preventScroll: true}); },
   'apoio-aba': d => { S.apoioAba = d.aba; S.apoioFechado = false; const a = $('#apoio'); if (!a) return; a.classList.remove('fechado'); a.querySelectorAll('.aba').forEach(b => b.classList.toggle('on', b.dataset.aba === d.aba)); a.querySelectorAll('.apoio-p').forEach(x => x.classList.toggle('on', x.dataset.p === d.aba)); const o = a.querySelector('.ocultar'); if (o) o.textContent = 'Ocultar'; },
   'apoio-ocultar': () => { S.apoioFechado = !S.apoioFechado; const a = $('#apoio'); if (!a) return; a.classList.toggle('fechado', S.apoioFechado); a.querySelector('.ocultar').textContent = S.apoioFechado ? 'Mostrar' : 'Ocultar'; },
   'apoio-copiar': d => { const x = S.dados.records.find(y => y.id === d.id); const f = document.querySelector('#f-registro [data-c="conduta"]'); if (!x || !f) return; const t = String(x.campos.conduta || '').trim(); f.value = f.value.trim() ? f.value.trim() + '\n' + t : t; S.rascunho.campos.conduta = f.value; guardarRascunho(); f.focus(); aviso('Conduta anterior copiada. Ajuste o que mudou hoje.'); },
