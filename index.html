@@ -808,7 +808,7 @@ body.cortina::after{content:'';position:fixed;inset:0;z-index:9999;background:li
    Dados guardados só neste aparelho, criptografados (AES-256-GCM)
    com chave derivada da senha (PBKDF2-SHA256, 310 mil iterações).
    ============================================================ */
-const APP_VERSAO = '1.44.0';
+const APP_VERSAO = '1.45.0';
 const GOOGLE_CLIENT_ID_PADRAO = '49683390904-f22stdkgad331f0cmudrsj7k5lljum6d.apps.googleusercontent.com';
 const ITERACOES = 310000;
 const NOME_PASTA_DRIVE = 'Prontuário – Backups';
@@ -5194,7 +5194,7 @@ function telaAgendaApp() {
   const porque = r => r.status === 'cancelada' ? (r.canceladaPorFaltaDePagamento ? 'Horário liberado por falta de pagamento' : r.canceladaPeloMedico ? 'Consulta cancelada pelo consultório' : 'Consulta cancelada pelo paciente') : `Consulta remarcada para ${fmtData(r.data)}${r.hora ? ' às ' + esc(r.hora) : ''}`;
   return `${cab}<div data-area-banner="1">${bannerArea()}</div>
   <p class="ag-suave" style="margin-top:0">Reservas feitas pelos pacientes no app e as que você marcar por aqui, de hoje até ${fmtData(ate)}. A lista é buscada na hora e não fica guardada neste aparelho.</p>
-  <div class="row" style="margin-bottom:1rem"><button class="btn pri" data-act="ag-novo">Novo agendamento</button><button class="btn" data-act="ag-buscar" ${a.carregando ? 'disabled' : ''}>Atualizar</button><button class="btn" data-act="ag-google">Ver endereço para o Google Agenda</button><button class="btn sm link" data-act="ag-config">Configurações</button><span class="grow"></span><small role="status" class="ag-suave">${a.carregando ? 'Buscando as reservas…' : a.em ? 'Atualizado às ' + agHoraMin(a.em) : ''}</small></div>
+  <div class="row" style="margin-bottom:1rem"><button class="btn pri" data-act="ag-novo">Novo agendamento</button><button class="btn" data-act="ag-buscar" ${a.carregando ? 'disabled' : ''}>Atualizar</button><button class="btn" data-act="ag-google">Ver endereço para o Google Agenda</button><button class="btn sm link" data-act="ag-conversoes">Google Ads</button><button class="btn sm link" data-act="ag-config">Configurações</button><span class="grow"></span><small role="status" class="ag-suave">${a.carregando ? 'Buscando as reservas…' : a.em ? 'Atualizado às ' + agHoraMin(a.em) : ''}</small></div>
   ${a.erro ? `<div class="banner alerta" role="alert"><span class="grow">${esc(a.erro)}</span>${a.erro === AG_ERRO_401 ? '<button class="btn sm" data-act="ag-config">Abrir configurações</button>' : '<button class="btn sm" data-act="ag-buscar">Tentar de novo</button>'}</div>` : ''}
   ${devolucoes.length ? `<div class="card ag-atencao ag-devolucao"><h2>Devolução pendente <span class="tag ag-ruim">${devolucoes.length}</span></h2>
     <p style="margin-top:0">Consultas pagas pelo app que foram canceladas. Quando o paciente cancela, volta o valor inteiro se pagou no cartão e o valor menos a taxa do Pix se pagou por Pix; quando o cancelamento é seu, volta o valor inteiro. <b>Faça o estorno na página do Asaas antes de marcar.</b> O app não devolve o dinheiro sozinho.</p>
@@ -6955,10 +6955,51 @@ async function agGoogle() {
   try { agGoogleModal(await agApi('/admin/agenda/google')); }
   catch (e) { aviso(e.agStatus === 404 || e.agStatus === 405 ? 'O app ainda não tem esta função. Atualize o app.' : e.message, 6000); }
 }
+// 1.45.0: conversões do Google Ads. O Google busca no app, uma vez por dia, a lista dos agendamentos confirmados que
+// vieram de um anúncio (só o código do clique, data, hora e valor). Aqui o médico vê o endereço, o usuário e a senha
+// para colar no Google Ads. Nada disto é guardado no Principal.
+function agConversoesModal(j) {
+  const t = v => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 400) : '';
+  const url = t(j && j.url), usuario = t(j && j.usuario), senha = t(j && j.senha), conversao = t(j && j.conversao).slice(0, 100);
+  // Só o formato que o app gera.
+  if (!/^(https:\/\/[a-z0-9.-]+(:\d{1,5})?|http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?)\/api\/conversoes-google\.csv$/.test(url)
+    || !/^[a-z0-9-]{1,40}$/.test(usuario) || !/^[A-Za-z0-9_-]{43}$/.test(senha) || !conversao) return aviso('O app respondeu num formato inesperado.');
+  const campo = (id, rotulo, valor) => `<label class="f"><span>${rotulo}</span><input type="text" id="m-gc-${id}" readonly value="${esc(valor)}" spellcheck="false"></label>`;
+  const copiar = (id, rotulo) => `<button class="btn sm" type="button" data-m="copiar" data-campo="${id}">${rotulo}</button>`;
+  modal(`<h2>Conversões do Google Ads</h2>
+    <p style="margin-top:0">O Google Ads busca esta lista uma vez por dia para contar os agendamentos confirmados que vieram de um anúncio. Ela traz só o código do clique, a data e a hora da confirmação e o valor. Sem nome, telefone ou dado clínico.</p>
+    ${campo('url', 'Endereço', url)}${campo('usuario', 'Usuário', usuario)}${campo('senha', 'Senha', senha)}
+    <div class="row" style="margin:.2rem 0 .8rem">${copiar('url', 'Copiar endereço')}${copiar('usuario', 'Copiar usuário')}${copiar('senha', 'Copiar senha')}</div>
+    <p><b>Onde colar:</b> no Google Ads, na programação de envio de conversões, com a origem <b>HTTPS</b>. O nome da conversão na conta precisa ser exatamente <b>${esc(conversao)}</b>.</p>
+    <p class="ag-suave">Não compartilhe a senha. Se ela vazar, toque em “Gerar outra senha”: a antiga para de funcionar na hora (e você precisa trocar a senha no Google Ads).</p>
+    <p class="ag-suave" id="m-gc-dito" role="status" style="min-height:1.3em;margin:.2rem 0 .6rem"></p>
+    <div class="acoes"><button class="btn" data-m="nao" style="margin-right:auto">Fechar</button><button class="btn perigo" data-m="novo">Gerar outra senha</button></div>`, (m, fechar) => {
+    m.querySelector('[data-m=nao]').onclick = fechar;
+    const valores = {url, usuario, senha}, nomes = {url: 'Endereço copiado.', usuario: 'Usuário copiado.', senha: 'Senha copiada.'};
+    m.querySelectorAll('[data-m=copiar]').forEach(b => { b.onclick = async () => {
+      const id = b.dataset.campo, el = m.querySelector('#m-gc-' + id), dito = m.querySelector('#m-gc-dito');
+      let ok = false;
+      try { await navigator.clipboard.writeText(valores[id]); ok = true; } catch (e) { try { el.focus(); el.select(); ok = document.execCommand('copy'); } catch (e2) {} }
+      dito.textContent = ok ? nomes[id] : 'Não consegui copiar sozinho. Toque no campo, selecione tudo e copie.';
+    }; });
+    m.querySelector('[data-m=novo]').onclick = async () => {
+      fechar();
+      if (!(await confirmar({titulo: 'Gerar outra senha?', texto: 'A senha atual para de funcionar na hora: o Google Ads deixa de receber os agendamentos até você trocar a senha lá.', ok: 'Gerar outra', perigo: true}))) return;
+      try { agConversoesModal(await agApi('/admin/conversoes-google/novo', {metodo: 'POST'})); aviso('Senha nova gerada. A antiga não funciona mais.'); }
+      catch (e) { aviso(e.agStatus === 404 || e.agStatus === 405 ? 'O app está com as conversões do Google Ads desligadas.' : e.message, 6000); }
+    };
+  });
+}
+async function agConversoes() {
+  if (!agLigada()) return agConfigurar();
+  try { agConversoesModal(await agApi('/admin/conversoes-google')); }
+  catch (e) { aviso(e.agStatus === 404 || e.agStatus === 405 ? 'O app está com as conversões do Google Ads desligadas.' : e.message, 6000); }
+}
 const ACOES_REL = {
   'rel-periodo': d => { const e = relEstado(); e.tipo = REL_PERIODOS.some(([k]) => k === d.v) ? d.v : 'este'; if (e.tipo !== 'outro') { Object.assign(e, relPeriodo(e.tipo)); relBuscar(); } else relRedesenhar(); },
   'rel-ver': () => { const e = relEstado(); if (e.tipo === 'outro') { const de = $('#rel-de'), ate = $('#rel-ate'); if (de) e.de = de.value; if (ate) e.ate = ate.value; } relBuscar(); },
   'ag-google': () => agGoogle(),
+  'ag-conversoes': () => agConversoes(),
 };
 /* ============================================================
    RELATÓRIO E GOOGLE AGENDA — FIM DO BLOCO
