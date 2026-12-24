@@ -808,7 +808,7 @@ body.cortina::after{content:'';position:fixed;inset:0;z-index:9999;background:li
    Dados guardados só neste aparelho, criptografados (AES-256-GCM)
    com chave derivada da senha (PBKDF2-SHA256, 310 mil iterações).
    ============================================================ */
-const APP_VERSAO = '1.45.0';
+const APP_VERSAO = '1.45.1';
 const GOOGLE_CLIENT_ID_PADRAO = '49683390904-f22stdkgad331f0cmudrsj7k5lljum6d.apps.googleusercontent.com';
 const ITERACOES = 310000;
 const NOME_PASTA_DRIVE = 'Prontuário – Backups';
@@ -5194,7 +5194,7 @@ function telaAgendaApp() {
   const porque = r => r.status === 'cancelada' ? (r.canceladaPorFaltaDePagamento ? 'Horário liberado por falta de pagamento' : r.canceladaPeloMedico ? 'Consulta cancelada pelo consultório' : 'Consulta cancelada pelo paciente') : `Consulta remarcada para ${fmtData(r.data)}${r.hora ? ' às ' + esc(r.hora) : ''}`;
   return `${cab}<div data-area-banner="1">${bannerArea()}</div>
   <p class="ag-suave" style="margin-top:0">Reservas feitas pelos pacientes no app e as que você marcar por aqui, de hoje até ${fmtData(ate)}. A lista é buscada na hora e não fica guardada neste aparelho.</p>
-  <div class="row" style="margin-bottom:1rem"><button class="btn pri" data-act="ag-novo">Novo agendamento</button><button class="btn" data-act="ag-buscar" ${a.carregando ? 'disabled' : ''}>Atualizar</button><button class="btn" data-act="ag-google">Ver endereço para o Google Agenda</button><button class="btn sm link" data-act="ag-conversoes">Google Ads</button><button class="btn sm link" data-act="ag-config">Configurações</button><span class="grow"></span><small role="status" class="ag-suave">${a.carregando ? 'Buscando as reservas…' : a.em ? 'Atualizado às ' + agHoraMin(a.em) : ''}</small></div>
+  <div class="row" style="margin-bottom:1rem"><button class="btn pri" data-act="ag-novo">Novo agendamento</button><button class="btn" data-act="ag-buscar" ${a.carregando ? 'disabled' : ''}>Atualizar</button><button class="btn" data-act="ag-google">Ver endereço para o Google Agenda</button><button class="btn" data-act="ag-conversoes">Senha do Google Ads</button><button class="btn sm link" data-act="ag-config">Configurações</button><span class="grow"></span><small role="status" class="ag-suave">${a.carregando ? 'Buscando as reservas…' : a.em ? 'Atualizado às ' + agHoraMin(a.em) : ''}</small></div>
   ${a.erro ? `<div class="banner alerta" role="alert"><span class="grow">${esc(a.erro)}</span>${a.erro === AG_ERRO_401 ? '<button class="btn sm" data-act="ag-config">Abrir configurações</button>' : '<button class="btn sm" data-act="ag-buscar">Tentar de novo</button>'}</div>` : ''}
   ${devolucoes.length ? `<div class="card ag-atencao ag-devolucao"><h2>Devolução pendente <span class="tag ag-ruim">${devolucoes.length}</span></h2>
     <p style="margin-top:0">Consultas pagas pelo app que foram canceladas. Quando o paciente cancela, volta o valor inteiro se pagou no cartão e o valor menos a taxa do Pix se pagou por Pix; quando o cancelamento é seu, volta o valor inteiro. <b>Faça o estorno na página do Asaas antes de marcar.</b> O app não devolve o dinheiro sozinho.</p>
