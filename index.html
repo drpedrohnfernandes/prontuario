@@ -561,13 +561,15 @@ body.cortina::after{content:'';position:fixed;inset:0;z-index:9999;background:li
 .agf .agf-obs{white-space:pre-wrap}
 .agf-largo{grid-column:1/-1}
 /* 1.43.0: presença e semanas de retorno */
-.agp-b{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:.4rem;margin:.2rem 0 .3rem}
-.agp-b .btn{min-height:52px;font-weight:600;font-size:.9rem;padding:.3em .1em;justify-content:center;line-height:1.2}
-.agp-b .btn.on{background:var(--musgo);border-color:var(--musgo);color:#fff}
-.agp-b .btn.agp-nao_responde.on{background:var(--terracota);border-color:var(--terracota)}
-.agp-b .btn.agp-remarcar.on{background:var(--azul);border-color:var(--azul)}
+.agp-b{border:1px solid var(--linha);border-radius:12px;margin:.2rem 0 .4rem;padding:.1rem .7rem;background:#fff}
 .agp-c{display:flex;gap:.6rem;align-items:center;min-height:44px;cursor:pointer}
 .agp-c input{width:20px;height:20px;min-height:0;flex:none;margin:0}
+.agp-p{font-weight:600;min-height:48px}
+.agp-p input{width:24px;height:24px}
+.agp-p:not(:first-child){border-top:1px solid var(--linha)}
+.agp-p.on{color:var(--musgo)}
+.agp-sub{padding-left:2.1rem;font-size:.95rem}
+.agp-antes label{cursor:default;color:var(--suave)}
 .agp-c small{display:block;color:var(--suave)}
 .agf .agp-n{font-size:.88rem}
 .sem-ret{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:-.2rem 0 .2rem}
@@ -802,7 +804,7 @@ body.cortina::after{content:'';position:fixed;inset:0;z-index:9999;background:li
    Dados guardados só neste aparelho, criptografados (AES-256-GCM)
    com chave derivada da senha (PBKDF2-SHA256, 310 mil iterações).
    ============================================================ */
-const APP_VERSAO = '1.43.0';
+const APP_VERSAO = '1.43.1';
 const GOOGLE_CLIENT_ID_PADRAO = '49683390904-f22stdkgad331f0cmudrsj7k5lljum6d.apps.googleusercontent.com';
 const ITERACOES = 310000;
 const NOME_PASTA_DRIVE = 'Prontuário – Backups';
@@ -6486,7 +6488,7 @@ function agFicha(id) {
       <section><h3>Paciente</h3><p><b>${esc(r.nome || 'Sem nome')}</b></p>${r.telefone ? `<p>${esc(agFmtTel(r.telefone))}</p>` : ''}<p>${r.email ? esc(r.email) : '<span class="ag-suave">Sem e-mail</span>'}</p></section>
       <section><h3>Quando e onde</h3><p><b>${esc(agDiaSemana(r.data))}, ${fmtData(r.data)}${r.hora ? ` · ${esc(r.hora)}${fim ? '–' + esc(fim) : ''}` : ''}</b></p><p>${esc(r.localNome || r.local)}</p>${r.servicoNome ? `<p>${esc(r.servicoNome)}${r.duracaoMin ? ` (${r.duracaoMin} min)` : ''}</p>` : ''}</section>
       ${r.status === 'confirmada' && r.data >= agHoje() ? '<section class="agf-largo" data-f="video" hidden></section>' : ''}
-      ${r.status === 'confirmada' && !futura && !apagado ? `<section class="agf-largo agp" data-f="presenca">${agPresencaHtml(r)}</section>` : ''}
+      ${r.status === 'confirmada' && !apagado ? `<section class="agf-largo agp" data-f="presenca">${agPresencaHtml(r)}</section>` : ''}
       <section><h3>Situação</h3><p><span class="tag ${cls}">${esc(rot)}</span>${r.bloqueadaEm ? ' <span class="tag azul">Bloqueada na Doctoralia</span>' : r.lancarAMao && r.status === 'confirmada' ? ' <span class="tag pend">Lançar à mão na Doctoralia</span>' : ''}</p>${r.remarcadaDe ? `<p class="ag-suave">Remarcada${r.remarcadaPor === 'medico' ? ' por você' : r.remarcadaPor === 'paciente' ? ' pelo paciente' : ''}; era ${fmtData(r.remarcadaDe.slice(0, 10))} às ${esc(r.remarcadaDe.slice(11))}</p>` : ''}${r.canceladaEm ? `<p class="ag-suave">Cancelada ${r.canceladaPeloMedico ? 'pelo consultório' : r.canceladaPeloPaciente ? 'pelo paciente' : ''} em ${esc(fmtDataHora(r.canceladaEm))}</p>` : ''}${r.devolucao ? `<p><span class="tag ${r.devolucao === 'pendente' ? 'ag-ruim' : 'ok'}">Devolução ${r.devolucao === 'pendente' ? 'pendente' : 'feita'}</span></p>` : ''}</section>
       <section><h3>Pagamento</h3><p>${pagamento}</p>${valor && r.situacaoCobranca !== 'cortesia' ? `<p>Valor: <b>${esc(valor)}</b></p>` : ''}${r.peloMedico && r.link && ativa ? `<p><button class="btn sm" data-f="link">${r.situacaoCobranca === 'aguardando' || r.status === 'aguardando_pagamento' ? 'Ver link de pagamento' : 'Ver link da consulta'}</button></p>` : ''}</section>
       <section><h3>Origem</h3><p>${r.peloMedico ? 'Marcada por você (Principal)' : 'Marcada pelo paciente no app'}</p></section>
@@ -6518,17 +6520,20 @@ function agFicha(id) {
    ao Dr. Pedro no WhatsApp, no dia útil seguinte. */
 function agPresencaHtml(r) {
   if (!r.temPresenca) return '<h3>Como foi?</h3><p class="ag-suave">Aparece aqui depois que o app receber a atualização do banco.</p>';
-  const p = r.presenca, liga = p ? r.presencaMensagem : r._pedir !== false;
-  const nota = !p ? 'Sem marcar nada, o robô te pergunta no WhatsApp no dia útil seguinte.'
+  const p = r.presenca, liga = p ? r.presencaMensagem : r._pedir !== false, antes = agFutura(r);
+  const nota = antes ? `Os quadradinhos liberam no horário da consulta${r.hora ? ` (${esc(r.hora)})` : ''}. Antes disso, use os botões abaixo.`
+    : !p ? 'Sem marcar nada, o robô te pergunta no WhatsApp no dia útil seguinte.'
     : p === 'compareceu' ? (r.opiniaoDeixada ? 'Anotado. Esse paciente já deixou opinião: o robô não pede de novo.' : liga ? 'Anotado. O robô pede a opinião daqui a uns 10 minutos, das 9h às 20h.' : 'Anotado. O robô não pede opinião.')
     : !liga ? 'Anotado. O robô não manda nada: esse contato é seu.'
     : p === 'nao_responde' ? 'Anotado. Daqui a uns 10 minutos o robô pergunta se está tudo bem (das 9h às 20h). Sem resposta, tenta de novo em 2 e em 7 dias.' : 'Anotado. Daqui a uns 10 minutos o robô oferece um novo horário (das 9h às 20h). Sem resposta, tenta mais uma vez em 5 dias.';
+  const off = antes ? ' disabled' : '';
+  const cxOp = `<label class="agp-c agp-sub"><input type="checkbox" data-pre-msg${liga && !r.opiniaoDeixada ? ' checked' : ''}${r.opiniaoDeixada || antes ? ' disabled' : ''}> <span>Pedir opinião no Google</span></label><label class="agp-c agp-sub"><input type="checkbox" data-pre-op${r.opiniaoDeixada ? ' checked' : ''}${off}> <span>Já deixou opinião (não pedir mais)</span></label>`;
+  const cxMsg = `<label class="agp-c agp-sub"><input type="checkbox" data-pre-msg${liga ? ' checked' : ''}${off}> <span>O robô manda a mensagem<small>Se esse paciente te preocupa, desmarque e ligue você.</small></span></label>`;
+  const linha = ([k, t]) => `<label class="agp-c agp-p agp-${k}${p === k ? ' on' : ''}"><input type="checkbox" data-pre="${k}"${p === k ? ' checked' : ''}${off}> <span>${t}</span></label>${k === 'compareceu' ? (!p || p === k ? cxOp : '') : p === k ? cxMsg : ''}`;
   return `<h3>Como foi?</h3>
-    <div class="agp-b" role="group" aria-label="O que aconteceu na consulta">${Object.entries(AG_PRESENCA).map(([k, t]) => `<button type="button" class="btn agp-${k}${p === k ? ' on' : ''}" data-pre="${k}" aria-pressed="${p === k}">${t}</button>`).join('')}</div>
-    ${!p || p === 'compareceu' ? `<label class="agp-c"><input type="checkbox" data-pre-msg${liga && !r.opiniaoDeixada ? ' checked' : ''}${r.opiniaoDeixada ? ' disabled' : ''}> <span>Pedir opinião no Google</span></label><label class="agp-c"><input type="checkbox" data-pre-op${r.opiniaoDeixada ? ' checked' : ''}> <span>Já deixou opinião (não pedir mais)</span></label>`
-      : `<label class="agp-c"><input type="checkbox" data-pre-msg${liga ? ' checked' : ''}> <span>O robô manda a mensagem<small>Se esse paciente te preocupa, desmarque e ligue você.</small></span></label>`}
-    <p class="ag-suave agp-n" role="status">${nota}${p ? ' Tocou errado? Toque de novo no mesmo botão para desfazer.' : ''}</p>
-    <h3 style="margin-top:.7rem">Retorno em</h3>${semanasBotoes(r.reverSemanas || 0, r.data, 'data-ret')}`;
+    <div class="agp-b${antes ? ' agp-antes' : ''}" role="group" aria-label="O que aconteceu na consulta">${Object.entries(AG_PRESENCA).map(linha).join('')}</div>
+    <p class="ag-suave agp-n" role="status">${nota}${p ? ' Marcou errado? Desmarque para desfazer.' : ''}</p>
+    ${antes ? '' : `<h3 style="margin-top:.7rem">Retorno em</h3>${semanasBotoes(r.reverSemanas || 0, r.data, 'data-ret')}`}`;
 }
 function agPresencaLigar(m, id) {
   const cx = m.querySelector('[data-f=presenca]'); if (!cx) return;
@@ -6548,7 +6553,7 @@ function agPresencaLigar(m, id) {
     if (!S.chave) return; auditar('Agenda do app: presença na consulta', AG_PRESENCA[j.presenca] || 'desfeita'); await salvar(); calRedesenhar();
   };
   const ligar = () => {
-    cx.querySelectorAll('[data-pre]').forEach(b => { b.onclick = () => {
+    cx.querySelectorAll('[data-pre]').forEach(b => { b.onchange = () => {
       const x = agReserva(id), k = b.dataset.pre, c = cx.querySelector('[data-pre-msg]');
       // A caixa só vale para o mesmo tipo de mensagem: de "compareceu" para os outros (ou o contrário) volta a marcada
       const usaCaixa = k === 'compareceu' && (!x.presenca || x.presenca === 'compareceu') && c && !c.disabled;
