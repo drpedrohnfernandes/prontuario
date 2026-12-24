@@ -578,10 +578,14 @@ body.cortina::after{content:'';position:fixed;inset:0;z-index:9999;background:li
 .sem-b:hover{background:var(--musgo-claro);color:var(--texto)}
 .sem-b.on{background:var(--musgo);border-color:var(--musgo);color:#fff}
 .sem-data{font-size:.9rem;margin:.1rem 0 .8rem;min-height:1.3em;color:var(--suave)}
-.agf-botoes{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:.4rem 0 .2rem}
+.agf-botoes{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.4rem 0 .2rem}
 .agf-botoes .btn{min-height:56px;font-size:1.05rem;font-weight:600}
+.agc-duas{display:grid;gap:.6rem;margin-top:.6rem}
+.agc-duas .btn{min-height:52px;justify-content:center;font-weight:600}
 .agf-porque{font-size:.85rem;color:#5f665c;margin:.2rem 0 .6rem}
-@media (max-width:520px){.agf-botoes{grid-template-columns:1fr}}
+.agf-botoes .btn{justify-content:center;line-height:1.2}.agf-botoes [data-f=editar]{grid-column:1/-1;min-height:44px;font-size:.95rem}
+@media (max-width:520px){.agf-botoes .btn{font-size:.95rem;padding:.3em .5em}}
+.modal .agc-confirma .acoes{position:static;background:none;box-shadow:none;padding:0;margin:.6rem 0 0}
 /* Novo agendamento: escolha do pagamento */
 .ag-modo{border:1px solid var(--linha);border-radius:10px;padding:.5rem .8rem .2rem;margin:0 0 .8rem}
 .ag-modo legend{padding:0 .3rem;font-size:.85rem;color:var(--suave)}
@@ -804,7 +808,7 @@ body.cortina::after{content:'';position:fixed;inset:0;z-index:9999;background:li
    Dados guardados só neste aparelho, criptografados (AES-256-GCM)
    com chave derivada da senha (PBKDF2-SHA256, 310 mil iterações).
    ============================================================ */
-const APP_VERSAO = '1.43.1';
+const APP_VERSAO = '1.44.0';
 const GOOGLE_CLIENT_ID_PADRAO = '49683390904-f22stdkgad331f0cmudrsj7k5lljum6d.apps.googleusercontent.com';
 const ITERACOES = 310000;
 const NOME_PASTA_DRIVE = 'Prontuário – Backups';
@@ -6108,7 +6112,7 @@ function agcExcMais() {
 function agcConfirmarNaJanela(m, texto, aoConfirmar, rotuloOk = 'Salvar') {
   const caixa = m.querySelector('.agc-confirma');
   caixa.innerHTML = `<p><b>Confirme:</b> ${texto}</p><div class="acoes"><button class="btn" data-c="voltar">Voltar e revisar</button><button class="btn pri" data-c="ok">${esc(rotuloOk)}</button></div>`;
-  caixa.hidden = false; m.querySelector('.agc-acoes-form').hidden = true;
+  caixa.hidden = false; m.querySelector('.agc-acoes-form').hidden = true; caixa.scrollIntoView({block: 'nearest'});
   caixa.querySelector('[data-c=voltar]').onclick = () => { caixa.hidden = true; m.querySelector('.agc-acoes-form').hidden = false; };
   caixa.querySelector('[data-c=ok]').onclick = aoConfirmar;
   if (!ehToque) caixa.querySelector('[data-c=ok]').focus();
@@ -6340,17 +6344,18 @@ const agLocaisDoApp = j => (Array.isArray(j) ? j : []).filter(l => l && agcId(l.
 
 function agRemarcar(id) {
   const r = agReserva(id); if (!r) return;
-  modal(`<h2>Remarcar consulta</h2>
-    <p style="margin-top:0"><b>${esc(r.nome || 'Paciente')}</b> · hoje em ${fmtData(r.data)} às ${esc(r.hora)}${r.localNome ? ' · ' + esc(r.localNome) : ''}</p>
-    <p class="ag-suave" style="margin-top:-.4rem;font-size:.9rem">O pagamento não muda: o que foi pago continua pago. O paciente não perde a remarcação dele pelo app e recebe um e-mail com o novo horário, se tiver e-mail. Na Doctoralia, o horário novo vai para “Falta bloquear” e o antigo, se estava bloqueado, para “Falta liberar”.</p>
+  modal(`<h2>Trocar data e horário</h2>
+    <p style="margin-top:0"><b>${esc(r.nome || 'Paciente')}</b> · marcada para ${fmtData(r.data)} às ${esc(r.hora)}${r.localNome ? ' · ' + esc(r.localNome) : ''}</p>
+    <p class="ag-suave" style="margin-top:-.4rem;font-size:.9rem">O pagamento não muda. Na Doctoralia, o horário novo vai para “Falta bloquear” e o antigo, se estava bloqueado, para “Falta liberar”.</p>
     <label class="f"><span>Local</span><select id="m-rm-local" disabled><option value="">Carregando…</option></select></label>
     <div class="grid2" id="m-rm-grade"><label class="f"><span>Novo dia</span><select id="m-rm-dia" disabled><option value="">Escolha o local</option></select></label>
     <label class="f"><span>Novo horário</span><select id="m-rm-hora" disabled><option value="">Escolha o dia</option></select></label></div>
     <p class="ag-suave" id="m-rm-valor" style="font-size:.9rem;margin:-.2rem 0 .4rem" hidden></p>
     ${agEncaixeHtml('m-rm')}
+    <label class="agc-check"><input type="checkbox" id="m-rm-avisar" checked> <span><b>Avisar o paciente</b><small class="ag-suave" style="display:block">${agComoAvisa(r)}</small></span></label>
     <div class="erro" id="m-erro" role="alert"></div>
     <div class="agc-confirma" hidden></div>
-    <div class="acoes agc-acoes-form"><button class="btn" data-m="nao">Fechar</button><button class="btn pri" data-m="sim" disabled>Remarcar…</button></div>`, (m, fechar) => {
+    <div class="acoes agc-acoes-form"><button class="btn" data-m="nao">Voltar</button><button class="btn pri" data-m="sim" disabled>Trocar…</button></div>`, (m, fechar) => {
     const q = s => m.querySelector(s), er = q('#m-erro'), selLocal = q('#m-rm-local'), selDia = q('#m-rm-dia'), selHora = q('#m-rm-hora'), botao = q('[data-m=sim]');
     const vivo = () => document.body.contains(m) && S.chave;
     let dias = [], ocupado = false, locaisApp = [];
@@ -6387,9 +6392,9 @@ function agRemarcar(id) {
       const data = enc ? enc.data : selDia.value, hora = enc ? enc.hora : selHora.value, lid = selLocal.value;
       if (!lid || !data || !hora) { er.textContent = 'Escolha o novo dia e horário.'; return; }
       const nomeNovo = (selLocal.selectedOptions[0] || {}).textContent || agNomeLocal(lid), valor = avisoValor(lid);
-      const resumo = `remarcar <b>${esc(r.nome || 'a consulta')}</b><br>de ${esc(agDiaSemana(r.data).toLowerCase())}, ${esc(fmtData(r.data))} às ${esc(r.hora)}${r.localNome ? ' (' + esc(r.localNome) + ')' : ''}<br>para <b>${esc(agDiaSemana(data).toLowerCase())}, ${esc(fmtData(data))} às ${esc(hora)} (${esc(nomeNovo)})</b>${enc ? ' — encaixe, fica para lançar à mão na Doctoralia' : ''}?`
-        + (valor ? `<br>${esc(valor)}` : '') + '<br><small>O pagamento não muda. Se o paciente tiver e-mail, ele recebe o novo horário na hora.</small>';
-      agcConfirmarNaJanela(m, resumo, gravar, 'Remarcar');
+      const resumo = `mudar <b>${esc(r.nome || 'a consulta')}</b><br>de ${esc(agDiaSemana(r.data).toLowerCase())}, ${esc(fmtData(r.data))} às ${esc(r.hora)}${r.localNome ? ' (' + esc(r.localNome) + ')' : ''}<br>para <b>${esc(agDiaSemana(data).toLowerCase())}, ${esc(fmtData(data))} às ${esc(hora)} (${esc(nomeNovo)})</b>${enc ? ' — encaixe, fica para lançar à mão na Doctoralia' : ''}?`
+        + (valor ? `<br>${esc(valor)}` : '') + '<br><small>O pagamento não muda. ' + (q('#m-rm-avisar').checked ? '<b>O paciente será avisado.</b>' : '<b>O paciente NÃO será avisado.</b>') + '</small>';
+      agcConfirmarNaJanela(m, resumo, gravar, q('#m-rm-avisar').checked ? 'Trocar e avisar' : 'Trocar sem avisar');
     };
     const voltarAoForm = () => { const c = q('.agc-confirma'); if (c) c.hidden = true; q('.agc-acoes-form').hidden = false; };
     // Mexeu em local, dia, hora ou encaixe com a confirmação aberta: ela some (o resumo mostrado não vale mais)
@@ -6399,19 +6404,20 @@ function agRemarcar(id) {
       const enc = encaixe.ligado() ? encaixe.valor() : null;
       if (enc && enc.erro) { voltarAoForm(); er.textContent = enc.erro; return; }
       const data = enc ? enc.data : selDia.value, hora = enc ? enc.hora : selHora.value, lid = selLocal.value;
-      const ok = q('.agc-confirma [data-c=ok]'); if (ok) { ok.disabled = true; ok.textContent = 'Remarcando…'; }
-      ocupado = true; pronto(); botao.textContent = 'Remarcando…';
+      const ok = q('.agc-confirma [data-c=ok]'); if (ok) { ok.disabled = true; ok.textContent = 'Trocando…'; }
+      const avisar = q('#m-rm-avisar').checked;
+      ocupado = true; pronto(); botao.textContent = 'Trocando…';
       try {
-        const j = await agApi(`/admin/reservas/${encodeURIComponent(r.id)}/remarcar`, {metodo: 'POST', corpo: {data, hora, ...(lid !== r.local ? {local: lid} : {}), ...(enc ? {encaixe: true} : {})}});
+        const j = await agApi(`/admin/reservas/${encodeURIComponent(r.id)}/remarcar`, {metodo: 'POST', corpo: {data, hora, avisarPaciente: avisar, ...(lid !== r.local ? {local: lid} : {}), ...(enc ? {encaixe: true} : {})}});
         if (!S.chave) return;
-        auditar('Agenda do app: consulta remarcada por aqui', `${fmtData(r.data)} ${r.hora} → ${fmtData(data)} ${hora}`); await salvar();
-        fechar(); aviso('Consulta remarcada.');
+        auditar('Agenda do app: consulta remarcada por aqui', `${fmtData(r.data)} ${r.hora} → ${fmtData(data)} ${hora}${avisar ? '' : ' (paciente não avisado)'}`); await salvar();
+        fechar(); aviso(avisar && j.whatsappAoPaciente ? `Horário trocado. ${agVaiAvisar(j)}` : 'Horário trocado.', 6000);
         const nova = agLimpar({...r, id: r.id, data, hora, local: lid, localNome: (selLocal.selectedOptions[0] || {}).textContent || r.localNome, link: typeof j.link === 'string' ? j.link : '', status: 'confirmada', origem: 'medico'});
-        agModalRemarcada(r, nova || {...r, data, hora}, j.emailAoPaciente === true, j.lancarAMao === true);
+        if (j.lancarAMao === true || (avisar && !j.whatsappAoPaciente)) agModalRemarcada(r, nova || {...r, data, hora}, j, avisar);
         agBuscar(true);
       } catch (e) {
         if (!vivo()) return;
-        voltarAoForm(); er.textContent = agConflitoTexto(e); ocupado = false; botao.textContent = 'Remarcar…'; pronto();
+        voltarAoForm(); er.textContent = agConflitoTexto(e); ocupado = false; botao.textContent = 'Trocar…'; pronto();
         if (e.agStatus === 409 && !encaixe.ligado()) carregarDias();
       }
     };
@@ -6431,16 +6437,20 @@ function agRemarcar(id) {
     })();
   });
 }
-function agModalRemarcada(antes, r, email, lancarAMao) {
+// 1.44.0: como o paciente é avisado (cancelar e trocar o horário). O WhatsApp sai pelo robô, que lê o pedido no app.
+const agComoAvisa = r => `Pelo WhatsApp, em até 10 minutos (das 7h às 21h)${r.email ? `, e por e-mail (${esc(r.email)})` : ''}.`;
+const agVaiAvisar = j => `O robô avisa pelo WhatsApp em até 10 minutos${j.emailAoPaciente ? '; o e-mail já foi' : ''}.`;
+function agModalRemarcada(antes, r, j, avisar) {
   const primeiro = (r.nome || '').trim().split(/\s+/)[0] || '', ola = primeiro ? `Olá, ${primeiro}.` : 'Olá.';
-  const q = (d, h) => `${agDiaSemana(d).toLowerCase()}, ${fmtData(d)}, às ${h}`;
+  const q = (d, h) => `${agDiaSemana(d).toLowerCase()}, ${fmtData(d)}, às ${h}`, aMao = avisar && !j.whatsappAoPaciente;
   const msg = `${ola} Aqui é o Dr. Pedro. Sua consulta de ${q(antes.data, antes.hora)} mudou para ${q(r.data, r.hora)}${r.localNome ? ` (${r.localNome})` : ''}.${r.link ? ` Você acompanha tudo por este link: ${r.link}` : ''}`;
   const tel = agTelNac(r.telefone);
-  modal(`<h2>Consulta remarcada</h2>
+  modal(`<h2>Horário trocado</h2>
     <p style="margin-top:0"><b>${esc(r.nome || 'Paciente')}</b> · agora em ${fmtData(r.data)} às ${esc(r.hora)}${r.localNome ? ' · ' + esc(r.localNome) : ''}</p>
-    <p>${email ? 'O app manda um e-mail ao paciente com o novo horário.' : 'Este paciente não tem e-mail no app: avise pelo WhatsApp.'} ${lancarAMao ? '<b>O horário novo não existe na Doctoralia: lance-o à mão lá.</b>' : 'Na Doctoralia, o horário novo aparece em “Falta bloquear”.'}</p>
-    <label class="f"><span>Mensagem pronta</span><textarea id="m-rm-msg" readonly rows="4" spellcheck="false">${esc(msg)}</textarea></label>
-    <div class="acoes"><button class="btn" data-m="nao" style="margin-right:auto">Fechar</button>${tel.length >= 10 ? `<a class="btn pri" target="_blank" rel="noopener noreferrer" href="https://wa.me/55${esc(tel)}?text=${encodeURIComponent(msg)}">Mandar no WhatsApp</a>` : ''}</div>`, (m, fechar) => { m.querySelector('[data-m=nao]').onclick = fechar; });
+    ${j.lancarAMao === true ? '<p><b>O horário novo não existe na Doctoralia: lance-o à mão lá.</b></p>' : ''}
+    <p>${!avisar ? 'O paciente não foi avisado.' : aMao ? `O robô não consegue avisar esta. ${j.emailAoPaciente ? 'O e-mail já foi; ' : ''}Mande pelo seu WhatsApp:` : agVaiAvisar(j)}</p>
+    ${aMao ? `<label class="f"><span>Mensagem pronta</span><textarea id="m-rm-msg" readonly rows="4" spellcheck="false">${esc(msg)}</textarea></label>` : ''}
+    <div class="acoes"><button class="btn" data-m="nao" style="margin-right:auto">Fechar</button>${aMao && tel.length >= 10 ? `<a class="btn pri" target="_blank" rel="noopener noreferrer" href="https://wa.me/55${esc(tel)}?text=${encodeURIComponent(msg)}">Mandar no WhatsApp</a>` : ''}</div>`, (m, fechar) => { m.querySelector('[data-m=nao]').onclick = fechar; });
 }
 
 /* ---- ficha "Consulta" (1.34.0, 20/12/2026): tocar numa consulta abre a ficha com Editar · Remarcar · Cancelar ----
@@ -6481,12 +6491,14 @@ function agFicha(id) {
     : r.pago ? `Pago pelo app${r.metodoPago ? ' (' + esc(AG_MEIOS[r.metodoPago] || r.metodoPago) + ')' : ''}${r.valorPagoCentavos ? ' · ' + esc(fmtReal(r.valorPagoCentavos / 100)) : ''}`
     : sit ? `${esc(sit[0])}${r.situacaoCobranca === 'pago_fora' && AG_FORMAS_FORA[r.pagoForaForma] ? ' (' + esc(AG_FORMAS_FORA[r.pagoForaForma]) + ')' : ''}` : agEtiquetaPagamento(r);
   const porqueEditar = apagado ? 'Os dados desta consulta antiga já foram apagados do app.' : '';
-  const porqueMexer = !ativa ? `Consulta ${esc(rot.toLowerCase())}: não dá para remarcar${r.status === 'pago_sem_vaga' ? '' : ' nem cancelar'}.` : !futura ? 'O horário já passou: não dá para remarcar.' : '';
+  const porqueMexer = !ativa ? `Consulta ${esc(rot.toLowerCase())}: não dá para trocar o horário${r.status === 'pago_sem_vaga' ? '' : ' nem cancelar'}.` : !futura ? 'O horário já passou: não dá para trocar a data.' : '';
   const podeCancelar = ativa || r.status === 'pago_sem_vaga';
   modal(`<h2>Consulta</h2>
     <div class="agf">
       <section><h3>Paciente</h3><p><b>${esc(r.nome || 'Sem nome')}</b></p>${r.telefone ? `<p>${esc(agFmtTel(r.telefone))}</p>` : ''}<p>${r.email ? esc(r.email) : '<span class="ag-suave">Sem e-mail</span>'}</p></section>
       <section><h3>Quando e onde</h3><p><b>${esc(agDiaSemana(r.data))}, ${fmtData(r.data)}${r.hora ? ` · ${esc(r.hora)}${fim ? '–' + esc(fim) : ''}` : ''}</b></p><p>${esc(r.localNome || r.local)}</p>${r.servicoNome ? `<p>${esc(r.servicoNome)}${r.duracaoMin ? ` (${r.duracaoMin} min)` : ''}</p>` : ''}</section>
+      <section class="agf-largo"><div class="agf-botoes"><button class="btn pri" data-f="remarcar"${ativa && futura ? '' : ' disabled'}>Trocar data e horário</button><button class="btn perigo" data-f="cancelar"${podeCancelar ? '' : ' disabled'}>Cancelar consulta</button><button class="btn" data-f="editar"${apagado ? ' disabled' : ''}>Editar dados</button></div>
+      ${porqueEditar || porqueMexer ? `<p class="agf-porque">${porqueEditar || porqueMexer}</p>` : ''}</section>
       ${r.status === 'confirmada' && r.data >= agHoje() ? '<section class="agf-largo" data-f="video" hidden></section>' : ''}
       ${r.status === 'confirmada' && !apagado ? `<section class="agf-largo agp" data-f="presenca">${agPresencaHtml(r)}</section>` : ''}
       <section><h3>Situação</h3><p><span class="tag ${cls}">${esc(rot)}</span>${r.bloqueadaEm ? ' <span class="tag azul">Bloqueada na Doctoralia</span>' : r.lancarAMao && r.status === 'confirmada' ? ' <span class="tag pend">Lançar à mão na Doctoralia</span>' : ''}</p>${r.remarcadaDe ? `<p class="ag-suave">Remarcada${r.remarcadaPor === 'medico' ? ' por você' : r.remarcadaPor === 'paciente' ? ' pelo paciente' : ''}; era ${fmtData(r.remarcadaDe.slice(0, 10))} às ${esc(r.remarcadaDe.slice(11))}</p>` : ''}${r.canceladaEm ? `<p class="ag-suave">Cancelada ${r.canceladaPeloMedico ? 'pelo consultório' : r.canceladaPeloPaciente ? 'pelo paciente' : ''} em ${esc(fmtDataHora(r.canceladaEm))}</p>` : ''}${r.devolucao ? `<p><span class="tag ${r.devolucao === 'pendente' ? 'ag-ruim' : 'ok'}">Devolução ${r.devolucao === 'pendente' ? 'pendente' : 'feita'}</span></p>` : ''}</section>
@@ -6494,8 +6506,6 @@ function agFicha(id) {
       <section><h3>Origem</h3><p>${r.peloMedico ? 'Marcada por você (Principal)' : 'Marcada pelo paciente no app'}</p></section>
       <section class="agf-largo"><h3>Observação interna <small class="ag-suave" style="text-transform:none;letter-spacing:0;font-weight:400">· só você vê</small></h3>${r.observacaoInterna ? `<p class="agf-obs">${esc(r.observacaoInterna)}</p>` : `<p class="ag-suave">${r.temObs ? 'Nenhuma.' : 'O app ainda não tem a observação interna (falta a atualização do banco).'}</p>`}</section>
     </div>
-    <div class="agf-botoes"><button class="btn pri" data-f="editar"${apagado ? ' disabled' : ''}>Editar</button><button class="btn" data-f="remarcar"${ativa && futura ? '' : ' disabled'}>Remarcar</button><button class="btn perigo" data-f="cancelar"${podeCancelar ? '' : ' disabled'}>Cancelar</button></div>
-    ${porqueEditar || porqueMexer ? `<p class="agf-porque">${porqueEditar || porqueMexer}</p>` : ''}
     <div class="acoes"><button class="btn" data-m="nao">Fechar</button></div>`, (m, fechar) => {
     m.querySelector('[data-m=nao]').onclick = fechar;
     const em = (k, fn) => { const b = m.querySelector(`[data-f=${k}]`); if (b) b.onclick = () => { fechar(); fn(); }; };
@@ -6521,7 +6531,7 @@ function agFicha(id) {
 function agPresencaHtml(r) {
   if (!r.temPresenca) return '<h3>Como foi?</h3><p class="ag-suave">Aparece aqui depois que o app receber a atualização do banco.</p>';
   const p = r.presenca, liga = p ? r.presencaMensagem : r._pedir !== false, antes = agFutura(r);
-  const nota = antes ? `Os quadradinhos liberam no horário da consulta${r.hora ? ` (${esc(r.hora)})` : ''}. Antes disso, use os botões abaixo.`
+  const nota = antes ? `Os quadradinhos liberam no horário da consulta${r.hora ? ` (${esc(r.hora)})` : ''}. Antes disso, use os botões acima.`
     : !p ? 'Sem marcar nada, o robô te pergunta no WhatsApp no dia útil seguinte.'
     : p === 'compareceu' ? (r.opiniaoDeixada ? 'Anotado. Esse paciente já deixou opinião: o robô não pede de novo.' : liga ? 'Anotado. O robô pede a opinião daqui a uns 10 minutos, das 9h às 20h.' : 'Anotado. O robô não pede opinião.')
     : !liga ? 'Anotado. O robô não manda nada: esse contato é seu.'
@@ -6577,7 +6587,7 @@ function agEditar(id) {
   const cob = r.cobranca || '';
   const radio = (v, titulo, sub) => `<label><input type="radio" name="m-ed-cob" value="${v}"${cob === v ? ' checked' : ''}> <span><b>${titulo}</b><small>${sub}</small></span></label>`;
   modal(`<h2>Editar consulta</h2>
-    <p style="margin-top:0" class="ag-suave">${esc(agDiaSemana(r.data))}, ${fmtData(r.data)}${r.hora ? ' às ' + esc(r.hora) : ''} · ${esc(r.localNome || r.local)}. Para mudar o dia ou o horário, use “Remarcar”.</p>
+    <p style="margin-top:0" class="ag-suave">${esc(agDiaSemana(r.data))}, ${fmtData(r.data)}${r.hora ? ' às ' + esc(r.hora) : ''} · ${esc(r.localNome || r.local)}. Para mudar o dia ou o horário, use “Trocar data e horário”.</p>
     <div class="grid2"><label class="f"><span>Nome completo</span><input type="text" id="m-ed-nome" value="${esc(r.nome)}" autocomplete="off" autocapitalize="words" spellcheck="false"></label>
     <label class="f"><span>Celular com DDD</span><input type="text" id="m-ed-tel" value="${esc(agFmtTel(r.telefone))}" inputmode="tel" data-masc="tel" autocomplete="off" placeholder="(71) 90000-0000"></label></div>
     <label class="f"><span>E-mail (opcional)</span><input type="email" id="m-ed-email" value="${esc(r.email)}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
@@ -6700,36 +6710,36 @@ function agEditar(id) {
 
 function agCancelarFicha(id) {
   const r = agReserva(id); if (!r) return;
-  const temEmail = !!r.email;
+  const podeAvisar = agFutura(r) && agTelNac(r.telefone).length >= 10 || agFutura(r) && !!r.email;
   modal(`<h2>Cancelar consulta?</h2>
     <p style="margin-top:0"><b>${esc(r.nome || 'Paciente')}</b> · ${esc(agDiaSemana(r.data))}, ${fmtData(r.data)}${r.hora ? ' às ' + esc(r.hora) : ''}${r.localNome ? ' · ' + esc(r.localNome) : ''}</p>
     <p><b>Pagamento:</b> ${agCancelarDinheiro(r)}</p>
     <p><b>Horário:</b> fica livre no app na hora.${r.bloqueadaEm ? ' Estava bloqueado na Doctoralia: entra em “Falta liberar na Doctoralia”.' : r.lancarAMao ? ' Se você lançou à mão na Doctoralia, libere lá também.' : ''}${AG_LOCAIS_CRC.includes(r.local) ? ' Apice: o aviso de cancelamento à CRC aparece em “Falta avisar a CRC”.' : ''}</p>
-    ${temEmail ? `<label class="agc-check"><input type="checkbox" id="m-cc-avisar"> <span><b>Avisar o paciente por e-mail</b> (${esc(r.email)})</span></label>` : '<p class="ag-suave">Este paciente não tem e-mail no app: depois de cancelar, eu mostro a mensagem pronta para o WhatsApp.</p>'}
+    ${podeAvisar ? `<p><b>Avisar o paciente?</b> ${agComoAvisa(r)}</p>` : ''}
     <p class="ag-suave" style="font-size:.88rem">Isso não pode ser desfeito por aqui.</p>
     <div class="erro" id="m-erro" role="alert"></div>
-    <div class="acoes"><button class="btn" data-m="nao">Voltar</button><button class="btn perigo cheio" data-m="sim">Cancelar consulta</button></div>`, (m, fechar) => {
-    const q = s => m.querySelector(s), er = q('#m-erro'), botao = q('[data-m=sim]');
+    <div class="agc-duas">${podeAvisar ? '<button class="btn perigo cheio" data-cc="1">Cancelar e avisar</button><button class="btn perigo" data-cc="0">Cancelar sem avisar</button>' : '<button class="btn perigo cheio" data-cc="0">Cancelar consulta</button>'}<button class="btn" data-m="nao">Voltar</button></div>`, (m, fechar) => {
+    const q = s => m.querySelector(s), er = q('#m-erro'), bs = [...m.querySelectorAll('[data-cc]')];
     let ocupado = false;
     q('[data-m=nao]').onclick = fechar;
-    botao.onclick = async () => {
+    bs.forEach(botao => { const rotulo = botao.textContent; botao.onclick = async () => {
       if (ocupado) return;
-      ocupado = true; botao.disabled = true; botao.textContent = 'Cancelando…'; er.textContent = '';
-      const avisar = !!(q('#m-cc-avisar') && q('#m-cc-avisar').checked);
+      const avisar = botao.dataset.cc === '1';
+      ocupado = true; bs.forEach(b => { b.disabled = true; }); botao.textContent = 'Cancelando…'; er.textContent = '';
       try {
         const j = await agApi('/admin/reservas/' + encodeURIComponent(r.id) + '/cancelar', {metodo: 'POST', corpo: {avisarPaciente: avisar}});
         if (!S.chave) return;
-        auditar('Agenda do app: consulta cancelada pela ficha', [j.devolucao === 'pendente' ? 'devolução pendente' : '', j.emailAoPaciente ? 'paciente avisado por e-mail' : ''].filter(Boolean).join(', '));
+        auditar('Agenda do app: consulta cancelada pela ficha', [j.devolucao === 'pendente' ? 'devolução pendente' : '', avisar ? 'com aviso ao paciente' : 'sem aviso ao paciente'].filter(Boolean).join(', '));
         await salvar();
         fechar();
-        aviso(j.devolucao === 'pendente' ? 'Consulta cancelada. A devolução ficou pendente: faça o estorno no Asaas.' : j.emailAoPaciente ? 'Consulta cancelada. O paciente recebe o aviso por e-mail.' : 'Consulta cancelada.', 6000);
-        if (!j.emailAoPaciente) agModalCancelada(r);
+        aviso(['Consulta cancelada.', avisar && j.whatsappAoPaciente ? agVaiAvisar(j) : '', j.devolucao === 'pendente' ? 'A devolução ficou pendente: faça o estorno no Asaas.' : ''].filter(Boolean).join(' '), 7000);
+        if (avisar && !j.whatsappAoPaciente) agModalCancelada(r);
         agBuscar(true);
       } catch (e) {
         if (!document.body.contains(m) || !S.chave) return;
-        er.textContent = e.message; ocupado = false; botao.disabled = false; botao.textContent = 'Cancelar consulta';
+        er.textContent = e.message; ocupado = false; bs.forEach(b => { b.disabled = false; }); botao.textContent = rotulo;
       }
-    };
+    }; });
   });
 }
 function agModalCancelada(r) {
@@ -6737,7 +6747,7 @@ function agModalCancelada(r) {
   const primeiro = (r.nome || '').trim().split(/\s+/)[0] || '', ola = primeiro ? `Olá, ${primeiro}.` : 'Olá.';
   const msg = `${ola} Aqui é o Dr. Pedro. Sua consulta de ${agDiaSemana(r.data).toLowerCase()}, ${fmtData(r.data)}, às ${r.hora}${r.localNome ? ` (${r.localNome})` : ''} foi cancelada. Se quiser marcar outro horário, é só me chamar por aqui.`;
   modal(`<h2>Consulta cancelada</h2>
-    <p style="margin-top:0">Quer avisar ${esc(primeiro || 'o paciente')} pelo WhatsApp?</p>
+    <p style="margin-top:0">O robô não consegue avisar ${esc(primeiro || 'o paciente')}. Mande pelo seu WhatsApp:</p>
     <label class="f"><span>Mensagem pronta</span><textarea readonly rows="4" spellcheck="false">${esc(msg)}</textarea></label>
     <div class="acoes"><button class="btn" data-m="nao" style="margin-right:auto">Fechar</button><a class="btn pri" target="_blank" rel="noopener noreferrer" href="https://wa.me/55${esc(tel)}?text=${encodeURIComponent(msg)}">Mandar no WhatsApp</a></div>`, (m, fechar) => { m.querySelector('[data-m=nao]').onclick = fechar; });
 }
