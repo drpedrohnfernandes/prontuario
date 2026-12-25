@@ -572,6 +572,7 @@ body.cortina::after{content:'';position:fixed;inset:0;z-index:9999;background:li
 .agp-antes label{cursor:default;color:var(--suave)}
 .agp-c small{display:block;color:var(--suave)}
 .agf .agp-n{font-size:.88rem}
+.agp-cor{font-size:.92rem;border-left:3px solid var(--marrom,#8a5a3b);padding:.15rem 0 .15rem .6rem;margin:.5rem 0}
 .sem-ret{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:-.2rem 0 .2rem}
 .sem-rot{font-size:.85rem;color:var(--suave);margin-right:.2rem}
 .sem-b{border:1px solid var(--linha);background:#fff;color:var(--texto);border-radius:10px;min-width:44px;min-height:44px;font:inherit;font-weight:600;cursor:pointer;font-variant-numeric:tabular-nums}
@@ -808,7 +809,7 @@ body.cortina::after{content:'';position:fixed;inset:0;z-index:9999;background:li
    Dados guardados só neste aparelho, criptografados (AES-256-GCM)
    com chave derivada da senha (PBKDF2-SHA256, 310 mil iterações).
    ============================================================ */
-const APP_VERSAO = '1.45.1';
+const APP_VERSAO = '1.46.0';
 const GOOGLE_CLIENT_ID_PADRAO = '49683390904-f22stdkgad331f0cmudrsj7k5lljum6d.apps.googleusercontent.com';
 const ITERACOES = 310000;
 const NOME_PASTA_DRIVE = 'Prontuário – Backups';
@@ -1471,6 +1472,7 @@ function telaPaciente() {
     <div class="avatar">${esc(iniciais(p.nome))}</div>
     <div class="grow"><h1>${esc(p.nome)}</h1>
       <div class="meta">${p.nascimento ? `<span>${fmtData(p.nascimento)} (${esc(idade(p.nascimento))})</span>` : ''}${p.telefone ? `<span>${esc(p.telefone)}</span>` : ''}${p.cpf ? `<span>CPF ${esc(p.cpf)}</span>` : ''}${p.tipoAtend ? `<span class="tag ${p.tipoAtend === 'Convênio' ? 'azul' : 'marrom'}">${esc(p.tipoAtend)}${p.convenio ? ' · ' + esc(p.convenio) : ''}</span>` : ''}</div>
+      ${corDe(p) ? `<div class="so-medico" style="margin-top:.4rem"><span class="tag ${COR_TAG[corDe(p)]}">Acompanhamento ${COR_PAC[corDe(p)].toLowerCase()}${p.corEm ? ` · revisto em ${fmtData(p.corEm)}` : ''}</span></div>` : ''}
       ${p.alergias ? `<div style="margin-top:.4rem"><span class="tag ruim">Alergias: ${esc(p.alergias)}</span></div>` : ''}
       ${(() => { const x = retornoPrevisto(p.id); return x && x.prev ? `<div style="margin-top:.4rem"><span class="tag ${x.prev < hojeStr() && p.retornoDispensado !== x.ult.id ? 'pend' : 'azul'}">Retorno previsto: ${fmtData(x.prev)}${x.prev < hojeStr() && p.retornoDispensado !== x.ult.id ? ' (atrasado)' : ''}</span></div>` : ''; })()}
     </div>
@@ -1935,6 +1937,8 @@ function telaFormPaciente() {
         <label class="f"><span>Convênio (se houver)</span><input type="text" name="convenio" value="${v('convenio')}"></label>
       </div>
       <label class="f"><span>Valor da consulta deste paciente (R$, se diferente do padrão)</span><input type="text" name="valorConsulta" value="${v('valorConsulta')}" inputmode="decimal" placeholder="ex.: 500"></label>
+      <label class="f"><span>Cor do acompanhamento (reveja a cada consulta)</span><select name="cor">${[['', 'Não definida'], ['verde', 'Verde: estável, em manutenção'], ['amarelo', 'Amarelo: troca de remédio, piora, faltas, recaída'], ['vermelho', 'Vermelho: risco recente; se faltar, ligar no mesmo dia']].map(([k, t]) => `<option value="${k}" ${(p.cor || '') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      ${COR_PAC[p.cor] ? `<label class="agp-c" style="margin:-.3rem 0 .8rem"><input type="checkbox" name="corRevi" value="1"> <span>Revi a cor hoje<small>${p.corEm ? `Última revisão: ${fmtData(p.corEm)}` : 'Sem data de revisão'}</small></span></label>` : ''}
       <label class="f"><span>Alergias</span><input type="text" name="alergias" value="${v('alergias')}"></label>
       <label class="f"><span>Observações</span><textarea name="obs" rows="3">${v('obs')}</textarea></label>
     </div>
@@ -1948,14 +1952,17 @@ async function salvarPaciente(form) {
   const nasc = dataBRparaISO(fd.nascimento, true);
   if (nasc === null) { aviso('Data de nascimento inválida. Use dia/mês/ano, ex.: 25/08/1980.', 5000); form.nascimento.focus(); return; }
   fd.nascimento = nasc;
+  if (!COR_PAC[fd.cor]) fd.cor = '';
+  const antesP = S.view.pid ? paciente(S.view.pid) : {}, revi = fd.corRevi === '1'; delete fd.corRevi;
+  const corEm = !fd.cor ? '' : revi || fd.cor !== (antesP.cor || '') ? hojeStr() : antesP.corEm || ''; // só muda quando a cor muda ou ele revê
   if (S.view.pid) {
     const p = paciente(S.view.pid);
     const mudou = Object.keys(fd).filter(k => (p[k] || '') !== fd[k]);
-    Object.assign(p, fd, {atualizadoEm: agoraISO()});
+    Object.assign(p, fd, {corEm, atualizadoEm: agoraISO()});
     auditar('Dados do paciente alterados', mudou.join(', ') || 'sem mudanças', p.id);
     await salvar(); abrirPaciente(p.id); aviso('Dados salvos.');
   } else {
-    const p = Object.assign({id: uid(), criadoEm: agoraISO(), atualizadoEm: agoraISO(), medicacoes: []}, fd);
+    const p = Object.assign({id: uid(), criadoEm: agoraISO(), atualizadoEm: agoraISO(), medicacoes: []}, fd, {corEm});
     S.dados.patients.push(p); auditar('Paciente cadastrado', p.nome, p.id);
     await salvar(); abrirPaciente(p.id); aviso('Paciente cadastrado.');
   }
@@ -4637,7 +4644,7 @@ function agLimpar(o) {
     reverSemanas: Number.isInteger(o.reverSemanas) && o.reverSemanas >= 1 && o.reverSemanas <= 52 ? o.reverSemanas : null,
     reverEm: /^\d{4}-\d{2}-\d{2}$/.test(t(o.reverEm, 10)) ? t(o.reverEm, 10) : '',
     // 1.43.0: o que aconteceu na consulta (o robô lê e manda a mensagem de cada caso). temPresenca: o app já tem isto.
-    temPresenca: 'presenca' in o, presenca: agTem(AG_PRESENCA, o.presenca) ? o.presenca : '', presencaMensagem: o.presencaMensagem !== false, opiniaoDeixada: o.opiniaoDeixada === true,
+    temPresenca: 'presenca' in o, presenca: agTem(AG_PRESENCA, o.presenca) ? o.presenca : '', presencaMensagem: o.presencaMensagem !== false, opiniaoDeixada: o.opiniaoDeixada === true, buscaAtiva: o.buscaAtiva === true,
     // Apice (19/12/2026): data de nascimento informada no agendamento, para a mensagem à CRC
     nascimento: /^\d{4}-\d{2}-\d{2}$/.test(t(o.nascimento, 10)) ? t(o.nascimento, 10) : '',
     // Aviso à CRC que o app acompanha (depois da migração do app): o que falta avisar e quando/por quem foi avisado.
@@ -6439,7 +6446,7 @@ function agRemarcar(id) {
 }
 // 1.44.0: como o paciente é avisado (cancelar e trocar o horário). O WhatsApp sai pelo robô, que lê o pedido no app.
 const agComoAvisa = r => `Pelo WhatsApp, em até 10 minutos (das 7h às 21h)${r.email ? `, e por e-mail (${esc(r.email)})` : ''}.`;
-const agVaiAvisar = j => `O robô avisa pelo WhatsApp em até 10 minutos${j.emailAoPaciente ? '; o e-mail já foi' : ''}.`;
+const agVaiAvisar = j => `O robô avisa pelo WhatsApp em até 10 minutos, das 7h às 21h${j.emailAoPaciente ? '; o e-mail já foi' : ''}. Se não der, você recebe um e-mail com a mensagem pronta.`;
 function agModalRemarcada(antes, r, j, avisar) {
   const primeiro = (r.nome || '').trim().split(/\s+/)[0] || '', ola = primeiro ? `Olá, ${primeiro}.` : 'Olá.';
   const q = (d, h) => `${agDiaSemana(d).toLowerCase()}, ${fmtData(d)}, às ${h}`, aMao = avisar && !j.whatsappAoPaciente;
@@ -6525,24 +6532,42 @@ function agFicha(id) {
   });
 }
 
+/* ---- 1.46.0: cor do acompanhamento (protocolo de busca ativa). Decisão clínica, revista a cada consulta; fica só no
+   Principal (o robô e o app não recebem). Vermelho e amarelo: quem liga é o Dr. Pedro. ---- */
+const COR_PAC = {verde: 'Verde', amarelo: 'Amarelo', vermelho: 'Vermelho'};
+const COR_TAG = {verde: 'ok', amarelo: 'pend', vermelho: 'ruim'};
+// Cadastro unido a outro: vale a cor mais grave dos dois.
+const corDe = p => { const cs = p ? [p.cor, ...unioesAtivas(p).map(x => (pacienteBruto(x.de) || {}).cor)] : []; return ['vermelho', 'amarelo', 'verde'].find(c => cs.includes(c)) || ''; };
+const corPreocupa = p => { const c = corDe(p); return c === 'verde' ? '' : c; };
+// Vermelhos e amarelos ativos sem consulta marcada no app daqui para a frente (os da Doctoralia não aparecem aqui).
+function preocupamSemConsulta() {
+  const futuras = ((S.agApp || {}).reservas || []).filter(r => agAtiva(r) && agFutura(r)), com = new Set(futuras.map(r => (agFichaDe(r) || {}).id).filter(Boolean));
+  return S.dados.patients.filter(p => corPreocupa(p) && paciente(p.id) === p && !com.has(p.id)).sort((a, b) => (corDe(a) === corDe(b) ? 0 : corDe(a) === 'vermelho' ? -1 : 1) || a.nome.localeCompare(b.nome));
+}
+
 /* ---- 1.43.0: como foi a consulta (compareceu, não responde, remarcar), opinião no Google e semanas de retorno ----
    O robô lê a marca e só escreve ao paciente 10 minutos depois: dá tempo de desfazer. Sem marca nenhuma, ele pergunta
    ao Dr. Pedro no WhatsApp, no dia útil seguinte. */
 function agPresencaHtml(r) {
   if (!r.temPresenca) return '<h3>Como foi?</h3><p class="ag-suave">Aparece aqui depois que o app receber a atualização do banco.</p>';
-  const p = r.presenca, liga = p ? r.presencaMensagem : r._pedir !== false, antes = agFutura(r);
+  const p = r.presenca, ficha = agFichaDe(r), cor = corPreocupa(ficha), liga = p ? r.presencaMensagem : r._pedir !== undefined ? r._pedir : !cor, antes = agFutura(r);
   const nota = antes ? `Os quadradinhos liberam no horário da consulta${r.hora ? ` (${esc(r.hora)})` : ''}. Antes disso, use os botões acima.`
     : !p ? 'Sem marcar nada, o robô te pergunta no WhatsApp no dia útil seguinte.'
-    : p === 'compareceu' ? (r.opiniaoDeixada ? 'Anotado. Esse paciente já deixou opinião: o robô não pede de novo.' : liga ? 'Anotado. O robô pede a opinião daqui a uns 10 minutos, das 9h às 20h.' : 'Anotado. O robô não pede opinião.')
+    : p === 'compareceu' ? (r.opiniaoDeixada ? 'Anotado. Esse paciente já deixou opinião: o robô não pede de novo.' : liga ? 'Anotado. Depois que a consulta terminar, o robô pede a opinião (das 9h às 20h), se essa pessoa aceita mensagens e não recebeu o pedido neste ano.' : 'Anotado. O robô não pede opinião.')
     : !liga ? 'Anotado. O robô não manda nada: esse contato é seu.'
+    : !r.buscaAtiva ? '<b>Anotado, mas o robô AINDA NÃO manda esta mensagem</b> (em análise na Meta): fale você com o paciente. O robô te lembra todo dia útil até você dizer que já falou.'
     : p === 'nao_responde' ? 'Anotado. Daqui a uns 10 minutos o robô pergunta se está tudo bem (das 9h às 20h). Sem resposta, tenta de novo em 2 e em 7 dias.' : 'Anotado. Daqui a uns 10 minutos o robô oferece um novo horário (das 9h às 20h). Sem resposta, tenta mais uma vez em 5 dias.';
   const off = antes ? ' disabled' : '';
-  const cxOp = `<label class="agp-c agp-sub"><input type="checkbox" data-pre-msg${liga && !r.opiniaoDeixada ? ' checked' : ''}${r.opiniaoDeixada || antes ? ' disabled' : ''}> <span>Pedir opinião no Google</span></label><label class="agp-c agp-sub"><input type="checkbox" data-pre-op${r.opiniaoDeixada ? ' checked' : ''}${off}> <span>Já deixou opinião (não pedir mais)</span></label>`;
+  const cxOp = `<label class="agp-c agp-sub"><input type="checkbox" data-pre-msg${liga && !r.opiniaoDeixada ? ' checked' : ''}${r.opiniaoDeixada || antes ? ' disabled' : ''}> <span>Pedir opinião no Google<small>Desmarque se a pessoa não estava bem.</small></span></label><label class="agp-c agp-sub"><input type="checkbox" data-pre-op${r.opiniaoDeixada ? ' checked' : ''}${off}> <span>Já deixou opinião (não pedir mais)</span></label>`;
   const cxMsg = `<label class="agp-c agp-sub"><input type="checkbox" data-pre-msg${liga ? ' checked' : ''}${off}> <span>O robô manda a mensagem<small>Se esse paciente te preocupa, desmarque e ligue você.</small></span></label>`;
   const linha = ([k, t]) => `<label class="agp-c agp-p agp-${k}${p === k ? ' on' : ''}"><input type="checkbox" data-pre="${k}"${p === k ? ' checked' : ''}${off}> <span>${t}</span></label>${k === 'compareceu' ? (!p || p === k ? cxOp : '') : p === k ? cxMsg : ''}`;
   return `<h3>Como foi?</h3>
     <div class="agp-b${antes ? ' agp-antes' : ''}" role="group" aria-label="O que aconteceu na consulta">${Object.entries(AG_PRESENCA).map(linha).join('')}</div>
-    <p class="ag-suave agp-n" role="status">${nota}${p ? ' Marcou errado? Desmarque para desfazer.' : ''}</p>
+    ${antes ? '' : !ficha && !p ? '<p class="agp-cor">Não achei o cadastro deste paciente, então não sei a cor. Se não veio, o robô só escreve se você marcar.</p>'
+      : !ficha && p !== 'compareceu' ? '<p class="agp-cor">Não achei o cadastro deste paciente, então não sei a cor. Por isso a mensagem do robô começa desmarcada: confira antes de deixar o robô escrever.</p>'
+      : cor && p === 'compareceu' ? `<p class="agp-cor"><b>Paciente ${esc(COR_PAC[cor].toLowerCase())}.</b> Antes de pedir opinião no Google, confirme se a pessoa estava bem.</p>`
+      : cor ? `<p class="agp-cor"><b>Paciente ${esc(COR_PAC[cor].toLowerCase())}.</b> ${cor === 'vermelho' ? 'Se não veio, ligue hoje, em dois horários, e siga o passo a passo.' : 'Se não veio, ligue em até 2 dias.'} O robô não escreve sobre a falta, a não ser que você marque.</p>` : ''}
+    <p class="ag-suave agp-n" role="status">${nota}${!p ? '' : !liga || p === 'compareceu' && r.opiniaoDeixada || p !== 'compareceu' && !r.buscaAtiva ? ' Marcou errado? Desmarque.' : ' Marcou errado? Desmarque em até 10 minutos e nada é enviado; depois disso, só as próximas mensagens param.'}</p>
     ${antes ? '' : `<h3 style="margin-top:.7rem">Retorno em</h3>${semanasBotoes(r.reverSemanas || 0, r.data, 'data-ret')}`}`;
 }
 function agPresencaLigar(m, id) {
@@ -6557,7 +6582,7 @@ function agPresencaLigar(m, id) {
   };
   const mandar = async corpo => {
     const j = await agApi('/admin/reservas/' + encodeURIComponent(id) + '/presenca', {metodo: 'POST', corpo});
-    agMudarLocal(id, {presenca: agTem(AG_PRESENCA, j.presenca) ? j.presenca : '', presencaMensagem: j.presencaMensagem !== false, opiniaoDeixada: j.opiniaoDeixada === true});
+    agMudarLocal(id, {presenca: agTem(AG_PRESENCA, j.presenca) ? j.presenca : '', presencaMensagem: j.presencaMensagem !== false, opiniaoDeixada: j.opiniaoDeixada === true, buscaAtiva: j.buscaAtiva === true});
     // A opinião vale para a pessoa: as outras consultas do mesmo telefone também mudam na tela
     const eu = agReserva(id); if (eu && eu.telefone) for (const l of [(S.agApp || {}).reservas || [], calReservas()]) for (const x of l) if (x.telefone === eu.telefone) x.opiniaoDeixada = eu.opiniaoDeixada;
     if (!S.chave) return; auditar('Agenda do app: presença na consulta', AG_PRESENCA[j.presenca] || 'desfeita'); await salvar(); calRedesenhar();
@@ -6567,7 +6592,7 @@ function agPresencaLigar(m, id) {
       const x = agReserva(id), k = b.dataset.pre, c = cx.querySelector('[data-pre-msg]');
       // A caixa só vale para o mesmo tipo de mensagem: de "compareceu" para os outros (ou o contrário) volta a marcada
       const usaCaixa = k === 'compareceu' && (!x.presenca || x.presenca === 'compareceu') && c && !c.disabled;
-      gravar(() => mandar({presenca: x.presenca === k ? null : k, mensagem: usaCaixa ? c.checked : true}), `[data-pre="${k}"]`);
+      gravar(() => mandar({presenca: x.presenca === k ? null : k, mensagem: usaCaixa ? c.checked : !!agFichaDe(x) && !corPreocupa(agFichaDe(x)) || k === 'compareceu' && !corPreocupa(agFichaDe(x))}), `[data-pre="${k}"]`);
     }; });
     const msg = cx.querySelector('[data-pre-msg]'), op = cx.querySelector('[data-pre-op]');
     if (msg) msg.onchange = () => { const x = agReserva(id); if (!x.presenca) return agMudarLocal(id, {_pedir: msg.checked}); gravar(() => mandar({presenca: x.presenca, mensagem: msg.checked}), '[data-pre-msg]'); };
@@ -6710,15 +6735,19 @@ function agEditar(id) {
 
 function agCancelarFicha(id) {
   const r = agReserva(id); if (!r) return;
-  const podeAvisar = agFutura(r) && agTelNac(r.telefone).length >= 10 || agFutura(r) && !!r.email;
+  const podeAvisar = agFutura(r) && agTelNac(r.telefone).length >= 10 || agFutura(r) && !!r.email, cor = corPreocupa(agFichaDe(r));
+  const emCima = !!r.hora && Date.parse(`${r.data}T${r.hora}:00-03:00`) - Date.now() < 24 * 3600000;
   modal(`<h2>Cancelar consulta?</h2>
     <p style="margin-top:0"><b>${esc(r.nome || 'Paciente')}</b> · ${esc(agDiaSemana(r.data))}, ${fmtData(r.data)}${r.hora ? ' às ' + esc(r.hora) : ''}${r.localNome ? ' · ' + esc(r.localNome) : ''}</p>
     <p><b>Pagamento:</b> ${agCancelarDinheiro(r)}</p>
     <p><b>Horário:</b> fica livre no app na hora.${r.bloqueadaEm ? ' Estava bloqueado na Doctoralia: entra em “Falta liberar na Doctoralia”.' : r.lancarAMao ? ' Se você lançou à mão na Doctoralia, libere lá também.' : ''}${AG_LOCAIS_CRC.includes(r.local) ? ' Apice: o aviso de cancelamento à CRC aparece em “Falta avisar a CRC”.' : ''}</p>
     ${podeAvisar ? `<p><b>Avisar o paciente?</b> ${agComoAvisa(r)}</p>` : ''}
+    ${podeAvisar && r.pago && emCima ? '<p class="agp-cor"><b>Faltam menos de 24 horas e está paga.</b> A mensagem diz que o valor será devolvido. Se foi o paciente que desistiu e você quer manter o pagamento, volte e use “Trocar data e horário”.</p>' : ''}
+    ${podeAvisar && r.situacaoCobranca === 'pago_fora' ? '<p class="ag-suave">A mensagem não fala do pagamento feito por fora: combine com o paciente.</p>' : ''}
+    ${!agFutura(r) ? '' : cor ? `<p class="agp-cor"><b>Paciente ${esc(COR_PAC[cor].toLowerCase())}:</b> ligue antes, já com outro horário, e confira se o remédio dá até lá.</p>` : '<p class="ag-suave" style="font-size:.88rem">Se essa pessoa te preocupa, ligue antes.</p>'}
     <p class="ag-suave" style="font-size:.88rem">Isso não pode ser desfeito por aqui.</p>
     <div class="erro" id="m-erro" role="alert"></div>
-    <div class="agc-duas">${podeAvisar ? '<button class="btn perigo cheio" data-cc="1">Cancelar e avisar</button><button class="btn perigo" data-cc="0">Cancelar sem avisar</button>' : '<button class="btn perigo cheio" data-cc="0">Cancelar consulta</button>'}<button class="btn" data-m="nao">Voltar</button></div>`, (m, fechar) => {
+    <div class="agc-duas">${podeAvisar ? (cor ? '<button class="btn perigo cheio" data-cc="0">Já falei: cancelar sem avisar</button><button class="btn perigo" data-cc="1">Cancelar e avisar pelo robô</button>' : '<button class="btn perigo cheio" data-cc="1">Cancelar e avisar</button><button class="btn perigo" data-cc="0">Cancelar sem avisar</button>') : '<button class="btn perigo cheio" data-cc="0">Cancelar consulta</button>'}<button class="btn" data-m="nao">Voltar</button></div>`, (m, fechar) => {
     const q = s => m.querySelector(s), er = q('#m-erro'), bs = [...m.querySelectorAll('[data-cc]')];
     let ocupado = false;
     q('[data-m=nao]').onclick = fechar;
@@ -9290,7 +9319,7 @@ function meuDiaHtml() {
     ${ls.length ? '' : `<p class="ag-suave" style="margin:.2rem 0">${a.carregando && !a.em ? 'Buscando as consultas…' : a.erro ? 'Não consegui buscar a agenda agora.' : 'Nenhuma consulta pelo app hoje nem amanhã.'}</p>`}
     <p class="ag-suave" style="font-size:.8rem;margin:.6rem 0 0">Só as consultas do app. As de convênio e as marcadas direto na Doctoralia não aparecem aqui.</p></div>`;
 }
-function meuDiaRedesenhar() { if (S.chave && S.view.nome === 'inicio') document.querySelectorAll('[data-dia="1"]').forEach(el => { el.innerHTML = meuDiaHtml(); }); }
+function meuDiaRedesenhar() { if (S.chave && S.view.nome === 'inicio') { document.querySelectorAll('[data-dia="1"]').forEach(el => { el.innerHTML = meuDiaHtml(); }); document.querySelectorAll('[data-resolver="1"]').forEach(el => { el.outerHTML = paraResolver(); }); } }
 function meuDiaAoEntrar() {
   if (!agLigada()) return;
   if (!S._agBuscando && Date.now() - ((S.agApp || {}).tentadoEm || 0) > 2 * 60000) agBuscar(true);
@@ -9301,9 +9330,16 @@ function rascunhosAbertos() { return Object.entries(S.dados.drafts || {}).filter
 const SEM_ASSINAR = r => ['primeira', 'evolucao'].includes(r.tipo) && !r.pdfAssinado && !(r.assinatura && r.assinatura.status === 'assinado') && !anulado(r);
 function paraResolver() {
   const rs = rascunhosAbertos(), desde = somarDias(hojeStr(), -30), ns = S.dados.records.filter(r => SEM_ASSINAR(r) && (r.criadoEm || '').slice(0, 10) >= desde && r.data >= desde && paciente(r.patientId)).sort(ordDesc);
-  if (!rs.length && !ns.length) return '';
+  const ag = S.agApp || {}, conferindo = agLigada() && !ag.em && !ag.erro, algum = S.dados.patients.some(p => corPreocupa(p) && paciente(p.id) === p);
+  const pc = conferindo ? [] : agLigada() ? preocupamSemConsulta() : S.dados.patients.filter(p => corPreocupa(p) && paciente(p.id) === p);
+  // Sem cor, o paciente não aparece na lista: diz quantos faltam, para a lista vazia não parecer "está tudo bem"
+  const seis = somarDias(hojeStr(), -182), semCor = new Set(S.dados.records.filter(r => ['primeira', 'evolucao'].includes(r.tipo) && r.data >= seis && !anulado(r)).map(r => paciente(r.patientId)).filter(p => p && !corDe(p)).map(p => p.id)).size;
+  if (!rs.length && !ns.length && !pc.length && !semCor && !(conferindo && algum)) return '';
   const lin = (t, s, b) => `<div class="ret-item"><div><b>${esc(t)}</b><small style="display:block;color:var(--suave)">${s}</small></div>${b}</div>`;
-  return `<div class="card so-medico"><h2>Para resolver</h2>
+  return `<div class="card so-medico" data-resolver="1"><h2>Para resolver</h2>
+    ${conferindo && algum ? '<p class="ag-suave" style="margin:.2rem 0 .6rem">Vermelhos e amarelos: conferindo a agenda do app…</p>' : ''}
+    ${pc.length ? `<h3 style="margin:.2rem 0">Vermelhos e amarelos sem consulta marcada (${pc.length})</h3>${pc.slice(0, 8).map(p => lin(p.nome, `<span class="tag ${COR_TAG[corDe(p)]}">${COR_PAC[corDe(p)]}</span>${p.responsavel ? '' : ' sem contato de emergência'}${p.corEm && diasEntre(p.corEm, hojeStr()) > 60 ? ` · cor revista ${haQuanto(p.corEm)}` : ''}`, `<button class="btn sm" data-act="abrir-paciente" data-id="${esc(p.id)}">Ficha</button>`)).join('')}${pc.length > 8 ? `<small class="ag-suave">e mais ${pc.length - 8}</small>` : ''}<p class="ag-suave" style="font-size:.8rem;margin:.4rem 0 .6rem">${!agLigada() || !ag.em ? 'Não consegui conferir a agenda do app: esta lista pode incluir quem já tem consulta.' : `Confere só a agenda do app, nos próximos ${AG_DIAS} dias. Quem marcou direto na Doctoralia ou para depois disso aparece aqui mesmo assim.`}</p>` : ''}
+    ${semCor ? `<p class="ag-suave" style="margin:.2rem 0 .6rem"><b>${pl(semCor, 'paciente atendido', 'pacientes atendidos')} nos últimos 6 meses sem cor de acompanhamento.</b> Comece pelos que te preocupam: abra o paciente e toque em “Editar dados”.</p>` : ''}
     ${rs.length ? `<h3 style="margin:.2rem 0">Rascunhos não salvos (${rs.length})</h3>${rs.slice(0, 5).map(x => lin(x.p.nome, `${esc(nomeTipo(x.d.tipo))} de ${fmtData(x.d.data)}${x.d.editId ? ' (edição)' : ''}${/\|outra$/.test(x.k) ? ' · versão de outra janela' : ''}`, `<button class="btn sm pri" data-act="rasc-abrir" data-k="${esc(x.k)}">Continuar</button>`)).join('')}${rs.length > 5 ? `<small class="ag-suave">e mais ${rs.length - 5}</small>` : ''}` : ''}
     ${ns.length ? `<h3 style="margin:.8rem 0 .2rem">Consultas sem assinatura, últimos 30 dias (${ns.length})</h3>${ns.slice(0, 5).map(r => lin(paciente(r.patientId).nome, `${esc(nomeTipo(r.tipo))} de ${fmtData(r.data)}`, `<button class="btn sm" data-act="abrir-reg" data-id="${r.id}">Abrir</button>`)).join('')}${ns.length > 5 ? `<small class="ag-suave">e mais ${ns.length - 5}</small>` : ''}` : ''}</div>`;
 }
