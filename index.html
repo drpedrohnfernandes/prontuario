@@ -141,6 +141,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #9fb08d;outline-offset
 .hist-det summary{cursor:pointer;color:var(--azul,#2f4a63);font-weight:600;padding:.3rem 0}
 .hist-det .hist-meds{max-height:220px;margin-top:.4rem}
 .passos-ass{padding-left:1.2rem;margin:.4rem 0 .8rem}
+.zap-aviso{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9999;display:flex;align-items:center;justify-content:space-between;gap:.6rem;background:#fff;color:#222;border:1px solid #d9c29a;border-radius:10px;padding:.6rem .8rem;font-size:.92rem;box-shadow:0 4px 18px rgba(0,0,0,.25)}
 .aviso-edit{background:#f3ead9;border:1px solid #d9c29a;color:#5a4326;font-size:.92rem}
 .versoes{margin-top:.8rem;border-top:1px dashed var(--linha,#d9cfbd);padding-top:.5rem}
 .versoes summary{cursor:pointer;color:var(--suave);font-size:.9rem}
@@ -809,7 +810,7 @@ body.cortina::after{content:'';position:fixed;inset:0;z-index:9999;background:li
    Dados guardados só neste aparelho, criptografados (AES-256-GCM)
    com chave derivada da senha (PBKDF2-SHA256, 310 mil iterações).
    ============================================================ */
-const APP_VERSAO = '1.46.0';
+const APP_VERSAO = '1.46.1';
 const GOOGLE_CLIENT_ID_PADRAO = '49683390904-f22stdkgad331f0cmudrsj7k5lljum6d.apps.googleusercontent.com';
 const ITERACOES = 310000;
 const NOME_PASTA_DRIVE = 'Prontuário – Backups';
@@ -1113,6 +1114,35 @@ let toastT;
 // Janela aberta: o que está atrás não recebe foco nem toque
 new MutationObserver(() => { const a = $('#app'); if (a) a.inert = !!$('#modal-root').firstElementChild; }).observe($('#modal-root'), {childList: true});
 function aviso(msg, ms = 3200) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
+/* ---- 1.46.1: WhatsApp Business no iPhone. Com os dois aplicativos instalados, o iPhone abre os links wa.me no WhatsApp
+   pessoal, sem perguntar. O endereço whatsapp-smb:// é o do WhatsApp Business. Nos outros aparelhos o link continua o
+   wa.me: no Android o sistema pergunta e, no computador, vale a conta conectada no WhatsApp Web. ---- */
+const zapNoIphone = () => /iPhone|iPod/.test(navigator.userAgent);
+function zapBusiness(link) {
+  const u = new URL(link), tel = u.pathname.replace(/\D/g, ''), texto = u.searchParams.get('text') || '';
+  return 'whatsapp-smb://send?' + [tel && 'phone=' + tel, texto && 'text=' + encodeURIComponent(texto)].filter(Boolean).join('&');
+}
+function abrirZap(link) {
+  if (!zapNoIphone()) { window.open(link, '_blank', 'noopener,noreferrer'); return; }
+  zapSeNaoAbrir(link);
+  const a = document.createElement('a'); a.href = zapBusiness(link); a.click();
+}
+// Se o Business não abrir (não instalado, por exemplo), oferece o link comum. Some quando o WhatsApp abre.
+let zapTirar = () => {};
+function zapSeNaoAbrir(link) {
+  zapTirar();
+  const el = document.createElement('div'), aoSair = () => { if (document.visibilityState === 'hidden') tirar(); };
+  const mostra = setTimeout(() => document.body.appendChild(el), 2500), some = setTimeout(() => tirar(), 20000);
+  const tirar = zapTirar = () => { clearTimeout(mostra); clearTimeout(some); el.remove(); document.removeEventListener('visibilitychange', aoSair); };
+  el.className = 'zap-aviso'; el.setAttribute('role', 'status');
+  el.innerHTML = `<span>O WhatsApp Business não abriu?</span><a class="btn sm" data-zap-comum target="_blank" rel="noopener noreferrer" href="${esc(link)}">Usar o link comum</a>`;
+  el.querySelector('a').onclick = () => setTimeout(tirar, 0);
+  document.addEventListener('visibilitychange', aoSair);
+}
+document.addEventListener('click', e => {
+  const a = zapNoIphone() && e.target.closest && e.target.closest('a[href^="https://wa.me/"]:not([data-zap-comum])');
+  if (a) { e.preventDefault(); abrirZap(a.href); }
+});
 // Fechar a janela sem escolher (Esc, toque fora, botão voltar do Android) = tocar em Cancelar/Fechar/Voltar dela,
 // para quem esperava a resposta receber "não" em vez de ficar parado.
 // Se algo foi digitado na janela, pergunta antes ("Sair sem salvar?"); janela vazia fecha direto. O botão Cancelar/Fechar da própria janela não pergunta.
@@ -4919,7 +4949,7 @@ function agEtiquetaCrc(r) {
 async function agAvisarCrc(id) {
   const r = agReserva(id); if (!r || !agTipoCrc(r)) return;
   const tipo = agTipoCrc(r);
-  window.open(agLinkCrc(r), '_blank', 'noopener,noreferrer');
+  abrirZap(agLinkCrc(r));
   // Anota no app (o robô não repete). App antigo ou sem a migração: fica só a marca deste aparelho.
   if (agCrcDoApp(r)) {
     try { await agApi('/admin/reservas/' + encodeURIComponent(id) + '/crc-avisada', {metodo: 'POST', corpo: {tipo}}); }
@@ -9229,7 +9259,7 @@ function resumoParaPaciente(p, presc, prev) {
     const v = () => m.querySelector('#m-res').value, reg = c => { auditar('Resumo para o paciente', c, p.id); salvar(); };
     m.querySelector('[data-m=nao]').onclick = volta;
     m.querySelector('[data-m=copiar]').onclick = async () => { try { await navigator.clipboard.writeText(v()); aviso('Mensagem copiada.'); reg('copiado'); } catch (e) { aviso('Não consegui copiar. Selecione o texto e copie.'); } };
-    const z = m.querySelector('[data-m=zap]'); if (z) z.onclick = () => { window.open(`https://wa.me/${tel}?text=${encodeURIComponent(v())}`, '_blank', 'noopener,noreferrer'); reg('aberto no WhatsApp'); volta(); };
+    const z = m.querySelector('[data-m=zap]'); if (z) z.onclick = () => { abrirZap(`https://wa.me/${tel}?text=${encodeURIComponent(v())}`); reg('aberto no WhatsApp'); volta(); };
   });
 }
 
